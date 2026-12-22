@@ -5329,13 +5329,101 @@ DarkeversSave.register({
 });
 </script>
 <script>
-// Modo app (PWA): registra o service worker deste endereço.
-// Não toca no save nem no jogo; só permite instalar e jogar offline.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+// Modo app (PWA): registra o service worker deste endereço e avisa,
+// sem travar o jogo, quando uma versão nova estiver esperando.
+// Não toca no save nem no jogo; só permite instalar, jogar offline
+// e atualizar quando o jogador tocar no aviso.
+(function () {
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+  var waitingWorker = null;
+  var updateRequested = false;
+  var dismissed = false;
+  var reloading = false;
+
+  function showUpdateNotice(worker) {
+    if (worker) waitingWorker = worker;
+    if (dismissed || document.getElementById('dk-update-notice')) return;
+    if (!document.body) return;
+    var box = document.createElement('div');
+    box.id = 'dk-update-notice';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
+      'bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:2147483647;' +
+      'display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);' +
+      'box-sizing:border-box;padding:6px 6px 6px 14px;border-radius:999px;' +
+      'background:#17122b;color:#fff;border:1px solid #c9a227;' +
+      'box-shadow:0 6px 24px rgba(0,0,0,.45);font:600 14px/1.3 system-ui,sans-serif;';
+    var update = document.createElement('button');
+    update.type = 'button';
+    update.textContent = 'Nova versão disponível, toque para atualizar';
+    update.style.cssText = 'background:none;border:0;color:#fff;cursor:pointer;' +
+      'font:inherit;padding:6px 2px;text-align:left;';
+    update.addEventListener('click', function () {
+      updateRequested = true;
+      update.disabled = true;
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: 'DK_SKIP_WAITING' });
+        // Se a troca de controle não vier, recarrega do mesmo jeito:
+        // a abertura com internet busca a versão nova.
+        setTimeout(reloadOnce, 2000);
+      } else {
+        reloadOnce();
+      }
+    });
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Agora não');
+    close.style.cssText = 'background:none;border:0;color:#fff;cursor:pointer;' +
+      'font:inherit;font-size:18px;line-height:1;padding:6px 8px;';
+    close.addEventListener('click', function () {
+      dismissed = true;
+      if (box.parentNode) box.parentNode.removeChild(box);
+    });
+    box.appendChild(update);
+    box.appendChild(close);
+    document.body.appendChild(box);
+  }
+
+  function reloadOnce() {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  }
+
+  // Só recarrega sozinho depois que o jogador tocou no aviso.
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (updateRequested) reloadOnce();
   });
-}
+
+  function watchWorker(worker) {
+    if (!worker) return;
+    if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+      showUpdateNotice(worker);
+    }
+    worker.addEventListener('statechange', function () {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        showUpdateNotice(worker);
+      }
+    });
+  }
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // Versão nova já esperando de uma abertura anterior.
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showUpdateNotice(reg.waiting);
+      }
+      watchWorker(reg.installing);
+      reg.addEventListener('updatefound', function () {
+        watchWorker(reg.installing);
+      });
+      // Confere se há versão nova ao abrir (com internet).
+      if (reg.update) reg.update().catch(function () {});
+    }).catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>

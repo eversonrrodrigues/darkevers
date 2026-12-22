@@ -1,0 +1,53 @@
+PACOTE DE ATUALIZAÇÃO DO SITE DARKEVERS — SUBIR TUDO NO GITHUB
+================================================================
+
+O QUE MUDA
+- index.html da raiz: página inicial com tutorial de instalar o
+  atalho (três pontinhos ⋮ > Instalar app), botão "Jogar Herdeiros
+  da Torre" e emoji do Blobi corrigido (pintinho).
+- Os 8 jogos: aviso discreto "Nova versão disponível, toque para
+  atualizar" ao abrir com internet.
+- torre/manifest.webmanifest: nome do atalho vira "Herdeiros da Torre".
+- jornada/ na V1.2: ficha "Guerreiro 3/3" numa linha, log simples,
+  "-1" no dano e "+1" na cura subindo na tela, controles separados
+  de música e efeitos, e música por região:
+  Região 1 Floresta = aventura (marcha leve, melodia subindo);
+  Região 2 Floresta Sombria = tensão (lenta, notas raras);
+  Região 3 Oceano = pirata (balanço 6/8, cantiga de marinheiro);
+  Região 4 Montanhas = grave e espaçada.
+
+TODOS OS ARQUIVOS DESTE PACOTE (19)
+Raiz:
+  index.html
+Pastas (index.html + sw.js em cada uma):
+  blobi/  jornada/  neon-siege/  oraculo/
+  sinuca/  sobrevivencia/  space-shooter/  torre/
+Extra:
+  torre/manifest.webmanifest
+  LEIA-ME-ATUALIZACAO.txt (este arquivo, NÃO precisa subir)
+
+ORDEM DE SUBIDA NO GITHUB (por cima, sem criar site novo)
+1. Extraia o zip numa pasta do PC.
+2. Repositório darkevers > aba Code > Add file > Upload files.
+3. Suba em 3 levas, clicando "Commit changes" no fim de cada uma:
+   Leva 1: só o index.html da RAIZ do pacote.
+   Leva 2: pastas blobi, jornada, neon-siege e oraculo, INTEIRAS.
+   Leva 3: pastas sinuca, sobrevivencia, space-shooter e torre,
+           INTEIRAS (torre leva o manifest junto).
+   Arraste as PASTAS inteiras: cada arquivo cai na pasta certa e
+   substitui o antigo. NÃO arraste index.html de jogo solto para
+   a raiz — sobrescreve a página inicial.
+4. Espere 1-2 minutos e abra o site com internet:
+   https://eversonrrodrigues.github.io/darkevers/
+
+AO TESTAR
+- Pode aparecer "Nova versão disponível, toque para atualizar":
+  toque, o jogo recarrega uma vez e o aviso some.
+- Save de ninguém apaga: endereços e chaves são os mesmos.
+- Atalho antigo da Torre não renomeia sozinho; só atalho novo pega
+  "Herdeiros da Torre". Antes de apagar o atual, exporte o backup.
+- Música da Jornada só começa depois do primeiro toque na tela.
+
+PRÓXIMAS ATUALIZAÇÕES DE UM JOGO
+Suba index.html + sw.js da pasta, trocando o número da versão no
+sw.js (darkevers-v6, v7...). É a troca do sw.js que dispara o aviso.

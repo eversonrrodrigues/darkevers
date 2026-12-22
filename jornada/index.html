@@ -11,7 +11,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Jornada: A Estrada Sinuosa V1.1</title>
+<title>Jornada: A Estrada Sinuosa V1.2</title>
 <meta name="author" content="Darkevers">
 <meta name="description" content="Jornada: A Estrada Sinuosa — tática por turnos em grade 6x6 com campanha por regiões, de Darkevers. Gratuito e sem propagandas.">
 <style>
@@ -746,14 +746,31 @@
     font-weight: bold;
     box-shadow: 0 0 8px rgba(201,162,75,0.6);
   }
+  #unit-card {
+    background: #1f1a15;
+    border: 1px solid #7a6633;
+    border-radius: 6px;
+    padding: 7px 10px;
+    margin-top: 8px;
+    min-height: 1.25em;
+    color: #c9a24b;
+    font-size: 0.95rem;
+    font-weight: bold;
+    line-height: 1.25;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   #log {
     background: #1f1a15;
     border: 1px solid #3a2f22;
     border-radius: 6px;
-    padding: 6px 10px;
-    font-size: 0.7rem;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    line-height: 1.45;
     color: #a89a83;
-    max-height: 80px;
+    height: 150px;
     overflow-y: auto;
     margin-top: 8px;
   }
@@ -773,6 +790,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .damage-float {
+    position: absolute;
+    z-index: 30;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-size: 1.35rem;
+    font-weight: bold;
+    line-height: 1;
+    text-shadow: 0 2px 3px #000, 0 0 8px rgba(255, 60, 60, 0.95);
+    animation: damageFloat 2s ease-out forwards;
+    will-change: transform, opacity;
+  }
+  .heal-float { text-shadow: 0 2px 3px #000, 0 0 8px rgba(80, 255, 140, 0.95); }
+  @keyframes damageFloat {
+    0%   { opacity: 0; transform: translate(-50%, -35%) scale(0.85); }
+    12%  { opacity: 1; transform: translate(-50%, -60%) scale(1.08); }
+    75%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
   }
   .hit-fx-guerreiro::before {
     content: '';
@@ -865,6 +902,8 @@
     display:flex; align-items:center; justify-content:center; gap:8px; background:#2a231c;
     border:1px solid #7a6633; border-radius:6px; color:#ece3d2; cursor:pointer; padding:8px 12px; }
   .dk-btn:active { transform:scale(0.98); }
+  .dk-vol { display:flex; align-items:center; gap:10px; margin:-2px 0 10px; font-size:0.85rem; color:#cbb894; }
+  .dk-vol input[type=range] { flex:1; accent-color:#c9a24b; min-height:32px; }
   .dk-btn.go { background:#3a2f22; border-color:#c9a24b; font-weight:bold; }
   .dk-txt { font-size:0.9rem; line-height:1.55; margin:0 0 12px; }
   .dk-info { font-size:0.9rem; line-height:1.55; margin:0 0 14px; text-align:center; }
@@ -1104,7 +1143,7 @@
   <button class="dk-fab" id="dk-mute-btn" title="Som ligado/desligado" aria-label="Som ligado ou desligado">🔊</button>
   <button class="dk-fab" id="dk-cfg-btn" title="Configurações, backup e créditos" aria-label="Configurações">⚙️</button>
   <h1 id="main-title">⚔️ A Estrada Sinuosa</h1>
-  <div id="dk-byline">Um jogo de Darkevers · V1.1</div>
+  <div id="dk-byline">Um jogo de Darkevers · V1.2</div>
   <div id="dk-save-warning" role="alert"></div>
   <div class="sub" id="battle-context" style="display:none;"></div>
   <div class="sub" id="region-title">Região 1 — 10 desafios</div>
@@ -1144,6 +1183,7 @@
       <button id="btn-end-turn">Encerrar Turno</button>
       <button id="btn-retreat">Retirar (-1 HP todos)</button>
     </div>
+    <div id="unit-card" aria-live="polite"></div>
     <div id="log"></div>
   </div>
 
@@ -1300,14 +1340,32 @@ function loadGame() {
 
 
 // ============================================================
-//  DARKEVERS: SOM, BACKUP DO SAVE E CRÉDITOS (V1.1)
+//  DARKEVERS: SOM, BACKUP DO SAVE E CRÉDITOS (V1.2)
 //  O save automático mora no navegador e pode sumir sem aviso;
 //  o backup em arquivo é a cópia que fica na mão do jogador.
 // ============================================================
 const DK_SOUND_KEY = 'jornada_estrada_sinuosa_som_v1';
 const DK_BACKUP_META_KEY = 'jornada_estrada_sinuosa_backup_meta_v1';
-let dkMuted = false;
-try { dkMuted = localStorage.getItem(DK_SOUND_KEY) === 'mudo'; } catch (e) {}
+let dkMuted = false;      // mudo geral (botão 🔊/🔇)
+let dkMusicOn = true;     // música ligada/desligada
+let dkFxOn = true;        // efeitos ligados/desligados
+let dkMusicVol = 0.8;     // volume da música (0 a 1)
+let dkFxVol = 1;          // volume dos efeitos (0 a 1)
+try {
+  const rawSom = localStorage.getItem(DK_SOUND_KEY);
+  if (rawSom === 'mudo') dkMuted = true;            // formato antigo
+  else if (rawSom && rawSom[0] === '{') {
+    const p = JSON.parse(rawSom);
+    dkMuted = !!p.muted; dkMusicOn = p.music !== false; dkFxOn = p.fx !== false;
+    if (typeof p.musicVol === 'number') dkMusicVol = Math.min(1, Math.max(0, p.musicVol));
+    if (typeof p.fxVol === 'number') dkFxVol = Math.min(1, Math.max(0, p.fxVol));
+  }
+} catch (e) {}
+function dkSaveSoundPrefs() {
+  try { localStorage.setItem(DK_SOUND_KEY, JSON.stringify({
+    muted: dkMuted, music: dkMusicOn, fx: dkFxOn, musicVol: dkMusicVol, fxVol: dkFxVol
+  })); } catch (e) {}
+}
 let dkAudioUnlocked = false;
 let dkMusicTimer = null;
 let dkMusicStep = 0;
@@ -1326,26 +1384,111 @@ function dkPaintMute() {
 }
 function dkSetMuted(m) {
   dkMuted = !!m;
-  try { localStorage.setItem(DK_SOUND_KEY, dkMuted ? 'mudo' : 'ligado'); } catch (e) {}
+  dkSaveSoundPrefs();
   dkPaintMute();
-  if (dkMuted) dkStopMusic(); else dkStartMusic();
+  if (dkMuted || !dkMusicOn) dkStopMusic(); else dkStartMusic();
 }
-// Música ambiente discreta, gerada em WebAudio (sem arquivo externo).
-// Volume bem abaixo dos efeitos; começa só depois do primeiro toque.
-const DK_MUSIC_ROOTS = { 1: 220.00, 2: 196.00, 3: 174.61, 4: 164.81, 5: 146.83 };
-const DK_MUSIC_CHORDS = [[1, 1.5, 2], [0.89, 1.335, 1.782], [1.122, 1.682, 2.245], [0.75, 1.125, 1.5]];
+function dkSetMusicOn(on) {
+  dkMusicOn = !!on;
+  dkSaveSoundPrefs();
+  if (!dkMusicOn || dkMuted) dkStopMusic(); else dkStartMusic();
+}
+function dkSetFxOn(on) { dkFxOn = !!on; dkSaveSoundPrefs(); }
+// Música gerada em WebAudio (sem arquivo externo), uma identidade
+// por região: a música marca onde o jogador está na estrada.
+// 1 Floresta: aventura — maior, marcha leve e melodia subindo.
+// 2 Floresta Sombria: tensão — menor, lenta, notas raras e
+//   dissonância (trítono), com pulso grave tipo coração.
+// 3 Oceano: pirata — balanço 6/8 tipo cantiga de marinheiro,
+//   baixo "tum-pá" e melodia saltitante em concertina suave.
+// 4 Montanhas: grave e espaçada, quintas abertas e eco alto raro.
+// Começa só depois do primeiro toque; volume abaixo dos efeitos.
+const DK_MUSIC_REGIONS = {
+  1: { nome: 'Floresta — aventura', root: 261.63, intervalo: 1600, wave: 'triangle', ganho: 0.02,
+       compassos: [
+         { acorde: [1,1.26,1.498], baixo: [0.5,0,0.75,0,0.5,0,0.75,0],
+           melodia: [1,1.26,1.498,2,1.682,1.498,1.26,1.122] },
+         { acorde: [0.75,0.944,1.122], baixo: [0.375,0,0.562,0,0.375,0,0.562,0],
+           melodia: [1.122,1.26,1.498,1.682,1.498,1.26,1.122,0.944] },
+         { acorde: [0.891,1.122,1.335], baixo: [0.445,0,0.668,0,0.445,0,0.668,0],
+           melodia: [1.335,1.498,1.682,2,1.682,1.498,1.335,1.26] },
+         { acorde: [0.667,0.841,1], baixo: [0.333,0,0.5,0,0.375,0,0.562,0],
+           melodia: [1.498,1.26,1.122,1.26,1.498,2,1.498,0] }
+       ] },
+  2: { nome: 'Floresta Sombria — tensão', root: 196.00, intervalo: 3600, wave: 'sine', ganho: 0.018,
+       compassos: [
+         { acorde: [1,1.189,1.414], baixo: [0.5,0,0,0.5,0,0,0,0],
+           melodia: [2,0,0,1.89,0,0,1.414,0] },
+         { acorde: [0.944,1.122,1.335], baixo: [0.472,0,0,0.472,0,0,0,0],
+           melodia: [1.782,0,0,1.335,0,1.189,0,0] },
+         { acorde: [0.841,1,1.189], baixo: [0.42,0,0,0.42,0,0,0.63,0],
+           melodia: [1.682,0,0,0,1.414,0,0,1.189] },
+         { acorde: [0.75,0.891,1.06], baixo: [0.375,0,0,0.375,0,0,0,0],
+           melodia: [1.498,0,1.335,0,0,1.06,0,0] }
+       ] },
+  3: { nome: 'Oceano — pirata', root: 220.00, intervalo: 1650, wave: 'square', ganho: 0.011,
+       compassos: [
+         { acorde: [1,1.189,1.498], baixo: [0.5,0,0.75,0.5,0,0.75],
+           melodia: [1,1.189,1.498,1.782,1.498,1.189] },
+         { acorde: [0.891,1.122,1.335], baixo: [0.445,0,0.668,0.445,0,0.668],
+           melodia: [1.335,1.498,1.682,1.498,1.335,1.122] },
+         { acorde: [1,1.189,1.498], baixo: [0.5,0,0.75,0.5,0,0.75],
+           melodia: [2,1.782,1.498,1.782,1.498,1.189] },
+         { acorde: [0.749,0.944,1.122], baixo: [0.375,0,0.562,0.375,0,0.562],
+           melodia: [1.498,1.335,1.189,1.335,1,0] }
+       ] },
+  4: { nome: 'Montanhas — grave', root: 110.00, intervalo: 3400, wave: 'triangle', ganho: 0.024,
+       compassos: [
+         { acorde: [1,1.498,2], baixo: [0.5,0,0,0,0.75,0,0,0],
+           melodia: [4,0,0,2.996,0,0,0,0] },
+         { acorde: [0.891,1.335,1.782], baixo: [0.445,0,0,0,0.668,0,0,0],
+           melodia: [3.564,0,0,0,2.67,0,0,0] },
+         { acorde: [0.749,1.122,1.498], baixo: [0.375,0,0,0,0.562,0,0,0],
+           melodia: [2.996,0,0,2.245,0,0,0,0] },
+         { acorde: [0.841,1.26,1.682], baixo: [0.42,0,0,0,0.63,0,0,0],
+           melodia: [3.364,0,0,0,2.52,0,0,0] }
+       ] },
+  5: { nome: 'Além', root: 146.83, intervalo: 3400, wave: 'sine', ganho: 0.02,
+       compassos: [
+         { acorde: [1,1.189,1.414], baixo: [0.5,0,0,0,0,0,0,0],
+           melodia: [2,0,2.378,0,1.782,0,1.414,0] },
+         { acorde: [0.841,1,1.189], baixo: [0.42,0,0,0,0,0,0,0],
+           melodia: [1.682,0,0,1.414,0,1.189,0,0] }
+       ] }
+};
+let dkMusicRegion = null;
+function dkMusicCfg() { return DK_MUSIC_REGIONS[game.region] || DK_MUSIC_REGIONS[1]; }
 function dkMusicTick() {
-  if (dkMuted || !dkAudioUnlocked || document.visibilityState === 'hidden') return;
-  const root = DK_MUSIC_ROOTS[game.region] || 220;
-  const chord = DK_MUSIC_CHORDS[dkMusicStep % DK_MUSIC_CHORDS.length];
+  if (dkMuted || !dkMusicOn || !dkAudioUnlocked || document.visibilityState === 'hidden') return;
+  // Mudou de região: troca o andamento junto.
+  if (dkMusicRegion !== game.region) { dkMusicRegion = game.region; dkMusicStep = 0; dkRestartMusicTimer(); }
+  const cfg = dkMusicCfg();
+  const compasso = cfg.compassos[dkMusicStep % cfg.compassos.length];
   dkMusicStep++;
-  chord.forEach((mult, i) => playTone(root * mult, 2.6, i === 0 ? 'sine' : 'triangle', i * 0.35, 0.018));
-  if (game.battleInProgress) playTone(root / 2, 1.2, 'sine', 0, 0.022);
+  const passo = cfg.intervalo / 1000 / compasso.melodia.length;
+  // Acorde de fundo, bem baixo, marcando a harmonia do compasso.
+  compasso.acorde.forEach((mult, i) =>
+    playTone(cfg.root * mult, cfg.intervalo / 1000 + 0.3, 'sine', i * 0.08, cfg.ganho * 0.55, 'music'));
+  // Baixo e melodia passo a passo: é o ritmo que dá a identidade
+  // (marcha na aventura, tum-pá pirata, pulso raro na tensão).
+  compasso.baixo.forEach((mult, i) => {
+    if (mult) playTone(cfg.root * mult, passo * 1.6, 'sine', i * passo, cfg.ganho * 1.15, 'music');
+  });
+  compasso.melodia.forEach((mult, i) => {
+    if (mult) playTone(cfg.root * mult, passo * 1.35, cfg.wave, i * passo, cfg.ganho, 'music');
+  });
+  if (game.battleInProgress) playTone(cfg.root / 2, 1.2, 'sine', 0, 0.022, 'music');
+}
+function dkRestartMusicTimer() {
+  if (!dkMusicTimer) return;
+  clearInterval(dkMusicTimer);
+  dkMusicTimer = setInterval(dkMusicTick, dkMusicCfg().intervalo);
 }
 function dkStartMusic() {
-  if (dkMuted || !dkAudioUnlocked || dkMusicTimer) return;
+  if (dkMuted || !dkMusicOn || !dkAudioUnlocked || dkMusicTimer) return;
+  dkMusicRegion = game.region;
   dkMusicTick();
-  dkMusicTimer = setInterval(dkMusicTick, 2800);
+  dkMusicTimer = setInterval(dkMusicTick, dkMusicCfg().intervalo);
 }
 function dkStopMusic() {
   if (dkMusicTimer) { clearInterval(dkMusicTimer); dkMusicTimer = null; }
@@ -1359,7 +1502,7 @@ function dkUnlockAudio() {
 document.addEventListener('pointerdown', dkUnlockAudio);
 document.addEventListener('keydown', dkUnlockAudio);
 function dkPlayUi(kind) {
-  if (dkMuted || !dkAudioUnlocked) return;
+  if (dkMuted || !dkFxOn || !dkAudioUnlocked) return;
   if (kind === 'advance') { playTone(392, 0.12, 'triangle', 0, 0.07); playTone(523.25, 0.16, 'triangle', 0.09, 0.07); }
   else if (kind === 'victory') [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.28, 'triangle', i * 0.13, 0.09));
   else if (kind === 'defeat') [392, 329.63, 261.63].forEach((f, i) => playTone(f, 0.34, 'sine', i * 0.18, 0.09));
@@ -1379,14 +1522,33 @@ function dkClose() {
 }
 function dkSettings() {
   dkOpen('<h3>⚙️ Configurações</h3>' +
+    '<button class="dk-btn" id="dk-music-btn"></button>' +
+    '<label class="dk-vol">🎵 Volume <input type="range" id="dk-music-vol" min="0" max="100" step="5"></label>' +
+    '<button class="dk-btn" id="dk-fx-btn"></button>' +
+    '<label class="dk-vol">🔔 Volume <input type="range" id="dk-fx-vol" min="0" max="100" step="5"></label>' +
     '<button class="dk-btn" id="dk-sound-btn"></button>' +
     '<button class="dk-btn" id="dk-open-backup">💾 Backup do save</button>' +
     '<button class="dk-btn" id="dk-open-credits">📜 Créditos</button>' +
     '<button class="dk-btn" id="dk-settings-close">Fechar</button>');
+  const mb = document.getElementById('dk-music-btn');
+  const fb = document.getElementById('dk-fx-btn');
   const sb = document.getElementById('dk-sound-btn');
-  const paint = () => { sb.textContent = dkMuted ? '🔇 Som: desligado' : '🔊 Som: ligado'; };
+  const mv = document.getElementById('dk-music-vol');
+  const fv = document.getElementById('dk-fx-vol');
+  mv.value = Math.round(dkMusicVol * 100);
+  fv.value = Math.round(dkFxVol * 100);
+  const paint = () => {
+    mb.textContent = dkMusicOn ? '🎵 Música: ligada' : '🎵 Música: desligada';
+    fb.textContent = dkFxOn ? '🔔 Efeitos: ligados' : '🔔 Efeitos: desligados';
+    sb.textContent = dkMuted ? '🔇 Som geral: mudo' : '🔊 Som geral: ligado';
+  };
   paint();
+  mb.onclick = () => { dkUnlockAudio(); dkSetMusicOn(!dkMusicOn); paint(); };
+  fb.onclick = () => { dkUnlockAudio(); dkSetFxOn(!dkFxOn); if (dkFxOn) playMoveSound(); paint(); };
   sb.onclick = () => { dkUnlockAudio(); dkSetMuted(!dkMuted); paint(); };
+  mv.oninput = () => { dkMusicVol = mv.value / 100; dkSaveSoundPrefs(); };
+  fv.oninput = () => { dkFxVol = fv.value / 100; dkSaveSoundPrefs(); };
+  fv.onchange = () => { dkUnlockAudio(); playMoveSound(); };
   document.getElementById('dk-open-backup').onclick = dkBackupScreen;
   document.getElementById('dk-open-credits').onclick = dkCredits;
   document.getElementById('dk-settings-close').onclick = dkClose;
@@ -1401,7 +1563,7 @@ function dkCredits() {
     '<p>Este jogo é gratuito e livre de propagandas. Você pode compartilhá-lo com quem quiser, desde que os créditos sejam mantidos e nenhuma propaganda ou cobrança seja adicionada.</p>' +
     '<div class="dk-div"></div>' +
     '<p>Obrigado por jogar. Boa estrada.</p>' +
-    '<p class="dk-copy">© 2026 Darkevers · V1.1</p>' +
+    '<p class="dk-copy">© 2026 Darkevers · V1.2</p>' +
     '</div>' +
     '<button class="dk-btn" id="dk-cred-back">← Voltar</button>');
   document.getElementById('dk-cred-back').onclick = dkSettings;
@@ -2416,6 +2578,7 @@ function renderBattle() {
   }
   applyHighlightsBattle();
   renderActionPanelBattle();
+  renderUnitCardBattle();
   if (game.battleInProgress) saveGame();
   const infoBtnEl = document.getElementById('btn-info');
   if (infoBtnEl) infoBtnEl.classList.toggle('active', mode === 'info');
@@ -2508,6 +2671,38 @@ function updateStatusBarBattle() {
   if (playerTurn) { bar.textContent = 'Turno do Jogador'; bar.className = 'turn-player'; }
   else { bar.textContent = 'Turno Inimigo...'; bar.className = 'turn-enemy'; }
 }
+
+function shortUnitNameBattle(u) {
+  if (u.type) return CREATURE_NAMES[u.type] || u.type;
+  const names = { guerreiro: 'Guerreiro', arqueiro: 'Arqueiro', mago: 'Mago', clerigo: 'Clérigo', lanceiro: 'Lanceiro' };
+  return names[u.cls] || (u.cls.charAt(0).toUpperCase() + u.cls.slice(1));
+}
+function renderUnitCardBattle() {
+  const card = document.getElementById('unit-card');
+  if (!card) return;
+  if (!selectedUnit) { card.textContent = ''; return; }
+  const u = selectedUnit;
+  const maxHp = u.maxHp || CLASS_HP_BASE[u.cls] || u.hp;
+  card.textContent = shortUnitNameBattle(u) + ' ' + Math.max(0, u.hp) + '/' + maxHp;
+}
+function showFloatBattle(r, c, text, extraCls) {
+  const cellEl = document.querySelector(`#board .cell[data-r="${r}"][data-c="${c}"]`);
+  const layer = document.getElementById('fx-layer');
+  const wrapper = document.getElementById('board-wrapper');
+  if (!cellEl || !layer || !wrapper) return;
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const cellRect = cellEl.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'damage-float' + (extraCls ? ' ' + extraCls : '');
+  el.textContent = text;
+  const offsetX = ((layer.querySelectorAll('.damage-float').length % 3) - 1) * 14;
+  const centerX = cellRect.left - wrapperRect.left + cellRect.width / 2 + offsetX;
+  const centerY = cellRect.top - wrapperRect.top + cellRect.height / 2;
+  el.style.left = Math.max(18, Math.min(wrapperRect.width - 18, centerX)) + 'px';
+  el.style.top = Math.max(34, centerY) + 'px';
+  layer.appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
 function logMsgBattle(text, cls) {
   const log = document.getElementById('log');
   const div = document.createElement('div');
@@ -2598,9 +2793,13 @@ function doAttackBattle(attacker, target) {
   let effectKind = attacker.cls;
   if (attacker.type && TYPE_META[attacker.type]) effectKind = TYPE_META[attacker.type].cls;
   triggerHitEffect(effectKind, target.r, target.c);
+  const hpBefore = target.hp;
   target.hp = Math.max(0, target.hp - dmg);
-  logMsgBattle(`${labelUnitBattle(attacker)} atacou ${labelUnitBattle(target)} causando ${dmg} de dano.`, attacker.team==='ally'?'ally-log':'enemy-log');
-  if (target.hp <= 0) logMsgBattle(`${labelUnitBattle(target)} foi derrotado!`, attacker.team==='ally'?'ally-log':'enemy-log');
+  const dealt = hpBefore - target.hp;
+  if (dealt > 0) showFloatBattle(target.r, target.c, '-' + dealt);
+  logMsgBattle(`${shortUnitNameBattle(attacker)} causou dano ${dealt}`, attacker.team==='ally'?'ally-log':'enemy-log');
+  logMsgBattle(`${shortUnitNameBattle(target)} recebeu dano ${dealt}`, target.team==='ally'?'ally-log':'enemy-log');
+  if (target.hp <= 0) logMsgBattle(`${shortUnitNameBattle(target)} foi derrotado!`, attacker.team==='ally'?'ally-log':'enemy-log');
   if (tutorialActive && tutorialStep === 7) advanceTutorial(8);
   if (tutorialActive && tutorialStep === 10) advanceTutorial(11);
   if (tutorialActive && tutorialStep === 13) endTutorial();
@@ -2612,7 +2811,10 @@ function doHealBattle(healer, target) {
   const before = target.hp;
   triggerHitEffect('clerigo', target.r, target.c);
   target.hp = Math.min(target.maxHp, target.hp + heal);
-  logMsgBattle(`${labelUnitBattle(healer)} curou ${labelUnitBattle(target)} em ${target.hp - before} de vida.`, 'ally-log');
+  const healed = target.hp - before;
+  if (healed > 0) showFloatBattle(target.r, target.c, '+' + healed, 'heal-float');
+  logMsgBattle(`${shortUnitNameBattle(healer)} curou ${healed}`, healer.team==='ally'?'ally-log':'enemy-log');
+  logMsgBattle(`${shortUnitNameBattle(target)} recuperou ${healed}`, target.team==='ally'?'ally-log':'enemy-log');
 }
 function labelUnitBattle(u) {
   if (u.type) return (u.team==='ally'?'Seu ':'Inimigo ') + (CREATURE_NAMES[u.type] || u.type);
@@ -2629,35 +2831,42 @@ function getAudioCtx() {
   if (dkMuted || !dkAudioUnlocked) return null;
   try { if (!__audioCtx) __audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (__audioCtx.state === 'suspended') __audioCtx.resume(); return __audioCtx; } catch (e) { return null; }
 }
-function playTone(freq, duration, type, startTime, gainPeak) {
+function dkChannelGain(channel, gainPeak) {
+  if (channel === 'music') return dkMusicOn ? (gainPeak || 0.15) * dkMusicVol : 0;
+  return dkFxOn ? (gainPeak || 0.15) * dkFxVol : 0;
+}
+function playTone(freq, duration, type, startTime, gainPeak, channel) {
+  const vol = dkChannelGain(channel, gainPeak); if (!vol) return;
   const ctx = getAudioCtx(); if (!ctx) return;
   const t0 = ctx.currentTime + (startTime || 0);
   const osc = ctx.createOscillator(); const gain = ctx.createGain();
   osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, t0);
-  gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(gainPeak || 0.15, t0 + 0.01);
+  gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
   osc.connect(gain); gain.connect(ctx.destination);
   osc.start(t0); osc.stop(t0 + duration + 0.02);
 }
 function playSweep(freqFrom, freqTo, duration, type, gainPeak) {
+  const vol = dkChannelGain('fx', gainPeak); if (!vol) return;
   const ctx = getAudioCtx(); if (!ctx) return;
   const t0 = ctx.currentTime;
   const osc = ctx.createOscillator(); const gain = ctx.createGain();
   osc.type = type || 'sawtooth'; osc.frequency.setValueAtTime(freqFrom, t0);
   osc.frequency.exponentialRampToValueAtTime(Math.max(freqTo, 1), t0 + duration);
-  gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(gainPeak || 0.15, t0 + 0.01);
+  gain.gain.setValueAtTime(0, t0); gain.gain.linearRampToValueAtTime(vol, t0 + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
   osc.connect(gain); gain.connect(ctx.destination);
   osc.start(t0); osc.stop(t0 + duration + 0.02);
 }
 function playNoiseBurst(duration, gainPeak) {
+  const vol = dkChannelGain('fx', gainPeak); if (!vol) return;
   const ctx = getAudioCtx(); if (!ctx) return;
   const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
   const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
   const noise = ctx.createBufferSource(); noise.buffer = buffer;
-  const gain = ctx.createGain(); gain.gain.setValueAtTime(gainPeak || 0.12, ctx.currentTime);
+  const gain = ctx.createGain(); gain.gain.setValueAtTime(vol, ctx.currentTime);
   noise.connect(gain); gain.connect(ctx.destination);
   noise.start();
 }
@@ -4296,13 +4505,101 @@ DarkeversSave.register({
 });
 </script>
 <script>
-// Modo app (PWA): registra o service worker deste endereço.
-// Não toca no save nem no jogo; só permite instalar e jogar offline.
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+// Modo app (PWA): registra o service worker deste endereço e avisa,
+// sem travar o jogo, quando uma versão nova estiver esperando.
+// Não toca no save nem no jogo; só permite instalar, jogar offline
+// e atualizar quando o jogador tocar no aviso.
+(function () {
+  if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+  var waitingWorker = null;
+  var updateRequested = false;
+  var dismissed = false;
+  var reloading = false;
+
+  function showUpdateNotice(worker) {
+    if (worker) waitingWorker = worker;
+    if (dismissed || document.getElementById('dk-update-notice')) return;
+    if (!document.body) return;
+    var box = document.createElement('div');
+    box.id = 'dk-update-notice';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' +
+      'bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:2147483647;' +
+      'display:flex;align-items:center;gap:4px;max-width:calc(100vw - 24px);' +
+      'box-sizing:border-box;padding:6px 6px 6px 14px;border-radius:999px;' +
+      'background:#17122b;color:#fff;border:1px solid #c9a227;' +
+      'box-shadow:0 6px 24px rgba(0,0,0,.45);font:600 14px/1.3 system-ui,sans-serif;';
+    var update = document.createElement('button');
+    update.type = 'button';
+    update.textContent = 'Nova versão disponível, toque para atualizar';
+    update.style.cssText = 'background:none;border:0;color:#fff;cursor:pointer;' +
+      'font:inherit;padding:6px 2px;text-align:left;';
+    update.addEventListener('click', function () {
+      updateRequested = true;
+      update.disabled = true;
+      if (waitingWorker) {
+        waitingWorker.postMessage({ type: 'DK_SKIP_WAITING' });
+        // Se a troca de controle não vier, recarrega do mesmo jeito:
+        // a abertura com internet busca a versão nova.
+        setTimeout(reloadOnce, 2000);
+      } else {
+        reloadOnce();
+      }
+    });
+    var close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Agora não');
+    close.style.cssText = 'background:none;border:0;color:#fff;cursor:pointer;' +
+      'font:inherit;font-size:18px;line-height:1;padding:6px 8px;';
+    close.addEventListener('click', function () {
+      dismissed = true;
+      if (box.parentNode) box.parentNode.removeChild(box);
+    });
+    box.appendChild(update);
+    box.appendChild(close);
+    document.body.appendChild(box);
+  }
+
+  function reloadOnce() {
+    if (reloading) return;
+    reloading = true;
+    window.location.reload();
+  }
+
+  // Só recarrega sozinho depois que o jogador tocou no aviso.
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (updateRequested) reloadOnce();
   });
-}
+
+  function watchWorker(worker) {
+    if (!worker) return;
+    if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+      showUpdateNotice(worker);
+    }
+    worker.addEventListener('statechange', function () {
+      if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+        showUpdateNotice(worker);
+      }
+    });
+  }
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // Versão nova já esperando de uma abertura anterior.
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        showUpdateNotice(reg.waiting);
+      }
+      watchWorker(reg.installing);
+      reg.addEventListener('updatefound', function () {
+        watchWorker(reg.installing);
+      });
+      // Confere se há versão nova ao abrir (com internet).
+      if (reg.update) reg.update().catch(function () {});
+    }).catch(function () {});
+  });
+})();
 </script>
 </body>
 </html>
