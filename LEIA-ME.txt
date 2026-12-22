@@ -1,0 +1,50 @@
+SITE DARKEVERS — COMO PUBLICAR (DE GRAÇA)
+==========================================
+
+O que tem aqui: a página inicial e os oito jogos, cada um no seu endereço
+(/torre/, /sobrevivencia/, /neon-siege/, /blobi/, /oraculo/, /sinuca/,
+/jornada/, /space-shooter/).
+O progresso (save) de cada jogador mora no endereço do jogo, no aparelho
+dele. Atualizar o jogo no mesmo endereço NÃO apaga o save de ninguém.
+
+OPÇÃO 1 — NETLIFY DROP (mais simples)
+1. Entre em app.netlify.com/drop e crie a conta gratuita (é sua, no seu nome).
+2. Arraste o arquivo site-darkevers.zip para a página.
+3. Pronto: você recebe um endereço tipo nome-aleatorio.netlify.app.
+   Dá para trocar o nome do site nas configurações para algo como
+   darkevers.netlify.app, se estiver livre.
+4. Mande o link de cada jogo no WhatsApp, ex.: .../blobi/
+
+OPÇÃO 2 — GITHUB PAGES
+1. Crie a conta gratuita em github.com.
+2. Crie um repositório público, ex.: darkevers-jogos.
+3. Envie o conteúdo desta pasta (não a pasta, o conteúdo dela) para o
+   repositório: botão "Add file" > "Upload files".
+4. Em Settings > Pages, escolha a branch principal e salve.
+5. O endereço fica tipo seu-usuario.github.io/darkevers-jogos/
+
+COMO ATUALIZAR UM JOGO SEM PERDER O SAVE DOS JOGADORES
+- Troque só o arquivo index.html dentro da pasta do jogo, mantendo o mesmo
+  endereço (ex.: /blobi/ continua /blobi/). Nunca mude o nome da pasta.
+- No Netlify: arraste o zip novo por cima do site existente (Deploys >
+  arrastar), não crie um site novo — site novo é endereço novo e save novo.
+- No GitHub: envie o arquivo novo por cima do antigo no mesmo repositório.
+- Se mexer no sw.js, troque o número da versão dentro dele
+  (darkevers-v1, darkevers-v2...). O jogo novo aparece na próxima abertura
+  com internet; sem internet, o jogador continua na versão guardada.
+
+INSTALAR NA TELA INICIAL (MODO APP)
+- Android: abrir o link do jogo no navegador e tocar em "Adicionar à tela
+  inicial" ou "Instalar app" no menu. Vira um ícone, abre em tela cheia e
+  funciona offline depois da primeira abertura.
+- iPhone: abrir o link no Safari, tocar em Compartilhar e em
+  "Adicionar à Tela de Início".
+- Cada jogo instala separado, com seu próprio ícone e seu próprio save.
+
+AVISOS HONESTOS
+- O save mora no aparelho e no navegador de cada pessoa. Limpar os dados
+  do navegador apaga o save; por isso os jogos têm backup exportável.
+- Quem abrir o mesmo jogo em outro aparelho ou outro navegador começa do
+  zero lá — não há conta nem nuvem, de propósito: nada é coletado.
+- O site é público: quem tiver o link joga. Sem propaganda e sem
+  rastreamento, como combinado.

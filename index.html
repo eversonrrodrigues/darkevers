@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darkevers — Jogos</title>
+<meta name="description" content="Jogos gratuitos de Darkevers: Herdeiros da Torre, Sobrevivência, Neon Siege, Blobi, Oráculo Lenormand, Sinuca Pocket, Jornada: A Estrada Sinuosa e Space Shooter. Sem propaganda, sem cadastro.">
+<meta name="author" content="Darkevers">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101018">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #101018; color: #f2f0e9; line-height: 1.55;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; padding: 28px 0 8px; }
+  header .seal { font-size: 3rem; }
+  h1 { font-size: 2.4rem; letter-spacing: .04em; color: #e8c766; }
+  header p { color: #cfcabd; font-size: 1.08rem; margin-top: 6px; }
+  .notice {
+    background: #1c1c2b; border: 1px solid #3a3a55; border-left: 5px solid #e8c766;
+    border-radius: 12px; padding: 16px 18px; margin: 26px 0 8px; font-size: 1rem;
+  }
+  .notice strong { color: #e8c766; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px; margin-top: 22px;
+  }
+  .card {
+    background: #191926; border: 1px solid #2e2e47; border-top: 4px solid var(--accent);
+    border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card .emoji { font-size: 2.4rem; }
+  .card h2 { font-size: 1.35rem; }
+  .card p { color: #d8d4c6; flex: 1; }
+  .play {
+    display: block; text-align: center; text-decoration: none; font-weight: 700;
+    font-size: 1.1rem; padding: 15px 18px; border-radius: 999px;
+    background: var(--accent); color: #101018; min-height: 54px;
+  }
+  .play:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+  .play:active { transform: scale(.98); }
+  footer {
+    margin-top: 36px; padding-top: 20px; border-top: 1px solid #2e2e47;
+    color: #b9b4a4; font-size: .95rem; text-align: center;
+  }
+  footer strong { color: #e8c766; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal" aria-hidden="true">🏰</div>
+    <h1>Darkevers</h1>
+    <p>Jogos gratuitos, sem propaganda e sem cadastro. É só tocar e jogar.</p>
+  </header>
+
+  <div class="notice" role="note">
+    <strong>Para não perder seu progresso:</strong> jogue sempre por este endereço —
+    pelo link ou pelo ícone na tela inicial do celular. Assim o jogo guarda seu
+    progresso no mesmo lugar, mesmo quando ele for atualizado. Arquivo baixado e
+    aberto de jeitos diferentes pode não guardar o progresso.
+  </div>
+
+  <main class="grid">
+      <article class="card" style="--accent:#7c5cff">
+        <div class="emoji" aria-hidden="true">🗼</div>
+        <h2>Herdeiros da Torre</h2>
+        <p>Gerencie heróis, monte conjuntos e suba os 100 andares da torre. Aqui a morte é permanente: cada decisão pesa.</p>
+        <a class="play" href="torre/">▶ Jogar Torre</a>
+      </article>
+      <article class="card" style="--accent:#8bc34a">
+        <div class="emoji" aria-hidden="true">🏚️</div>
+        <h2>Sobrevivência</h2>
+        <p>Sobreviva dia após dia entre zumbis: busque água, comida e remédios, cuide da saúde e avance pelas regiões.</p>
+        <a class="play" href="sobrevivencia/">▶ Jogar Sobrevivência</a>
+      </article>
+      <article class="card" style="--accent:#00e5ff">
+        <div class="emoji" aria-hidden="true">🌆</div>
+        <h2>Neon Siege</h2>
+        <p>Defesa de torre em neon: posicione suas torres, segure as ondas inimigas e vença as 20 fases.</p>
+        <a class="play" href="neon-siege/">▶ Jogar Neon Siege</a>
+      </article>
+      <article class="card" style="--accent:#ff8fab">
+        <div class="emoji" aria-hidden="true">🫧</div>
+        <h2>Blobi</h2>
+        <p>Um bichinho virtual para cuidar, alimentar, brincar e ver crescer — feito para crianças, com minijogos e estações do ano.</p>
+        <a class="play" href="blobi/">▶ Jogar Blobi</a>
+      </article>
+      <article class="card" style="--accent:#c9a227">
+        <div class="emoji" aria-hidden="true">🔮</div>
+        <h2>Oráculo Lenormand</h2>
+        <p>As 36 cartas do baralho cigano Lenormand para tirar leituras, pares e a Mesa Real, com interpretação em português.</p>
+        <a class="play" href="oraculo/">▶ Jogar Oráculo</a>
+      </article>
+      <article class="card" style="--accent:#2ecc71">
+        <div class="emoji" aria-hidden="true">🎱</div>
+        <h2>Sinuca Pocket</h2>
+        <p>Sinuca de bolso com torneio por 8 cidades, loja de tacos e adversários cada vez mais fortes.</p>
+        <a class="play" href="sinuca/">▶ Jogar Sinuca</a>
+      </article>
+      <article class="card" style="--accent:#a8d08d">
+        <div class="emoji" aria-hidden="true">🛤️</div>
+        <h2>Jornada: A Estrada Sinuosa</h2>
+        <p>Tática por turnos: comande guerreiro, arqueiro, mago, clérigo e lanceiro por regiões, vilarejos e bifurcações até o topo das Montanhas.</p>
+        <a class="play" href="jornada/">▶ Jogar Jornada</a>
+      </article>
+      <article class="card" style="--accent:#7fd4ff">
+        <div class="emoji" aria-hidden="true">🚀</div>
+        <h2>Space Shooter</h2>
+        <p>Jogo de nave: atravesse ondas de inimigos e meteoros até encarar os chefões de Saturno, Júpiter e Urano.</p>
+        <a class="play" href="space-shooter/">▶ Jogar Space Shooter</a>
+      </article>
+  </main>
+
+  <footer>
+    <p>Um site de <strong>Darkevers</strong>. Jogos criados por Darkevers com ajuda de
+    inteligências artificiais — os créditos completos de cada jogo estão dentro dele.</p>
+    <p>Uso gratuito, sem propagandas, mantendo os créditos.</p>
+  </footer>
+</div>
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
