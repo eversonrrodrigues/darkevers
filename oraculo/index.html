@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<!--
+  ORÁCULO LENORMAND — Um app de Darkevers
+  Concepção, direção criativa e design: Darkevers
+  Desenvolvimento com assistência de IA (Claude, Muse, GPT e DeepSeek),
+  sob direção e decisão final do autor.
+  Gratuito e livre de propagandas. Pode compartilhar mantendo os créditos,
+  sem adicionar propaganda ou cobrança.
+  © 2026 Darkevers
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Darkevers">
+<meta name="description" content="Oráculo Lenormand — app de Darkevers. Tiragens com as 36 cartas Lenormand: amor, dinheiro, trabalho, saúde, pergunta livre e Mesa Real. Gratuito e livre de propagandas.">
+<title>Oráculo Lenormand V1.2</title>
+<style>
+:root{--gold:#d4af37;--gold-soft:#a8862c;--ink:#241f16;--card-w:96px;--card-h:144px;}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+--bg-base:#0f0b1a;
+--bg-layers:radial-gradient(ellipse at 50% -10%, #2a1f3a 0%, #16101f 55%, #0a0710 100%);
+--pattern:radial-gradient(circle at 20% 30%, rgba(212,175,55,.05) 0%, transparent 25%),radial-gradient(circle at 80% 70%, rgba(212,175,55,.04) 0%, transparent 22%);
+--text-primary:#e9e3d5;--text-secondary:#a397b5;--text-muted:#7a6f95;
+--panel-bg:linear-gradient(160deg, rgba(40,30,60,.85), rgba(20,16,32,.9));
+--panel-bg-hover:linear-gradient(160deg, rgba(60,45,85,.9), rgba(30,22,45,.95));
+--panel-border:rgba(212,175,55,.28);
+--modal-bg:linear-gradient(170deg, #2a2038, #14101f);
+--modal-border:rgba(212,175,55,.35);
+--gold-accent:#d4af37;
+}
+body.tema-pergaminho{
+--bg-base:#e8dcc0;
+--bg-layers:radial-gradient(ellipse at 30% 20%, rgba(139,109,45,.12) 0%, transparent 55%),radial-gradient(ellipse at 80% 80%, rgba(139,109,45,.1) 0%, transparent 50%),linear-gradient(170deg, #f1e6c8 0%, #e2d3ad 50%, #cdba8c 100%);
+--pattern:radial-gradient(circle at 12% 18%, rgba(90,60,20,.06) 0 2px, transparent 2px),radial-gradient(circle at 45% 62%, rgba(90,60,20,.05) 0 1px, transparent 1px),radial-gradient(circle at 78% 32%, rgba(90,60,20,.05) 0 1px, transparent 1px);
+--text-primary:#33291a;--text-secondary:#6b5a3a;--text-muted:#8a7a5a;
+--panel-bg:linear-gradient(160deg, rgba(250,240,215,.9), rgba(230,215,180,.95));
+--panel-bg-hover:linear-gradient(160deg, rgba(255,248,225,.95), rgba(238,222,185,1));
+--panel-border:rgba(139,109,45,.4);
+--modal-bg:linear-gradient(170deg, #f7ecd0, #e6d5b0);
+--modal-border:rgba(139,109,45,.5);
+--gold-accent:#8a6f1f;
+}
+body.tema-salao{
+--bg-base:#2a0810;
+--bg-layers:radial-gradient(ellipse at 50% 0%, rgba(180,60,80,.18) 0%, transparent 55%),radial-gradient(ellipse at 50% 100%, rgba(20,8,15,.9) 0%, transparent 70%),linear-gradient(170deg, #4a0f1c 0%, #2a0810 55%, #150308 100%);
+--pattern:radial-gradient(circle at 50% 50%, rgba(212,175,55,.07) 0 1.5px, transparent 1.5px),radial-gradient(circle at 25% 75%, rgba(212,175,55,.05) 0 1px, transparent 1px);
+--text-primary:#f0e2c8;--text-secondary:#c9a878;--text-muted:#9a7a52;
+--panel-bg:linear-gradient(160deg, rgba(70,20,35,.9), rgba(35,8,18,.95));
+--panel-bg-hover:linear-gradient(160deg, rgba(90,30,45,.95), rgba(50,15,28,1));
+--panel-border:rgba(212,175,55,.4);
+--modal-bg:linear-gradient(170deg, #3a0d18, #1c050b);
+--modal-border:rgba(212,175,55,.45);
+--gold-accent:#e8c660;
+}
+body{margin:0;min-height:100vh;padding:22px 14px 80px;font-family:Georgia,'Times New Roman',serif;color:var(--text-primary);background-color:var(--bg-base);background-image:var(--pattern), var(--bg-layers);background-attachment:fixed;transition:padding .45s ease, background-color .6s ease, color .6s ease;}
+.btn-tema-inline{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-family:inherit;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;padding:8px 16px;border-radius:999px;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--gold-accent);cursor:pointer;transition:.28s;}
+.btn-tema-inline:hover{border-color:var(--gold-accent);box-shadow:0 0 18px rgba(212,175,55,.35);transform:translateY(-1px);}
+.btn-tema-inline .bt-icone{font-size:.95rem;line-height:1;}
+#telaInicial{max-width:900px;margin:0 auto;padding:20px 8px 60px;text-align:center;animation:fadeUp .7s ease both;}
+#telaInicial h1{margin:0;font-size:clamp(1.6rem,4.4vw,2.4rem);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-accent);text-shadow:0 0 26px rgba(212,175,55,.35), 0 2px 4px rgba(0,0,0,.4);}
+#telaInicial .subtitulo{margin:6px 0 0;font-size:.9rem;letter-spacing:.1em;color:var(--text-secondary);font-style:italic;}
+.topo-tela{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:34px;text-align:left;}
+.topo-tela .titulo-bloco{flex:1;text-align:center;}
+.topo-tela .btn-tema-inline{margin-top:8px;flex-shrink:0;}
+#telaInicial .pergunta-inicial{font-size:clamp(1.05rem,2.6vw,1.35rem);letter-spacing:.14em;text-transform:uppercase;color:var(--text-primary);margin:0 0 28px;font-weight:normal;}
+#telaInicial .pergunta-inicial span{display:block;font-size:.7rem;letter-spacing:.24em;color:var(--text-muted);margin-top:8px;font-style:italic;text-transform:none;}
+.grade-temas{display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:14px;margin:0 auto;max-width:780px;}
+.tema-btn{font-family:inherit;text-align:left;padding:20px;border-radius:16px;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--text-primary);cursor:pointer;transition:.3s;position:relative;overflow:hidden;}
+.tema-btn::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 0%, var(--tema-cor, rgba(212,175,55,.12)), transparent 70%);opacity:.7;pointer-events:none;}
+.tema-btn:hover{border-color:var(--gold-accent);transform:translateY(-3px);background:var(--panel-bg-hover);box-shadow:0 12px 32px rgba(0,0,0,.5), 0 0 26px var(--tema-cor, rgba(212,175,55,.25));}
+.tema-btn .tema-emoji{font-size:1.8rem;display:block;margin-bottom:8px;position:relative;}
+.tema-btn .tema-nome{display:block;font-size:.95rem;letter-spacing:.16em;text-transform:uppercase;font-weight:bold;color:var(--gold-accent);margin-bottom:6px;position:relative;}
+.tema-btn .tema-desc{display:block;font-size:.76rem;line-height:1.5;color:var(--text-secondary);font-style:italic;position:relative;}
+.tema-amor{--tema-cor:rgba(220,90,130,.22);}
+.tema-dinheiro{--tema-cor:rgba(90,180,110,.22);}
+.tema-trabalho{--tema-cor:rgba(90,140,220,.22);}
+.tema-saude{--tema-cor:rgba(120,200,140,.22);}
+.tema-livre{--tema-cor:rgba(170,120,220,.22);}
+.divisor-tela{display:flex;align-items:center;gap:14px;margin:34px auto 22px;max-width:780px;color:var(--text-muted);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;}
+.divisor-tela::before,.divisor-tela::after{content:'';flex:1;height:1px;background:linear-gradient(90deg, transparent, var(--panel-border), transparent);}
+.mesa-real-btn{display:flex;width:100%;max-width:780px;margin:0 auto;font-family:inherit;text-align:left;padding:24px 26px;border-radius:18px;border:1px solid var(--panel-border);background:radial-gradient(circle at 15% 50%, rgba(212,175,55,.15), transparent 60%), var(--panel-bg);color:var(--text-primary);cursor:pointer;transition:.3s;position:relative;overflow:hidden;align-items:center;gap:18px;}
+.mesa-real-btn:hover{border-color:var(--gold-accent);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.5), 0 0 30px rgba(212,175,55,.35);}
+.mesa-real-btn .mr-emoji{font-size:2.4rem;line-height:1;flex-shrink:0;}
+.mesa-real-btn .mr-texto{flex:1;}
+.mesa-real-btn .mr-nome{display:block;font-size:1.05rem;letter-spacing:.18em;text-transform:uppercase;font-weight:bold;color:var(--gold-accent);margin-bottom:6px;}
+.mesa-real-btn .mr-desc{display:block;font-size:.8rem;line-height:1.55;color:var(--text-secondary);font-style:italic;}
+.overlay-modal{position:fixed;inset:0;background:rgba(6,3,10,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:10000;display:none;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .35s ease;}
+body.tema-pergaminho .overlay-modal{background:rgba(60,45,20,.65);}
+.overlay-modal.aberto{display:flex;opacity:1;}
+.modal{width:100%;max-width:560px;background:var(--modal-bg);border:1px solid var(--modal-border);border-radius:20px;padding:34px 32px 30px;box-shadow:0 40px 90px rgba(0,0,0,.7), 0 0 60px rgba(212,175,55,.15);animation:modalUp .45s cubic-bezier(.4,.2,.2,1) both;position:relative;color:var(--text-primary);max-height:calc(100vh - 48px);overflow-y:auto;}
+@keyframes modalUp{from{transform:translateY(24px) scale(.96);opacity:0;}to{transform:translateY(0) scale(1);opacity:1;}}
+.modal h2{margin:0 0 6px;font-size:.82rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-accent);text-align:center;font-weight:normal;}
+.modal .modal-desc{margin:0 0 26px;font-size:.86rem;line-height:1.55;color:var(--text-secondary);font-style:italic;text-align:center;}
+.grade-opcoes{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;margin-bottom:22px;}
+.grade-opcoes.tres{grid-template-columns:repeat(3, 1fr);}
+@media (max-width: 520px){.grade-opcoes.tres{grid-template-columns:1fr;}}
+.opcao-btn{font-family:inherit;text-align:left;padding:16px;border-radius:12px;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--text-primary);cursor:pointer;transition:.28s;}
+.opcao-btn:hover{border-color:var(--gold-accent);background:var(--panel-bg-hover);transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.4), 0 0 18px rgba(212,175,55,.25);}
+.opcao-btn .opcao-titulo{display:block;font-size:.92rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-accent);font-weight:bold;margin-bottom:5px;}
+.opcao-btn .opcao-desc{display:block;font-size:.72rem;line-height:1.4;color:var(--text-secondary);font-style:italic;}
+.modal-rodape{display:flex;justify-content:center;gap:10px;margin-top:6px;}
+.btn-voltar{font-family:inherit;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 18px;border-radius:999px;border:1px solid var(--panel-border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:.28s;}
+.btn-voltar:hover{color:var(--text-primary);border-color:var(--gold-accent);}
+.genero-opcoes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px;}
+.genero-btn{font-family:inherit;padding:22px 14px;border-radius:16px;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--text-primary);cursor:pointer;transition:.28s;text-align:center;}
+.genero-btn:hover{border-color:var(--gold-accent);transform:translateY(-2px);background:var(--panel-bg-hover);box-shadow:0 10px 22px rgba(0,0,0,.4), 0 0 22px rgba(212,175,55,.3);}
+.genero-btn .genero-emoji{font-size:2rem;display:block;margin-bottom:8px;}
+.genero-btn .genero-nome{font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-accent);font-weight:bold;}
+.btn-neutro{display:block;margin:0 auto;font-family:inherit;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 20px;border-radius:999px;border:1px solid var(--panel-border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:.28s;}
+.btn-neutro:hover{color:var(--text-primary);border-color:var(--gold-accent);}
+.grade-temas-modal{display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:22px;}
+.tema-card{font-family:inherit;padding:14px 10px 12px;border-radius:14px;border:2px solid var(--panel-border);background:var(--panel-bg);cursor:pointer;transition:.28s;text-align:center;color:var(--text-primary);position:relative;}
+.tema-card:hover{transform:translateY(-3px);border-color:var(--gold-accent);box-shadow:0 10px 22px rgba(0,0,0,.4);}
+.tema-card.ativo{border-color:var(--gold-accent);box-shadow:0 0 0 3px rgba(212,175,55,.25), 0 10px 24px rgba(0,0,0,.4);}
+.tema-card.ativo::after{content:'✓';position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:var(--gold-accent);color:#1a1226;font-weight:bold;font-size:.8rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4);}
+.tema-card .tema-preview{width:100%;aspect-ratio:1.2/1;border-radius:9px;margin-bottom:10px;border:1px solid rgba(0,0,0,.3);position:relative;overflow:hidden;}
+.tema-preview.p-noite{background:radial-gradient(circle at 30% 30%, rgba(212,175,55,.15) 0 1px, transparent 1px),radial-gradient(circle at 70% 60%, rgba(212,175,55,.12) 0 1px, transparent 1px),radial-gradient(ellipse at 50% 0%, #2a1f3a 0%, #16101f 55%, #0a0710 100%);}
+.tema-preview.p-pergaminho{background:radial-gradient(circle at 30% 30%, rgba(90,60,20,.1) 0 2px, transparent 2px),radial-gradient(circle at 70% 60%, rgba(90,60,20,.08) 0 1px, transparent 1px),linear-gradient(170deg, #f1e6c8 0%, #e2d3ad 50%, #cdba8c 100%);}
+.tema-preview.p-salao{background:radial-gradient(circle at 30% 40%, rgba(212,175,55,.15) 0 1px, transparent 1px),repeating-linear-gradient(45deg, transparent 0 8px, rgba(212,175,55,.05) 8px 9px),linear-gradient(170deg, #4a0f1c 0%, #2a0810 55%, #150308 100%);}
+.tema-card .tema-nome-modal{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-accent);font-weight:bold;margin-bottom:3px;}
+.tema-card .tema-sub{display:block;font-size:.62rem;font-style:italic;color:var(--text-muted);line-height:1.3;}
+@media (max-width: 520px){.grade-temas-modal{grid-template-columns:1fr 1fr;}}
+#telaTimer .modal{max-width:520px;text-align:center;}
+.timer-wrap{position:relative;width:180px;height:180px;margin:8px auto 24px;}
+.timer-svg{width:100%;height:100%;transform:rotate(-90deg);}
+.timer-bg{fill:none;stroke:rgba(212,175,55,.12);stroke-width:5;}
+.timer-progress{fill:none;stroke:url(#gradTimer);stroke-width:5;stroke-linecap:round;stroke-dasharray:339.29;stroke-dashoffset:339.29;transition:stroke-dashoffset .12s linear;filter:drop-shadow(0 0 6px rgba(212,175,55,.7));}
+.timer-numero{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:var(--gold-accent);font-weight:bold;letter-spacing:.06em;text-shadow:0 0 20px rgba(212,175,55,.5);}
+.timer-mensagem{font-size:1rem;letter-spacing:.06em;color:var(--text-primary);font-style:italic;line-height:1.6;min-height:3.2em;margin:0 0 20px;transition:opacity .4s ease;}
+.timer-mensagem.trocando{opacity:0;}
+.btn-pular{font-family:inherit;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 20px;border-radius:999px;border:1px solid var(--panel-border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:.28s;}
+.btn-pular:hover{color:var(--gold-accent);border-color:var(--gold-accent);}
+body.leitura-ativa{padding:10px;overflow:hidden;}
+body.leitura-ativa .barra{display:none !important;}
+body.leitura-ativa header{margin:0 0 10px;position:relative;display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 6px;}
+body.leitura-ativa header p{display:none;}
+body.leitura-ativa h1{font-size:clamp(.95rem,2.4vw,1.25rem);letter-spacing:.14em;max-width:calc(100% - 130px);line-height:1.1;margin:0;}
+.btn-cancelar{display:none;position:absolute;top:50%;right:6px;transform:translateY(-50%);font-family:inherit;font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid #a14a4a;background:linear-gradient(180deg,#3a1218,#1f070b);color:#e6bfbf;cursor:pointer;transition:.3s;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5);margin:0;line-height:1.2;}
+.btn-cancelar:hover{border-color:#e07a7a;color:#fff;box-shadow:0 0 14px rgba(200,90,90,.5);}
+body.leitura-ativa .btn-cancelar{display:inline-block;}
+header{text-align:center;margin-bottom:18px;display:none;}
+header.visivel{display:block;}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-accent);text-shadow:0 0 26px rgba(212,175,55,.35), 0 2px 4px rgba(0,0,0,.4);}
+header p{margin:6px 0 0;font-size:.85rem;letter-spacing:.08em;color:var(--text-secondary);font-style:italic;}
+.barra{display:none;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 auto 22px;max-width:820px;min-height:54px;}
+.barra.visivel{display:flex;}
+.barra button{font-family:inherit;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;padding:11px 20px;border-radius:999px;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--text-primary);cursor:pointer;transition:.3s;}
+.barra button:hover{border-color:var(--gold-accent);box-shadow:0 0 18px rgba(212,175,55,.28);transform:translateY(-1px);}
+.barra button.primary{background:linear-gradient(180deg,#d4af37,#a8862c);color:#1a1526;font-weight:bold;border-color:#e9cf7a;}
+.btn-ler{display:none;font-family:inherit;font-size:.95rem;letter-spacing:.2em;text-transform:uppercase;padding:14px 34px;border-radius:999px;border:2px solid #e9cf7a;background:linear-gradient(180deg,#e8c660,#a8862c);color:#1a1226;font-weight:bold;cursor:pointer;box-shadow:0 0 30px rgba(212,175,55,.5), 0 0 60px rgba(212,175,55,.25);animation:pulsar 1.8s ease-in-out infinite;}
+.btn-ler:disabled{opacity:.5;animation:none;cursor:default;}
+.btn-ler.pronta{display:inline-block;}
+@keyframes pulsar{0%,100%{box-shadow:0 0 30px rgba(212,175,55,.5), 0 0 60px rgba(212,175,55,.2);transform:scale(1);}50%{box-shadow:0 0 45px rgba(212,175,55,.9), 0 0 90px rgba(212,175,55,.4);transform:scale(1.04);}}
+.palco{max-width:1200px;margin:0 auto;display:none;flex-direction:column;gap:22px;transition:gap .45s ease, max-width .45s ease;}
+.palco.visivel{display:flex;}
+.mesa-veludo{width:100%;padding:34px 26px 30px;border-radius:26px;position:relative;background:radial-gradient(ellipse at 50% 20%, rgba(255,210,120,.07), transparent 65%),repeating-linear-gradient(45deg, rgba(0,0,0,.05) 0 3px, transparent 3px 6px),repeating-linear-gradient(-45deg, rgba(0,0,0,.04) 0 3px, transparent 3px 6px),linear-gradient(160deg, #5a1525 0%, #3a0d18 45%, #1c050b 100%);border:3px solid #8a6f1f;box-shadow:inset 0 0 140px rgba(0,0,0,.8), inset 0 0 0 8px rgba(212,175,55,.12),inset 0 0 0 10px rgba(0,0,0,.35), 0 40px 100px rgba(0,0,0,.75);transition:padding .45s ease, border-radius .45s ease, border-width .45s ease;overflow:hidden;}
+.mesa-veludo::before{content:'';position:absolute;inset:18px;border-radius:20px;pointer-events:none;background:linear-gradient(180deg, transparent calc(50% - 1px), rgba(212,175,55,.09) 50%, transparent calc(50% + 1px));box-shadow:inset 0 0 60px rgba(0,0,0,.4);}
+.tabuleiro{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px;position:relative;z-index:1;padding:0 4px;}
+.tabuleiro.mesa-real{display:grid;grid-template-columns:repeat(8, 1fr);gap:8px;}
+.linha-destino{display:flex;justify-content:center;gap:14px;margin-top:20px;position:relative;z-index:1;}
+.linha-destino.mesa-real{display:grid;grid-template-columns:repeat(8, 1fr);gap:8px;margin-top:14px;}
+.linha-destino.mesa-real .card-slot:nth-child(1){grid-column:3;}
+.card-slot{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 1 auto;min-width:0;max-width:100%;position:relative;animation:deal .55s ease both;transition:transform .8s cubic-bezier(.4,.2,.2,1),opacity .6s ease,filter .6s ease;will-change:transform;box-sizing:border-box;}
+.tabuleiro.mesa-real .card-slot,.linha-destino.mesa-real .card-slot{width:100%;}
+@keyframes deal{from{opacity:0;transform:translateY(-40px) rotate(-8deg) scale(.85);}to{opacity:1;transform:none;}}
+.card-slot .card{width:150px;height:225px;perspective:1400px;cursor:pointer;position:relative;transition:width .45s ease, height .45s ease;flex:0 0 auto;max-width:100%;}
+.tabuleiro.mesa-real .card-slot .card,.linha-destino.mesa-real .card-slot .card{width:100%;height:auto;aspect-ratio:2/3;}
+.card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.35s cubic-bezier(.4,.12,.2,1);}
+.card.flipped .card-inner{transform:rotateY(180deg);}
+.face{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;}
+.back{background:repeating-linear-gradient(45deg,#221b3c 0 8px,#1b1531 8px 16px);border:2px solid var(--gold-soft);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:1.8rem;box-shadow:inset 0 0 0 5px #0f0d18, inset 0 0 0 6px rgba(212,175,55,.5);}
+.tabuleiro.mesa-real .back,.linha-destino.mesa-real .back{font-size:1rem;}
+.front{transform:rotateY(180deg);background:linear-gradient(170deg,#fbf6e8,#e9dfc4);border:2px solid var(--gold);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.5);}
+.front .num{position:absolute;top:6px;left:9px;font-size:.7rem;font-weight:bold;color:#8a6f1f;letter-spacing:.08em;}
+.front .emoji{font-size:2.5rem;line-height:1;margin-bottom:8px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));}
+.front .nome{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;font-weight:bold;color:#3a2f1a;}
+.front .tags{margin-top:7px;font-size:.66rem;font-style:italic;color:#7a6a45;line-height:1.35;}
+.tabuleiro.mesa-real .front .emoji,.linha-destino.mesa-real .front .emoji{font-size:1.3rem;margin-bottom:2px;}
+.tabuleiro.mesa-real .front .nome,.linha-destino.mesa-real .front .nome{font-size:.5rem;letter-spacing:.02em;}
+.tabuleiro.mesa-real .front .tags,.linha-destino.mesa-real .front .tags{display:none;}
+.posicao-label{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;font-weight:bold;color:var(--gold-accent);text-align:center;line-height:1.25;text-shadow:0 2px 6px rgba(0,0,0,.7);padding:0 2px;width:100%;max-width:100%;overflow-wrap:break-word;word-wrap:break-word;word-break:break-word;hyphens:auto;-webkit-hyphens:auto;}
+.posicao-label:empty{display:none;}
+.card-slot.active{transform:scale(var(--escala,1.5)) translateY(-10px) rotate(var(--rot,0deg));z-index:50;}
+.card-slot.active .card{box-shadow:0 30px 70px rgba(0,0,0,.9), 0 0 50px rgba(212,175,55,.5);}
+.card-slot.dim{opacity:.25;filter:grayscale(.7) brightness(.6);}
+.pergaminho{width:100%;margin:0 auto;padding:0 40px;min-height:0;border-radius:14px;background:linear-gradient(180deg,#f7f1e2 0%,#ece2ca 55%,#dfd2b3 100%);color:#33291a;border:1px solid #c9b87a;box-shadow:0 30px 80px rgba(0,0,0,.6), inset 0 0 80px rgba(139,109,45,.12),inset 0 0 0 1px rgba(255,255,255,.3);font-family:Georgia,'Times New Roman',serif;overflow-y:hidden;transition:opacity .4s ease, max-height .5s ease-out, padding .35s ease, flex .45s ease;opacity:0;max-height:0;pointer-events:none;}
+.pergaminho.aberto{opacity:1;max-height:600px;overflow-y:auto;padding:26px 34px 30px;pointer-events:auto;}
+.pergaminho::-webkit-scrollbar{width:9px;}
+.pergaminho::-webkit-scrollbar-track{background:rgba(138,111,31,.08);border-radius:6px;}
+.pergaminho::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c9a94a,#8a6f1f);border-radius:6px;border:2px solid transparent;background-clip:padding-box;}
+.narrativa{display:flex;flex-direction:column;gap:0;}
+.narrativa > *{animation:fadeUp .9s ease both;}
+.narrativa h4.bloco-titulo{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#8a6f1f;margin:24px 0 12px;font-weight:bold;display:flex;align-items:center;gap:10px;}
+.narrativa h4.bloco-titulo:first-child{margin-top:0;}
+.narrativa h4.bloco-titulo::after{content:'';flex:1;height:1px;background:linear-gradient(90deg, rgba(138,111,31,.35), transparent);}
+.narrativa p{margin:0 0 14px;line-height:1.85;font-size:1rem;color:#3a2f1a;}
+.narrativa p:last-child{margin-bottom:0;}
+.narrativa b{color:#6b4f0d;letter-spacing:.02em;}
+.narrativa em{color:#7a5a2a;font-style:italic;}
+.narrativa .voz{display:block;margin:0 0 10px;font-style:italic;color:#8a6f1f;font-size:.94rem;letter-spacing:.02em;}
+.narrativa .ponte-tematica{display:block;margin:8px 0 12px;padding:10px 14px;border-left:3px solid #b8964a;background:linear-gradient(90deg, rgba(184,150,74,.12), rgba(184,150,74,.02));border-radius:0 6px 6px 0;font-size:.95rem;color:#5a4a20;font-style:italic;line-height:1.75;}
+.narrativa .ponte-tematica::before{content:'No contexto: ';font-weight:bold;font-style:normal;color:#8a6f1f;letter-spacing:.05em;}
+.narrativa .bloco-posicao{background:linear-gradient(180deg, rgba(138,111,31,.14), rgba(138,111,31,.04));border-left:4px solid var(--gold);padding:14px 20px;border-radius:0 10px 10px 0;margin:24px 0 16px;}
+.narrativa .bloco-posicao .pos-nome{display:block;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;font-weight:bold;color:#6b4f0d;margin-bottom:4px;}
+.narrativa .bloco-posicao .pos-tom{display:inline-block;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:#8a7a5a;font-style:italic;font-weight:normal;}
+.narrativa ul.lista-pontos{list-style:none;padding:0;margin:8px 0 16px;}
+.narrativa ul.lista-pontos li{padding:10px 14px 10px 36px;border-left:2px solid rgba(138,111,31,.35);margin-bottom:8px;background:rgba(255,255,255,.25);border-radius:0 6px 6px 0;font-size:.94rem;line-height:1.7;color:#3a2f1a;position:relative;}
+.narrativa ul.lista-pontos li::before{content:'◆';position:absolute;left:14px;top:10px;color:#8a6f1f;font-size:.7rem;line-height:1.7;}
+.narrativa ul.lista-pontos li b{color:#6b4f0d;}
+.narrativa .final{text-align:center;margin-top:30px;font-style:italic;color:#8a6f1f;letter-spacing:.08em;font-size:.95rem;line-height:1.7;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+body.leitura-ativa .palco{max-width:1400px;height:calc(100vh - 66px);display:flex;flex-direction:column;gap:12px;}
+body.leitura-ativa .mesa-veludo{flex:1 1 50%;min-height:0;padding:14px;border-radius:16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;}
+body.leitura-ativa .mesa-veludo::before{inset:8px;border-radius:11px;}
+body.leitura-ativa .tabuleiro{flex:1 1 auto;min-height:0;height:100%;align-items:center;justify-content:center;gap:12px;}
+body.leitura-ativa .linha-destino{flex:0 0 auto;gap:12px;margin-top:10px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .card-slot .card{width:var(--card-w);height:var(--card-h);flex:0 0 auto;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .card-slot{max-width:var(--card-w);}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .posicao-label{font-size:.58rem;letter-spacing:.05em;}
+body.leitura-ativa .pergaminho.aberto{flex:1 1 50%;min-height:0;max-height:none;margin:0;padding:22px 28px 26px;}
+body.leitura-ativa .tabuleiro.mesa-real{gap:5px;align-content:center;}
+body.leitura-ativa .linha-destino.mesa-real{gap:5px;margin-top:6px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front{padding:6px;border-radius:8px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .emoji{font-size:1.8rem;margin-bottom:5px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .nome{font-size:.66rem;letter-spacing:.04em;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .num{font-size:.66rem;top:5px;left:7px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .tags{font-size:.56rem;margin-top:5px;line-height:1.3;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .back{font-size:1.2rem;}
+body.leitura-ativa .tabuleiro.mesa-real .front .emoji,
+body.leitura-ativa .linha-destino.mesa-real .front .emoji{font-size:1.2rem;margin-bottom:2px;}
+body.leitura-ativa .tabuleiro.mesa-real .front .nome,
+body.leitura-ativa .linha-destino.mesa-real .front .nome{font-size:.5rem;line-height:1.1;}
+body.leitura-ativa .tabuleiro.mesa-real .front .num,
+body.leitura-ativa .linha-destino.mesa-real .front .num{font-size:.55rem;top:3px;left:5px;}
+.zoom-overlay{position:fixed;inset:0;background:rgba(8,4,12,.88);backdrop-filter:blur(4px);z-index:10001;display:none;align-items:center;justify-content:center;padding:30px;opacity:0;transition:opacity .4s ease;}
+.zoom-overlay.aberto{display:flex;opacity:1;}
+.zoom-card{max-width:520px;width:100%;background:linear-gradient(170deg,#fbf6e8,#e9dfc4);border:3px solid var(--gold);border-radius:16px;padding:34px 32px;color:var(--ink);box-shadow:0 40px 90px rgba(0,0,0,.9), 0 0 60px rgba(212,175,55,.35);text-align:center;animation:zoomIn .5s cubic-bezier(.4,.2,.2,1) both;position:relative;max-height:88vh;overflow-y:auto;}
+@keyframes zoomIn{from{transform:scale(.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+.zoom-card .fechar{position:absolute;top:10px;right:14px;background:none;border:none;font-size:1.4rem;color:#8a6f1f;cursor:pointer;padding:4px 8px;line-height:1;}
+.zoom-card .fechar:hover{color:#3a2f1a;}
+.zoom-card .emoji{font-size:5rem;line-height:1;margin-bottom:14px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));}
+.zoom-card .num{font-size:.8rem;letter-spacing:.3em;color:#8a6f1f;margin-bottom:6px;font-weight:bold;}
+.zoom-card .nome{font-size:1.5rem;letter-spacing:.16em;text-transform:uppercase;color:#3a2f1a;margin:0 0 10px;font-weight:bold;}
+.zoom-card .tags{font-size:.82rem;letter-spacing:.05em;font-style:italic;color:#7a6a45;margin-bottom:18px;}
+.zoom-card .txt{font-size:1rem;line-height:1.75;color:#3a2f1a;border-top:1px solid rgba(138,111,31,.25);padding-top:18px;text-align:left;}
+.zoom-card .txt .zoom-bloco{margin-bottom:14px;}
+.zoom-card .txt .zoom-bloco b{color:#6b4f0d;display:block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px;}
+.zoom-card .instrucao{margin-top:18px;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#a8977a;}
+@media (max-width: 700px){
+body{padding:14px 8px 50px;}
+.mesa-veludo{padding:18px 10px 16px;border-radius:18px;}
+.mesa-veludo::before{inset:10px;border-radius:14px;}
+.tabuleiro.mesa-real{gap:4px;}
+.linha-destino.mesa-real{gap:4px;margin-top:8px;}
+.tabuleiro.mesa-real .front,.linha-destino.mesa-real .front{padding:2px;border-radius:5px;}
+.tabuleiro.mesa-real .front .emoji,.linha-destino.mesa-real .front .emoji{font-size:1rem;margin-bottom:1px;}
+.tabuleiro.mesa-real .front .nome,.linha-destino.mesa-real .front .nome{font-size:.42rem;line-height:1.05;}
+.tabuleiro.mesa-real .front .num,.linha-destino.mesa-real .front .num{font-size:.5rem;top:3px;left:5px;}
+body.leitura-ativa{padding:6px;}
+body.leitura-ativa header{margin:0 0 8px;min-height:32px;}
+body.leitura-ativa h1{font-size:.9rem;letter-spacing:.08em;max-width:calc(100% - 110px);}
+.btn-cancelar{font-size:.54rem;padding:5px 10px;right:4px;}
+body.leitura-ativa .palco{height:calc(100vh - 50px);gap:8px;}
+body.leitura-ativa .mesa-veludo{padding:10px 6px 8px;border-radius:12px;}
+body.leitura-ativa .mesa-veludo::before{inset:5px;border-radius:8px;}
+body.leitura-ativa .pergaminho.aberto{padding:16px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .emoji{font-size:1.2rem;margin-bottom:3px;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .nome{font-size:.5rem;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .tags{display:none;}
+body.leitura-ativa .tabuleiro:not(.mesa-real) .front .num{font-size:.5rem;top:3px;left:5px;}
+body.leitura-ativa .posicao-label{font-size:.5rem;letter-spacing:.02em;line-height:1.15;}
+body.leitura-ativa .tabuleiro.mesa-real .front .emoji,
+body.leitura-ativa .linha-destino.mesa-real .front .emoji{font-size:.7rem;}
+body.leitura-ativa .tabuleiro.mesa-real .front .nome,
+body.leitura-ativa .linha-destino.mesa-real .front .nome{font-size:.34rem;}
+.narrativa p{font-size:.94rem;line-height:1.8;}
+.narrativa .voz{font-size:.88rem;}
+.narrativa .ponte-tematica{font-size:.88rem;padding:8px 12px;}
+.narrativa h4.bloco-titulo{font-size:.66rem;margin:20px 0 10px;}
+.modal{padding:26px 20px 22px;}
+.grade-temas{grid-template-columns:1fr 1fr;}
+.tema-btn{padding:16px 14px;}
+.tema-btn .tema-emoji{font-size:1.5rem;}
+.tema-btn .tema-nome{font-size:.82rem;}
+.tema-btn .tema-desc{font-size:.7rem;}
+.grade-opcoes{grid-template-columns:1fr 1fr;gap:10px;}
+.grade-opcoes.tres{grid-template-columns:1fr;}
+.timer-wrap{width:150px;height:150px;}
+.timer-numero{font-size:2.2rem;}
+.timer-mensagem{font-size:.92rem;}
+.mesa-real-btn{padding:18px;gap:14px;}
+.mesa-real-btn .mr-emoji{font-size:1.8rem;}
+.mesa-real-btn .mr-nome{font-size:.9rem;}
+.mesa-real-btn .mr-desc{font-size:.72rem;}
+.topo-tela{flex-direction:column;align-items:center;gap:4px;margin-bottom:26px;}
+.topo-tela .titulo-bloco{text-align:center;}
+}
+.autor-linha{margin:4px 0 0;font-size:.72rem;letter-spacing:.14em;color:var(--text-muted);font-style:italic;}
+#btnConfig{position:fixed;right:14px;bottom:14px;z-index:9000;width:42px;height:42px;border-radius:50%;border:1px solid var(--panel-border);background:var(--panel-bg);color:var(--gold-accent);font-size:1.05rem;line-height:1;cursor:pointer;opacity:.75;transition:.28s;}
+#btnConfig:hover{opacity:1;border-color:var(--gold-accent);box-shadow:0 0 18px rgba(212,175,55,.35);}
+body.leitura-ativa #btnConfig{display:none;}
+.creditos-body{text-align:center;}
+.creditos-body .creditos-titulo{font-size:1.15rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-accent);font-weight:bold;margin-bottom:6px;}
+.creditos-body .creditos-by{margin:0 0 4px;font-size:.9rem;color:var(--text-primary);}
+.creditos-body .creditos-role{margin:0 0 18px;font-size:.8rem;color:var(--text-secondary);font-style:italic;}
+.creditos-body p{margin:0 0 14px;font-size:.88rem;line-height:1.65;color:var(--text-primary);text-align:left;}
+.creditos-body .creditos-divisor{height:1px;background:linear-gradient(90deg, transparent, var(--panel-border), transparent);margin:18px 0;}
+.creditos-body .creditos-thanks{font-style:italic;color:var(--text-secondary);text-align:center;}
+.creditos-body .creditos-copy{font-size:.75rem;letter-spacing:.12em;color:var(--text-muted);text-align:center;margin:0;}
+</style>
+<script>window.__DK_SAVE_CONFIG={"app":"oraculo-lenormand","warnNoSave":false,"keys":["tema","oraculo_ultimo_backup"],"primaryKeys":["tema"],"addConfigButton":{"host":"#telaConfig .grade-opcoes","className":"opcao-btn","closeModal":"telaConfig","html":"<span class=\"opcao-titulo\">💾 Backup do save</span><span class=\"opcao-desc\">Guardar e restaurar suas preferências</span>"}};</script>
+<script>
+/* ===== Padrao Darkevers de save (nucleo) =====
+   Mesmo sistema em todos os jogos da marca:
+   - grava conferindo a gravacao (releitura), nunca apaga save ao abrir;
+   - espelha as chaves do save no IndexedDB e recupera se o
+     armazenamento principal sumir, sem atropelar reset/importacao;
+   - avisa quando este caminho de abertura nao guarda progresso;
+   - pede armazenamento persistente onde o navegador oferece.
+   A chave e o formato do save de cada jogo nao mudam. */
+(function(){
+  var cfg = window.__DK_SAVE_CONFIG || {};
+  var keys = cfg.keys || [];
+  var primary = cfg.primaryKeys || keys.slice(0,1);
+  var relevant = {};
+  keys.forEach(function(k){ relevant[k] = true; });
+  var proto = null, origSet = null, origRemove = null, origGet = null;
+  try {
+    proto = Object.getPrototypeOf(localStorage);
+    origSet = proto.setItem; origRemove = proto.removeItem; origGet = proto.getItem;
+  } catch(e){}
+  function rawGet(k){ try { return origGet ? origGet.call(localStorage,k) : localStorage.getItem(k); } catch(e){ return null; } }
+  function rawSet(k,v){ if (origSet) origSet.call(localStorage,k,String(v)); else localStorage.setItem(k,String(v)); }
+  function rawRemove(k){ if (origRemove) origRemove.call(localStorage,k); else localStorage.removeItem(k); }
+  var hadSave = primary.some(function(k){ return rawGet(k) !== null; });
+  var status = { ok:true, erro:null, carregou:hadSave, ultimoOk:0, recuperou:false };
+  var adapter = null, internal = false, mirrorTimer = null, warnedFail = false;
+  var pendingRecovery = null, recoveryChecked = false;
+
+  function toast(msg, dur){
+    try {
+      var el = document.getElementById('dkSaveToast');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'dkSaveToast';
+        el.setAttribute('aria-live','polite');
+        el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);z-index:2147483000;max-width:min(92vw,520px);background:#17122b;color:#fff7e6;border:1px solid #d4af37;border-radius:14px;padding:12px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;text-align:center';
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = msg;
+      requestAnimationFrame(function(){ el.style.opacity='1'; el.style.transform='translateX(-50%) translateY(0)'; });
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function(){ el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(20px)'; }, dur || 8000);
+    } catch(e){}
+  }
+  function fail(e){
+    status.ok = false; status.erro = String((e && e.name) || e || 'erro');
+    if (!warnedFail) {
+      warnedFail = true;
+      toast('⚠️ Este caminho de abertura não está guardando o progresso. Faça um backup em Configurações > Backup do save e abra o jogo sempre pelo mesmo lugar.', 9000);
+    }
+  }
+  function ok(){ status.ok = true; status.erro = null; status.ultimoOk = Date.now(); warnedFail = false; }
+
+  function idb(cb){
+    try {
+      if (typeof indexedDB === 'undefined') return;
+      var req = indexedDB.open('darkevers-save-' + (cfg.app || 'jogo'), 1);
+      req.onupgradeneeded = function(){ try { req.result.createObjectStore('kv'); } catch(e){} };
+      req.onsuccess = function(){ cb(req.result); };
+      req.onerror = function(){};
+    } catch(e){}
+  }
+  function snapshotValues(){
+    var values = {}, hasPrimary = false;
+    keys.forEach(function(k){ var v = rawGet(k); values[k] = v; if (primary.indexOf(k) >= 0 && v !== null) hasPrimary = true; });
+    return hasPrimary ? { at:Date.now(), values:values } : null;
+  }
+  function mirrorNow(){
+    var snap = snapshotValues(); if (!snap) return;
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readwrite').objectStore('kv');
+        store.put(snap, 'snapshot'); store.delete('tombstone');
+      } catch(e){}
+    });
+  }
+  function mirrorSoon(){
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(mirrorNow, 400);
+  }
+  function tombstone(){
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readwrite').objectStore('kv');
+        store.put({ at:Date.now() }, 'tombstone'); store.delete('snapshot');
+      } catch(e){}
+    });
+  }
+
+  if (proto && origSet && !proto.__dkSavePatched) {
+    proto.__dkSavePatched = true;
+    proto.setItem = function(k, v){
+      var value = String(v);
+      origSet.call(this, k, value);
+      if (this === localStorage && relevant[k]) {
+        if (origGet.call(this, k) !== value) {
+          var e = new Error('gravacao nao confirmou'); fail(e); throw e;
+        }
+        ok(); mirrorSoon();
+      }
+    };
+    proto.removeItem = function(k){
+      origRemove.call(this, k);
+      if (this === localStorage && relevant[k]) {
+        if (primary.indexOf(k) >= 0 && !internal) tombstone();
+        else mirrorSoon();
+      }
+    };
+  }
+
+  function applyValues(values){
+    internal = true;
+    try {
+      keys.forEach(function(k){
+        if (values[k] === null || values[k] === undefined) rawRemove(k);
+        else {
+          rawSet(k, values[k]);
+          if (rawGet(k) !== String(values[k])) throw new Error('gravacao nao confirmou');
+        }
+      });
+    } finally { internal = false; }
+    ok(); mirrorNow();
+  }
+  function checkRecovery(){
+    if (recoveryChecked || hadSave) return;
+    recoveryChecked = true;
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readonly').objectStore('kv');
+        var getSnap = store.get('snapshot'), getTomb = store.get('tombstone');
+        var snap = null, tomb = null, done = 0;
+        function finish(){
+          if (++done < 2) return;
+          if (!snap || !snap.values) return;
+          if (tomb && tomb.at >= snap.at) return;
+          if (adapter && adapter.canRecover && !adapter.canRecover(snap.values)) return;
+          var fresh = !adapter || !adapter.isFresh || adapter.isFresh();
+          if (fresh) {
+            try {
+              applyValues(snap.values);
+              status.recuperou = true;
+              try { sessionStorage.setItem('dk-save-recuperado-' + cfg.app, '1'); } catch(e){}
+              location.reload();
+            } catch(e){ fail(e); }
+          } else {
+            pendingRecovery = snap;
+            toast('💾 Achei uma cópia do progresso guardada neste aparelho. Abra Configurações > Backup do save pra restaurar, se quiser.', 9000);
+          }
+        }
+        getSnap.onsuccess = function(){ snap = getSnap.result || null; finish(); };
+        getSnap.onerror = finish;
+        getTomb.onsuccess = function(){ tomb = getTomb.result || null; finish(); };
+        getTomb.onerror = finish;
+      } catch(e){}
+    });
+  }
+  function saveNow(){
+    try { if (adapter && adapter.saveNow) adapter.saveNow(); } catch(e){ fail(e); }
+    mirrorNow();
+  }
+  window.addEventListener('pagehide', saveNow);
+  window.addEventListener('beforeunload', saveNow);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) saveNow(); });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  setTimeout(function(){
+    try {
+      if (sessionStorage.getItem('dk-save-recuperado-' + cfg.app)) {
+        sessionStorage.removeItem('dk-save-recuperado-' + cfg.app);
+        toast('💚 Recuperei seu progresso guardado neste aparelho. Faça um backup em Configurações > Backup do save pra garantir.', 8000);
+        return;
+      }
+    } catch(e){}
+    if (!hadSave && cfg.warnNoSave !== false && !status.recuperou && !pendingRecovery) {
+      toast('⚠️ Não achei progresso guardado neste caminho. Se você já jogava e voltou ao início, este jeito de abrir pode não guardar: abra sempre pelo mesmo lugar e importe seu backup em Configurações > Backup do save.', 10000);
+    }
+  }, 1800);
+
+  window.DarkeversSave = {
+    config: cfg,
+    status: function(){ return status; },
+    hadSave: function(){ return hadSave; },
+    toast: toast,
+    internal: function(fn){ internal = true; try { return fn(); } finally { internal = false; mirrorNow(); } },
+    applyValues: applyValues,
+    mirrorNow: mirrorNow,
+    pendingRecovery: function(){ return pendingRecovery; },
+    restorePending: function(){
+      if (!pendingRecovery) return false;
+      applyValues(pendingRecovery.values); pendingRecovery = null; return true;
+    },
+    register: function(a){
+      adapter = a || {};
+      if (window.__dkSaveUI) window.__dkSaveUI(adapter);
+      checkRecovery();
+      mirrorSoon();
+    },
+    _adapter: function(){ return adapter; }
+  };
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#211a08">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<div id="telaInicial">
+<div class="topo-tela">
+<div class="titulo-bloco">
+<h1>Oráculo Lenormand</h1>
+<p class="subtitulo">36 cartas · leitura combinatória</p>
+<p class="autor-linha">Um app de Darkevers</p>
+</div>
+<button class="btn-tema-inline" onclick="abrirModalTema()" title="Escolher tema" type="button">
+<span class="bt-icone">🎨</span><span>Tema</span>
+</button>
+</div>
+<p class="pergunta-inicial">O que você deseja compreender?<span>escolha um caminho para a consulta</span></p>
+<div class="grade-temas">
+<button class="tema-btn tema-amor" onclick="escolherTema('amor')">
+<span class="tema-emoji">❤️</span><span class="tema-nome">Amor</span>
+<span class="tema-desc">Relacionamentos, sentimentos, aproximação, conflitos e possibilidades</span>
+</button>
+<button class="tema-btn tema-dinheiro" onclick="escolherTema('dinheiro')">
+<span class="tema-emoji">💰</span><span class="tema-nome">Dinheiro</span>
+<span class="tema-desc">Finanças, oportunidades, perdas, negócios e estabilidade</span>
+</button>
+<button class="tema-btn tema-trabalho" onclick="escolherTema('trabalho')">
+<span class="tema-emoji">💼</span><span class="tema-nome">Trabalho</span>
+<span class="tema-desc">Emprego, carreira, projetos e ambiente profissional</span>
+</button>
+<button class="tema-btn tema-saude" onclick="escolherTema('saude')">
+<span class="tema-emoji">🌿</span><span class="tema-nome">Saúde</span>
+<span class="tema-desc">Vitalidade, equilíbrio e fatores que merecem atenção</span>
+</button>
+<button class="tema-btn tema-livre" onclick="escolherTema('livre')">
+<span class="tema-emoji">🔮</span><span class="tema-nome">Pergunta Livre</span>
+<span class="tema-desc">Faça uma pergunta específica às cartas</span>
+</button>
+</div>
+<div class="divisor-tela">leitura completa</div>
+<button class="mesa-real-btn" onclick="escolherMesaReal()">
+<span class="mr-emoji">🎴</span>
+<span class="mr-texto">
+<span class="mr-nome">Mesa Real</span>
+<span class="mr-desc">As 36 cartas dispostas sobre a mesa — visão ampla e aprofundada da vida, sem pergunta específica</span>
+</span>
+</button>
+</div>
+
+<div class="overlay-modal" id="telaTema">
+<div class="modal" onclick="event.stopPropagation()">
+<h2>Escolha o ambiente</h2>
+<p class="modal-desc">Cada tema traz uma atmosfera diferente para a mesa — todas inspiradas na cartomancia europeia.</p>
+<div class="grade-temas-modal">
+<button class="tema-card" data-tema="noite" onclick="aplicarTema('noite')">
+<div class="tema-preview p-noite"></div>
+<span class="tema-nome-modal">Véu Noturno</span><span class="tema-sub">violeta profundo</span>
+</button>
+<button class="tema-card" data-tema="pergaminho" onclick="aplicarTema('pergaminho')">
+<div class="tema-preview p-pergaminho"></div>
+<span class="tema-nome-modal">Pergaminho</span><span class="tema-sub">papel envelhecido</span>
+</button>
+<button class="tema-card" data-tema="salao" onclick="aplicarTema('salao')">
+<div class="tema-preview p-salao"></div>
+<span class="tema-nome-modal">Salão Vitoriano</span><span class="tema-sub">bordô e dourado</span>
+</button>
+</div>
+<div class="modal-rodape"><button class="btn-voltar" onclick="fecharModal('telaTema')">← Fechar</button></div>
+</div>
+</div>
+
+<div class="overlay-modal" id="telaProfundidade">
+<div class="modal">
+<h2>Escolha sua leitura</h2>
+<p class="modal-desc" id="descProfundidade">Qual profundidade você deseja para esta consulta?</p>
+<div class="grade-opcoes tres">
+<button class="opcao-btn" onclick="escolherProfundidade(1)">
+<span class="opcao-titulo">1 Carta</span>
+<span class="opcao-desc">Resposta objetiva · energia principal</span>
+</button>
+<button class="opcao-btn" onclick="escolherProfundidade(3)">
+<span class="opcao-titulo">3 Cartas</span>
+<span class="opcao-desc">Situação → desenvolvimento → tendência</span>
+</button>
+<button class="opcao-btn" onclick="escolherProfundidade(5)">
+<span class="opcao-titulo">5 Cartas</span>
+<span class="opcao-desc">Contexto · influência · desafio · possibilidade · tendência</span>
+</button>
+</div>
+<div class="modal-rodape"><button class="btn-voltar" onclick="voltarParaTelaInicial()">← Voltar</button></div>
+</div>
+</div>
+
+<div class="overlay-modal" id="telaGenero">
+<div class="modal">
+<h2>Para ler com precisão</h2>
+<p class="modal-desc">Me diga como você se identifica. Isso ajuda o oráculo a conduzir a leitura em torno da sua carta significadora.</p>
+<div class="genero-opcoes">
+<button class="genero-btn" onclick="responderGenero('mulher')">
+<span class="genero-emoji">🌙</span><span class="genero-nome">Mulher</span>
+</button>
+<button class="genero-btn" onclick="responderGenero('homem')">
+<span class="genero-emoji">☀️</span><span class="genero-nome">Homem</span>
+</button>
+</div>
+<button class="btn-neutro" onclick="responderGenero('neutro')">Prefiro não dizer</button>
+</div>
+</div>
+
+<div class="overlay-modal" id="telaTimer">
+<div class="modal">
+<h2>Antes de embaralhar</h2>
+<p class="modal-desc">Feche os olhos por um instante. Deixe a pergunta tomar forma.</p>
+<div class="timer-wrap">
+<svg class="timer-svg" viewBox="0 0 120 120">
+<defs>
+<linearGradient id="gradTimer" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#f2d774"/><stop offset="100%" stop-color="#a8862c"/>
+</linearGradient>
+</defs>
+<circle class="timer-bg" cx="60" cy="60" r="54"/>
+<circle class="timer-progress" id="timerProgress" cx="60" cy="60" r="54"/>
+</svg>
+<div class="timer-numero" id="timerNumero">10</div>
+</div>
+<p class="timer-mensagem" id="timerMensagem">Respire fundo...</p>
+<button class="btn-pular" onclick="pularTimer()">Pular e embaralhar</button>
+</div>
+</div>
+
+<header id="headerPrincipal">
+<h1>Oráculo Lenormand</h1>
+<p>36 cartas · leitura combinatória</p>
+<button class="btn-cancelar" id="btnCancelar" onclick="cancelarLeitura()">✕ Cancelar</button>
+</header>
+
+<div class="barra" id="barraPrincipal">
+<button onclick="novaConsulta()">✦ Nova Consulta</button>
+<button id="btnLer" class="btn-ler" onclick="fazerLeitura()">✦ Fazer Leitura ✦</button>
+</div>
+
+<div class="palco" id="palco">
+<div class="mesa-veludo" id="mesaVeludo">
+<div class="tabuleiro" id="table"></div>
+<div class="linha-destino" id="destino" style="display:none"></div>
+</div>
+<div class="pergaminho" id="leitura">
+<div class="narrativa" id="narrativa"></div>
+</div>
+</div>
+
+<button id="btnConfig" onclick="abrirModal('telaConfig')" title="Configurações" type="button">⚙️</button>
+
+<div class="overlay-modal" id="telaConfig" onclick="if(event.target===this)fecharModal('telaConfig')">
+<div class="modal" onclick="event.stopPropagation()">
+<h2>⚙️ Configurações</h2>
+<div class="grade-opcoes" style="grid-template-columns:1fr;">
+<button class="opcao-btn" id="btnCreditos" onclick="fecharModal('telaConfig');abrirModal('telaCreditos')">
+<span class="opcao-titulo">📜 Créditos</span>
+<span class="opcao-desc">Quem fez este app</span>
+</button>
+</div>
+<div class="modal-rodape"><button class="btn-voltar" onclick="fecharModal('telaConfig')">← Fechar</button></div>
+</div>
+</div>
+
+<div class="overlay-modal" id="telaCreditos" onclick="if(event.target===this)fecharModal('telaCreditos')">
+<div class="modal" onclick="event.stopPropagation()">
+<h2>📜 Créditos</h2>
+<div class="creditos-body">
+<div class="creditos-titulo">Oráculo Lenormand</div>
+<p class="creditos-by">Um app de <b>Darkevers</b></p>
+<p class="creditos-role">Concepção, direção criativa e design: <b>Darkevers</b></p>
+<p>Um oráculo com as 36 cartas do baralho Lenormand: consultas de amor, dinheiro, trabalho, saúde ou pergunta livre, em tiragens de 1, 3 ou 5 cartas, e a Mesa Real com o baralho inteiro. Cada carta traz sua essência, o lado de luz, o lado de sombra e um conselho, e a leitura combina as cartas entre si.</p>
+<p>O desenvolvimento contou com assistência de inteligência artificial — <b>Claude, Muse, GPT e DeepSeek</b> — utilizadas como ferramentas de programação, revisão e teste, sob direção e decisão final do autor.</p>
+<p>Este app é gratuito e livre de propagandas. Você pode compartilhá-lo com quem quiser, desde que os créditos sejam mantidos e nenhuma propaganda ou cobrança seja adicionada.</p>
+<div class="creditos-divisor"></div>
+<p class="creditos-thanks">Obrigado por consultar. Que as cartas ajudem a enxergar o caminho.</p>
+<p class="creditos-copy">© 2026 Darkevers · V1.2</p>
+</div>
+<div class="modal-rodape"><button class="btn-voltar" onclick="fecharModal('telaCreditos')">← Fechar</button></div>
+</div>
+</div>
+
+<div class="zoom-overlay" id="zoomOverlay" onclick="fecharZoom()">
+<div class="zoom-card" id="zoomCard" onclick="event.stopPropagation()"></div>
+</div>
+
+<script>
+const _memStore = {};
+const safeStorage = {
+get(k){ try { const v = localStorage.getItem(k); return v !== null ? v : (_memStore[k] ?? null); } catch(e){ return _memStore[k] ?? null; } },
+set(k, v){ _memStore[k] = v; try { localStorage.setItem(k, v); } catch(e){} }
+};
+const safeSession = {
+get(k){ try { return sessionStorage.getItem(k); } catch(e){ return _memStore['__s_' + k] ?? null; } },
+set(k, v){ _memStore['__s_' + k] = v; try { sessionStorage.setItem(k, v); } catch(e){} }
+};
+
+/* ============================================================
+   36 CARTAS — com temas (pontes) e atalhos (tags curtas)
+   ============================================================ */
+const CARTAS = [
+{n:1,nome:'Cavaleiro',emoji:'🐎',tags:['notícia','movimento','mensageiro'],
+essencia:'algo a caminho',texto_curto:'notícias, movimento, mensagem',
+luz:'Uma notícia ou um movimento importante está a caminho. Algo chega rápido e pode mudar o ritmo dos próximos dias.',
+sombra:'Cuidado com a pressa. Se você agir sem pensar, corre o risco de se perder em correria sem direção — cansa e não leva a lugar nenhum.',
+conselho:'Preste atenção ao que chega, mas mantenha o foco no destino.',
+temas:{
+amor:'No campo afetivo, é uma notícia que vem da pessoa amada, ou um encontro que se aproxima.',
+dinheiro:'No campo financeiro, é dinheiro ou informação financeira que está a caminho.',
+trabalho:'No campo profissional, é uma proposta ou notícia que muda o ritmo da carreira.',
+saude:'No campo da saúde, é um movimento de recuperação ou uma notícia sobre o corpo.'
+},
+atalhos:{amor:'notícia do amor',dinheiro:'dinheiro a caminho',trabalho:'proposta profissional',saude:'recuperação em curso'}},
+{n:2,nome:'Trevo',emoji:'🍀',tags:['sorte','oportunidade','breve'],
+essencia:'sorte passageira',texto_curto:'sorte breve, oportunidade',
+luz:'Uma chance pequena, mas no momento certo, está se abrindo. É uma sorte breve, dessas que chegam sem aviso.',
+sombra:'Cuidado com a hesitação. Essa sorte escapa por distração — passa enquanto você pensa demais.',
+conselho:'Agarre o que se apresenta agora. O trevo não espera.',
+temas:{
+amor:'No amor, é uma chance breve de aproximação — um encontro casual ou uma reconciliação passageira.',
+dinheiro:'Nas finanças, é um ganho pequeno, mas bem-vindo — um alívio pontual.',
+trabalho:'No trabalho, é uma oportunidade breve, que precisa ser agarrada no momento certo.',
+saude:'Na saúde, é uma melhora passageira — o corpo dá um respiro.'
+},
+atalhos:{amor:'chance breve no amor',dinheiro:'ganho pequeno',trabalho:'oportunidade passageira',saude:'melhora breve'}},
+{n:3,nome:'Navio',emoji:'⛵',tags:['viagem','distância','comércio'],
+essencia:'horizonte se abre',texto_curto:'viagens, comércio, distância',
+luz:'Algo se expande. Pode ser uma viagem, um negócio que vem de longe, ou uma nova paisagem se abrindo para você.',
+sombra:'Cuidado com a distância. Ela pode corroer vínculos e criar saudade — e o que você adia por medo de partir, às vezes não volta.',
+conselho:'Abra espaço para o novo, mas não fuja do que já está em casa.',
+temas:{
+amor:'No amor, fala de distância, de saudade, de alguém que vem de longe ou de um relacionamento à distância.',
+dinheiro:'Nas finanças, é dinheiro que vem de fora, comércio, negócios que cruzam fronteiras.',
+trabalho:'No trabalho, é uma mudança de ares — uma oportunidade que amplia horizontes.',
+saude:'Na saúde, é o corpo pedindo novos ares, ou um tratamento que vem de outra fonte.'
+},
+atalhos:{amor:'amor à distância',dinheiro:'negócio de fora',trabalho:'mudança de ares',saude:'novos ares'}},
+{n:4,nome:'Casa',emoji:'🏠',tags:['lar','família','segurança'],
+essencia:'chão que sustenta',texto_curto:'lar, família, segurança',
+luz:'O lar, a família ou o ambiente mais próximo sustentam este momento. Há uma base sólida em que se apoiar.',
+sombra:'Cuidado com o apego. Casa que protege também pode aprisionar — e às vezes a segurança vira desculpa para não crescer.',
+conselho:'Honre o seu chão sem se prender a ele.',
+temas:{
+amor:'No amor, fala de aconchego, de relação familiar, de casamento ou de segurança afetiva.',
+dinheiro:'Nas finanças, é patrimônio, bens, imóveis ou negócio de família.',
+trabalho:'No trabalho, é o ambiente seguro, a empresa familiar, ou o trabalho feito de casa.',
+saude:'Na saúde, é o bem-estar dentro de casa, o descanso no próprio lar.'
+},
+atalhos:{amor:'segurança afetiva',dinheiro:'patrimônio',trabalho:'trabalho em casa',saude:'descanso no lar'}},
+{n:5,nome:'Árvore',emoji:'🌳',tags:['saúde','crescimento','raízes'],
+essencia:'crescimento no tempo',texto_curto:'saúde, crescimento, raízes',
+luz:'Saúde, vitalidade e raízes profundas sustentam este momento. É um crescimento lento que dá fruto no tempo certo.',
+sombra:'Cuidado com a estagnação. O corpo pede atenção, e o crescimento trava quando você força além do tempo.',
+conselho:'Respeite o tempo do corpo e das raízes. Nada floresce fora de estação.',
+temas:{
+amor:'No amor, fala de vínculo com raízes antigas, de amor que cresce devagar e se aprofunda com o tempo.',
+dinheiro:'Nas finanças, aponta para crescimento lento do patrimônio, investimento de longo prazo ou herança.',
+trabalho:'No trabalho, é carreira construída com paciência — estabilidade profissional a longo prazo.',
+saude:'Na saúde, fala diretamente do corpo — vitalidade, crescimento lento, saúde que se constrói devagar.'
+},
+atalhos:{amor:'amor com raízes',dinheiro:'crescimento lento do patrimônio',trabalho:'carreira com paciência',saude:'corpo que pede tempo'}},
+{n:6,nome:'Nuvens',emoji:'☁️',tags:['confusão','dúvida','névoa'],
+essencia:'névoa antes da clareza',texto_curto:'confusão, dúvida, mal-entendidos',
+luz:'A dúvida que você sente é necessária. É a névoa que precede a clareza — e ela pede paciência e escuta.',
+sombra:'Cuidado com a confusão. Mal-entendidos podem se alastrar, e a névoa pode cegar o julgamento se você insistir em decidir agora.',
+conselho:'Não decida sob névoa. Espere o vento clarear.',
+temas:{
+amor:'No amor, é dúvida sobre sentimentos, mal-entendido entre o casal.',
+dinheiro:'Nas finanças, é incerteza — gastos que não se enxergam, decisões nebulosas.',
+trabalho:'No trabalho, é ambiente confuso, projeto indefinido, instruções pouco claras.',
+saude:'Na saúde, são sintomas difusos, diagnóstico ainda incerto.'
+},
+atalhos:{amor:'dúvida no amor',dinheiro:'incerteza financeira',trabalho:'ambiente confuso',saude:'sintomas difusos'}},
+{n:7,nome:'Serpente',emoji:'🐍',tags:['desvio','sedução','astúcia'],
+essencia:'sabedoria que rasteja',texto_curto:'desvios, sedução, astúcia',
+luz:'Sua intuição está afiada e percebe o que não é dito. Há sabedoria em se mover em silêncio e ler intenções por baixo das palavras.',
+sombra:'Cuidado com desvios. Pode haver sedução interesseira ou alguém agindo pelas suas costas — e caminhos tortos confundem.',
+conselho:'Atente ao que se move em silêncio. Nem toda curva é traição.',
+temas:{
+amor:'No amor, é sedução, ou um terceiro na relação — caminhos tortos no afeto.',
+dinheiro:'Nas finanças, é desvio, gasto oculto, negócio de procedência duvidosa.',
+trabalho:'No trabalho, é colega interesseiro, política de bastidor, ambiente com armadilhas.',
+saude:'Na saúde, o corpo dá sinais sutis que enganam — é preciso ler com atenção.'
+},
+atalhos:{amor:'terceiro na relação',dinheiro:'gasto oculto',trabalho:'política de bastidor',saude:'sinais que enganam'}},
+{n:8,nome:'Caixão',emoji:'⚰️',tags:['fim','luto','encerramento'],
+essencia:'fim que abre espaço',texto_curto:'fim de ciclo, luto, encerramento',
+luz:'Um ciclo está terminando. É o luto que liberta — aquilo que precisa ser enterrado para que algo novo nasça.',
+sombra:'Cuidado com a recusa de aceitar a perda. O luto que se prolonga não fecha o ciclo, e a dor acaba virando identidade.',
+conselho:'Deixe morrer o que já morreu. A vida pede espaço.',
+temas:{
+amor:'No amor, é o fim de um ciclo afetivo — um luto que precisa ser vivido.',
+dinheiro:'Nas finanças, é fim de uma fonte de renda, prejuízo ou perda material.',
+trabalho:'No trabalho, é fim de contrato, encerramento de projeto ou demissão.',
+saude:'Na saúde, é uma fase de recuperação após crise — pausa necessária.'
+},
+atalhos:{amor:'fim de ciclo afetivo',dinheiro:'perda material',trabalho:'fim de contrato',saude:'pausa necessária'}},
+{n:9,nome:'Buquê',emoji:'💐',tags:['presente','alegria','convite'],
+essencia:'beleza se oferece',texto_curto:'presente, convite, alegria, reconhecimento',
+luz:'Algo belo chega até você — um presente, um convite, um reconhecimento. Receba sem desconfiança.',
+sombra:'Cuidado com o que vem embrulhado em beleza. Elogio vazio, presente que cobra, alegria que esconde outra intenção.',
+conselho:'Receba o belo, mas saiba distinguir flor de ornamento.',
+temas:{
+amor:'No amor, é convite, declaração, presente afetivo — algo bonito chegando.',
+dinheiro:'Nas finanças, é ganho inesperado, bonificação ou presente em dinheiro.',
+trabalho:'No trabalho, é reconhecimento, elogio profissional, convite para projeto.',
+saude:'Na saúde, é bem-estar, melhora — o corpo oferecendo um presente.'
+},
+atalhos:{amor:'declaração de amor',dinheiro:'ganho inesperado',trabalho:'reconhecimento profissional',saude:'bem-estar'}},
+{n:10,nome:'Foice',emoji:'🌾',tags:['corte','ruptura','decisão'],
+essencia:'corte que decide',texto_curto:'corte, ruptura, decisão',
+luz:'Uma decisão firme se impõe. É hora de cortar o que já não sustenta — e a escolha pode ser dolorosa, mas libertadora.',
+sombra:'Cuidado com a ruptura súbita. Corte que fere sem aviso, decisão precipitada, marcas que ficam.',
+conselho:'Ceife com precisão, mas sem crueldade.',
+temas:{
+amor:'No amor, é ruptura, término, decisão afetiva que corta de vez.',
+dinheiro:'Nas finanças, é corte de gastos ou decisão financeira drástica.',
+trabalho:'No trabalho, é corte na equipe, decisão profissional radical.',
+saude:'Na saúde, é cirurgia, intervenção necessária, corte que cura.'
+},
+atalhos:{amor:'ruptura afetiva',dinheiro:'corte de gastos',trabalho:'decisão radical',saude:'cirurgia ou intervenção'}},
+{n:11,nome:'Chicote',emoji:'🪢',tags:['conflito','repetição','esforço'],
+essencia:'força que se repete',texto_curto:'conflito, discussão, esforço repetido',
+luz:'Há esforço repetido que constrói. A disciplina que você está mantendo vai dar resultado — mesmo que pareça lento.',
+sombra:'Cuidado com o conflito que sempre volta. Discussão que desgasta sem resolver, tensão que já virou hábito.',
+conselho:'Cuidado com o que se repete. O hábito também fere.',
+temas:{
+amor:'No amor, é discussão que se repete — tensão que já virou hábito.',
+dinheiro:'Nas finanças, são gastos recorrentes, conflito sobre dinheiro.',
+trabalho:'No trabalho, é conflito no ambiente, esforço repetido sem reconhecimento.',
+saude:'Na saúde, é dor recorrente, inflamação ou esforço físico em excesso.'
+},
+atalhos:{amor:'discussão repetida',dinheiro:'gastos recorrentes',trabalho:'conflito no ambiente',saude:'dor recorrente'}},
+{n:12,nome:'Pássaros',emoji:'🐦',tags:['conversas','nervosismo','vozes'],
+essencia:'vozes se multiplicam',texto_curto:'conversas, nervosismo, muitas vozes',
+luz:'A comunicação flui. Há conversas necessárias, notícias que chegam pela palavra.',
+sombra:'Cuidado com o ruído. Fofoca, nervosismo, muitas vozes e nenhuma verdade — isso confunde mais do que esclarece.',
+conselho:'Escolha com quem conversar. Nem toda voz merece ouvido.',
+temas:{
+amor:'No amor, é conversa no casal, ou fofoca sobre o relacionamento.',
+dinheiro:'Nas finanças, é muitas opiniões — muita gente falando sobre o seu dinheiro.',
+trabalho:'No trabalho, são reuniões, comunicação nervosa, ruído no ambiente.',
+saude:'Na saúde, é ansiedade, pensamento acelerado, insônia.'
+},
+atalhos:{amor:'conversa no casal',dinheiro:'muitas opiniões',trabalho:'reuniões nervosas',saude:'ansiedade'}},
+{n:13,nome:'Criança',emoji:'👶',tags:['início','inocência','pequeno'],
+essencia:'o que nasce frágil',texto_curto:'começo frágil, algo novo, inocência',
+luz:'Um começo novo se apresenta. É um ciclo em botão, com a pureza de quem olha pela primeira vez.',
+sombra:'Cuidado com a imaturidade. O início ainda é frágil — não tem corpo para se sustentar sozinho.',
+conselho:'Cuide do que nasce, mas não o force a crescer.',
+temas:{
+amor:'No amor, é relação nova, começo frágil, ingenuidade afetiva.',
+dinheiro:'Nas finanças, é pequeno valor, primeiro investimento, começo devagar.',
+trabalho:'No trabalho, é novo projeto, início de carreira, aprendizado.',
+saude:'Na saúde, o corpo pede cuidado como a uma criança — recuperação em passos pequenos.'
+},
+atalhos:{amor:'relação nova',dinheiro:'primeiro investimento',trabalho:'novo projeto',saude:'recuperação em passos'}},
+{n:14,nome:'Raposa',emoji:'🦊',tags:['astúcia','trabalho','cautela'],
+essencia:'inteligência aplicada',texto_curto:'trabalho, estratégia, cautela',
+luz:'O trabalho pede inteligência aplicada. Há espaço para estratégia e para uma esperteza que se adapta.',
+sombra:'Cuidado com a falsidade — inclusive a sua. Interesse escondido, cautela excessiva, alguém agindo só em benefício próprio.',
+conselho:'Seja esperto sem perder a integridade.',
+temas:{
+amor:'No amor, é interesse escondido, cautela no afeto — alguém agindo por conveniência.',
+dinheiro:'Nas finanças, é cautela — alguém agindo em benefício próprio.',
+trabalho:'No trabalho, é colega astuto, ou a necessidade de estratégia profissional.',
+saude:'Na saúde, é cautela com sintomas — não negligenciar sinais pequenos.'
+},
+atalhos:{amor:'interesse escondido',dinheiro:'cautela financeira',trabalho:'estratégia profissional',saude:'sinais a vigiar'}},
+{n:15,nome:'Urso',emoji:'🐻',tags:['força','poder','finanças'],
+essencia:'força que sustenta',texto_curto:'força, poder, finanças',
+luz:'Há força e proteção ao seu redor. Poder financeiro e capacidade de amparar quem você ama.',
+sombra:'Cuidado com a dominação. Alguém pode estar controlando pelo medo, ou você pode estar usando a força onde caberia diálogo.',
+conselho:'Use o poder para proteger. Nunca para oprimir.',
+temas:{
+amor:'No amor, é proteção, relação forte, ou alguém dominante.',
+dinheiro:'Nas finanças, é poder financeiro, grande soma, banco.',
+trabalho:'No trabalho, é o chefe, a autoridade, o poder profissional.',
+saude:'Na saúde, é força física, boa vitalidade geral.'
+},
+atalhos:{amor:'relação forte',dinheiro:'poder financeiro',trabalho:'autoridade',saude:'força física'}},
+{n:16,nome:'Estrela',emoji:'⭐',tags:['esperança','orientação','sonhos'],
+essencia:'luz que orienta',texto_curto:'esperança, inspiração, sonhos',
+luz:'A esperança se renova. Há inspiração, um guia que vem do alto, um sonho que orienta sem cegar.',
+sombra:'Cuidado com a ilusão. Esperança sem chão, sonho que nunca desce à terra, idealização que paralisa.',
+conselho:'Olhe para o céu, mas mantenha os pés no chão.',
+temas:{
+amor:'No amor, é esperança, sonho romântico, orientação afetiva.',
+dinheiro:'Nas finanças, é esperança de melhora, projeto que inspira.',
+trabalho:'No trabalho, é vocação, inspiração profissional, sonho de carreira.',
+saude:'Na saúde, é esperança de cura, corpo orientado para o bem.'
+},
+atalhos:{amor:'sonho romântico',dinheiro:'esperança de melhora',trabalho:'vocação',saude:'esperança de cura'}},
+{n:17,nome:'Cegonha',emoji:'🦢',tags:['mudança','transição','migração'],
+essencia:'travessia para outro estado',texto_curto:'mudança, transição, novo ciclo',
+luz:'Uma mudança bem-vinda se aproxima. Pode ser de fase, de lugar, de ciclo — e chega no tempo certo.',
+sombra:'Cuidado com a resistência à mudança. Se ela vier forçada, você pode se sentir perdido quando o cenário mudar sem aviso.',
+conselho:'Não tema migrar. A mudança é a vida em movimento.',
+temas:{
+amor:'No amor, é mudança no relacionamento — nova fase no casal.',
+dinheiro:'Nas finanças, é mudança de fluxo — novo padrão de renda.',
+trabalho:'No trabalho, é mudança de emprego, transição profissional.',
+saude:'Na saúde, é melhora, mudança de fase no corpo.'
+},
+atalhos:{amor:'nova fase no casal',dinheiro:'novo padrão de renda',trabalho:'mudança de emprego',saude:'mudança de fase'}},
+{n:18,nome:'Cachorro',emoji:'🐕',tags:['amizade','lealdade','confiança'],
+essencia:'companheiro fiel',texto_curto:'amizade, lealdade, confiança',
+luz:'Há amizade fiel e lealdade ao seu redor. Alguém caminha ao seu lado sem pedir nada em troca.',
+sombra:'Cuidado com a dependência. Fidelidade excessiva aprisiona, e traição velada pode vir de onde menos se espera.',
+conselho:'Honre quem é leal, mas não se perca no outro.',
+temas:{
+amor:'No amor, é lealdade — amizade que virou amor, companheirismo.',
+dinheiro:'Nas finanças, é aliado fiel, sócio de confiança, ajuda de amigo.',
+trabalho:'No trabalho, é colega leal, parceiro confiável.',
+saude:'Na saúde, o corpo responde bem — ajuda de profissional de confiança.'
+},
+atalhos:{amor:'lealdade afetiva',dinheiro:'sócio de confiança',trabalho:'colega leal',saude:'corpo responde bem'}},
+{n:19,nome:'Torre',emoji:'🗼',tags:['instituição','isolamento','poder'],
+essencia:'estrutura que eleva',texto_curto:'instituições, autoridade, isolamento',
+luz:'Há estrutura sólida e autoridade legítima no seu caminho. É a solidão fértil de quem vê longe.',
+sombra:'Cuidado com o isolamento. Orgulho, poder que separa, frieza que afasta quem poderia se aproximar.',
+conselho:'A torre serve para ver longe, não para se esconder.',
+temas:{
+amor:'No amor, é distância emocional, relação formal, isolamento afetivo.',
+dinheiro:'Nas finanças, é banco, instituição, burocracia.',
+trabalho:'No trabalho, é empresa grande, instituição, cargo de poder.',
+saude:'Na saúde, é hospital, tratamento institucional, isolamento para cura.'
+},
+atalhos:{amor:'distância emocional',dinheiro:'burocracia bancária',trabalho:'cargo de poder',saude:'hospital ou isolamento'}},
+{n:20,nome:'Jardim',emoji:'🌷',tags:['público','encontros','coletivo'],
+essencia:'espaço comum',texto_curto:'vida pública, encontros, sociabilidade',
+luz:'A vida pública floresce. Há encontros, comunidade, trocas sinceras.',
+sombra:'Cuidado com a aparência. Exposição excessiva, o que se faz apenas para os outros verem.',
+conselho:'Apareça, mas sem se perder na imagem.',
+temas:{
+amor:'No amor, é relacionamento público, encontro social, amor exposto.',
+dinheiro:'Nas finanças, é dinheiro que circula publicamente — rede de contatos.',
+trabalho:'No trabalho, é networking, ambiente público, exposição profissional.',
+saude:'Na saúde, é bem-estar social, tratamento coletivo.'
+},
+atalhos:{amor:'amor exposto',dinheiro:'rede de contatos',trabalho:'networking',saude:'bem-estar social'}},
+{n:21,nome:'Montanha',emoji:'⛰️',tags:['obstáculo','atraso','bloqueio'],
+essencia:'prova que forja',texto_curto:'obstáculo, atraso, bloqueio',
+luz:'O obstáculo forja. Há uma prova que engrandece e uma pausa necessária antes do próximo salto.',
+sombra:'Cuidado com o bloqueio que paralisa. Atraso que desanima, montanha que parece intransponível.',
+conselho:'Não tente remover a montanha. Aprenda a atravessá-la.',
+temas:{
+amor:'No amor, é bloqueio — distância que trava o contato.',
+dinheiro:'Nas finanças, é obstáculo, atraso em pagamento.',
+trabalho:'No trabalho, é obstáculo profissional, projeto travado.',
+saude:'Na saúde, é bloqueio no corpo — sintoma persistente.'
+},
+atalhos:{amor:'bloqueio afetivo',dinheiro:'atraso em pagamento',trabalho:'projeto travado',saude:'sintoma persistente'}},
+{n:22,nome:'Caminhos',emoji:'🛤️',tags:['escolha','alternativas','decisão'],
+essencia:'encruzilhada',texto_curto:'escolha, alternativas, decisão',
+luz:'Uma escolha se apresenta. Há liberdade, um momento em que tudo pode mudar.',
+sombra:'Cuidado com a indecisão. Encruzilhada que trava, medo de escolher e errar.',
+conselho:'Escolha, mesmo que erre. O pior é não caminhar.',
+temas:{
+amor:'No amor, é escolha — entre pessoas, ou entre caminhos afetivos.',
+dinheiro:'Nas finanças, é decisão entre alternativas de investimento.',
+trabalho:'No trabalho, é escolha de carreira — mais de um caminho profissional.',
+saude:'Na saúde, é escolha de tratamento — decisão sobre o corpo.'
+},
+atalhos:{amor:'escolha afetiva',dinheiro:'decisão financeira',trabalho:'escolha de carreira',saude:'escolha de tratamento'}},
+{n:23,nome:'Rato',emoji:'🐭',tags:['perda','desgaste','ansiedade'],
+essencia:'o que corrói em silêncio',texto_curto:'perda, desgaste, ansiedade',
+luz:'É hora de desapegar. Limpar o que corrói, notar o que se perde sem perceber.',
+sombra:'Cuidado com a perda silenciosa. Ansiedade que rói por dentro, desgaste dia após dia.',
+conselho:'Vigie o que some aos poucos. Pequenas perdas somam.',
+temas:{
+amor:'No amor, é desgaste — a relação perdendo energia pouco a pouco.',
+dinheiro:'Nas finanças, é perda gradual, gasto que corrói.',
+trabalho:'No trabalho, é desgaste profissional, perda de energia no ambiente.',
+saude:'Na saúde, é desgaste físico, ansiedade, vitalidade que se esvai.'
+},
+atalhos:{amor:'desgaste afetivo',dinheiro:'perda gradual',trabalho:'desgaste profissional',saude:'ansiedade que corrói'}},
+{n:24,nome:'Coração',emoji:'❤️',tags:['amor','sentimento','paixão'],
+essencia:'afeto que move',texto_curto:'amor, sentimento, paixão',
+luz:'O amor verdadeiro está presente. Há entrega, sentimento que une sem medir.',
+sombra:'Cuidado com o apego. Paixão que cega, emoção que prende em vez de libertar.',
+conselho:'Deixe o coração falar, mas não permita que ele decida sozinho.',
+temas:{
+amor:'No amor, é o sentimento verdadeiro — entrega, afeto profundo.',
+dinheiro:'Nas finanças, é decisão tomada por afeto, dinheiro que entra por amor.',
+trabalho:'No trabalho, é paixão pelo que faz, trabalhar com o coração.',
+saude:'Na saúde, é o coração físico e emocional — afeto que cura.'
+},
+atalhos:{amor:'sentimento verdadeiro',dinheiro:'decisão por afeto',trabalho:'trabalhar com paixão',saude:'coração emocional'}},
+{n:25,nome:'Anel',emoji:'💍',tags:['compromisso','contrato','ciclo'],
+essencia:'vínculo firmado',texto_curto:'compromisso, contrato, aliança',
+luz:'Um compromisso se firma. Aliança, contrato, ciclo que se fecha bem.',
+sombra:'Cuidado com o vínculo que aprisiona. Acordo que pesa, promessa que não se sustenta.',
+conselho:'Comprometa-se apenas com o que o coração reconhece.',
+temas:{
+amor:'No amor, é compromisso, aliança, casamento.',
+dinheiro:'Nas finanças, é contrato, acordo comercial, ciclo financeiro que se fecha.',
+trabalho:'No trabalho, é contrato de trabalho, vínculo profissional estável.',
+saude:'Na saúde, é compromisso com o corpo — disciplina que sustenta.'
+},
+atalhos:{amor:'compromisso afetivo',dinheiro:'contrato comercial',trabalho:'contrato de trabalho',saude:'disciplina com o corpo'}},
+{n:26,nome:'Livro',emoji:'📖',tags:['segredo','conhecimento','estudo'],
+essencia:'saber que se revela no tempo',texto_curto:'segredo, conhecimento, estudo',
+luz:'O conhecimento se aprofunda. Há estudo, segredo que se revela na hora certa.',
+sombra:'Cuidado com o segredo que oprime. Saber que se esconde, mistério que paralisa por medo.',
+conselho:'Respeite o tempo das revelações. Nem tudo precisa ser dito agora.',
+temas:{
+amor:'No amor, é segredo — sentimento ainda não revelado.',
+dinheiro:'Nas finanças, é dinheiro escondido, informação que ainda não veio à luz.',
+trabalho:'No trabalho, é estudo, aprendizado — ou segredo no ambiente.',
+saude:'Na saúde, é diagnóstico ainda oculto — conhecimento que precisa ser buscado.'
+},
+atalhos:{amor:'sentimento não revelado',dinheiro:'dinheiro escondido',trabalho:'estudo ou segredo',saude:'diagnóstico oculto'}},
+{n:27,nome:'Carta',emoji:'✉️',tags:['documento','mensagem','formal'],
+essencia:'palavra registrada',texto_curto:'documento, mensagem formal',
+luz:'Um documento ou mensagem formal chega. Comunicação que se registra e vale por escrito.',
+sombra:'Cuidado com o papel que burocratiza. Mensagem fria, formalidade que esvazia o sentido.',
+conselho:'Comunique com clareza e registre o essencial.',
+temas:{
+amor:'No amor, é mensagem importante, declaração por escrito.',
+dinheiro:'Nas finanças, é documento financeiro, contrato, papel de dinheiro.',
+trabalho:'No trabalho, é contrato, documento profissional, comunicação formal.',
+saude:'Na saúde, é laudo médico, exame, papel que traz resposta.'
+},
+atalhos:{amor:'declaração por escrito',dinheiro:'documento financeiro',trabalho:'contrato profissional',saude:'laudo médico'}},
+{n:28,nome:'Homem',emoji:'👨',tags:['consultante','masculino','central'],
+essencia:'figura que conduz',texto_curto:'figura masculina central',
+luz:'Uma presença masculina marca a cena — pode ser alguém próximo, ou uma energia de iniciativa dentro de você.',
+sombra:'Cuidado com o ego. Uma figura que ocupa espaço demais sufoca quem está ao redor e gera afastamento.',
+conselho:'Olhe para quem age. Observe o que constrói e o que deixa para trás.',
+temas:{
+amor:'No amor, é o homem da relação — o parceiro, ou você mesmo, se for homem.',
+dinheiro:'Nas finanças, é o homem provedor, o investidor, ou você mesmo.',
+trabalho:'No trabalho, é o chefe, o colega homem, ou você mesmo.',
+saude:'Na saúde, é o corpo masculino em foco — o consultante.'
+},
+atalhos:{amor:'o homem da relação',dinheiro:'o provedor',trabalho:'o chefe ou colega',saude:'corpo masculino'}},
+{n:29,nome:'Mulher',emoji:'👩',tags:['consultante','feminino','central'],
+essencia:'figura que acolhe',texto_curto:'figura feminina central',
+luz:'Uma presença feminina marca a cena. Há acolhimento e uma intuição que conduz em silêncio.',
+sombra:'Cuidado com a manipulação velada. Uma presença que sufoca em nome do cuidado também faz mal.',
+conselho:'Olhe para quem acolhe. Perceba o que ela guarda.',
+temas:{
+amor:'No amor, é a mulher da relação — a parceira, ou você mesma, se for mulher.',
+dinheiro:'Nas finanças, é a mulher investidora, ou você mesma.',
+trabalho:'No trabalho, é a chefe, a colega mulher, ou você mesma.',
+saude:'Na saúde, é o corpo feminino em foco — a consultante.'
+},
+atalhos:{amor:'a mulher da relação',dinheiro:'a investidora',trabalho:'a chefe ou colega',saude:'corpo feminino'}},
+{n:30,nome:'Lírio',emoji:'⚜️',tags:['paz','maturidade','virtude'],
+essencia:'serenidade conquistada',texto_curto:'paz, maturidade, virtude',
+luz:'A paz se instala. Há maturidade e virtude conquistadas com o tempo.',
+sombra:'Cuidado com a frieza. Moralismo, virtude que julga, harmonia sem calor humano.',
+conselho:'Busque a paz que não exige apagar a paixão.',
+temas:{
+amor:'No amor, é relação madura, amor sereno, sexualidade madura.',
+dinheiro:'Nas finanças, é paz financeira, estabilidade conquistada com tempo.',
+trabalho:'No trabalho, é profissional maduro, carreira serena.',
+saude:'Na saúde, é saúde serena, corpo maduro, equilíbrio.'
+},
+atalhos:{amor:'relação madura',dinheiro:'paz financeira',trabalho:'carreira serena',saude:'corpo maduro'}},
+{n:31,nome:'Sol',emoji:'☀️',tags:['sucesso','vitalidade','clareza'],
+essencia:'luz do meio-dia',texto_curto:'sucesso, vitalidade, clareza',
+luz:'O sucesso brilha. Há vitalidade e clareza iluminando tudo ao redor.',
+sombra:'Cuidado com o excesso. Brilho que ofusca, exposição que queima, vitalidade sem descanso.',
+conselho:'Brilhe, mas sem queimar o que está ao redor.',
+temas:{
+amor:'No amor, é relacionamento feliz, amor claro, alegria a dois.',
+dinheiro:'Nas finanças, é sucesso financeiro, prosperidade, dinheiro que brilha.',
+trabalho:'No trabalho, é sucesso profissional, reconhecimento merecido.',
+saude:'Na saúde, é vitalidade plena, saúde radiante.'
+},
+atalhos:{amor:'amor feliz',dinheiro:'sucesso financeiro',trabalho:'reconhecimento',saude:'vitalidade plena'}},
+{n:32,nome:'Lua',emoji:'🌙',tags:['emoção','intuição','honrarias'],
+essencia:'sabedoria da noite',texto_curto:'emoção, intuição, reconhecimento',
+luz:'A intuição fala alto. Há reconhecimento, emoção profunda, sonho que orienta.',
+sombra:'Cuidado com a ilusão. Melancolia, honraria que não preenche, sonho que cega em vez de guiar.',
+conselho:'Escute a noite, mas não se perca nela.',
+temas:{
+amor:'No amor, é emoção profunda, intuição amorosa, romance.',
+dinheiro:'Nas finanças, é intuição financeira, reconhecimento material.',
+trabalho:'No trabalho, é reconhecimento profissional, intuição na carreira.',
+saude:'Na saúde, são as emoções afetando o corpo — intuição sobre o que se sente.'
+},
+atalhos:{amor:'romance',dinheiro:'intuição financeira',trabalho:'reconhecimento profissional',saude:'emoções afetando o corpo'}},
+{n:33,nome:'Chave',emoji:'🔑',tags:['solução','abertura','certeza'],
+essencia:'resposta que destranca',texto_curto:'solução, abertura, certeza',
+luz:'Uma solução se apresenta. Há abertura, resposta que destranca o que estava fechado.',
+sombra:'Cuidado com a promessa que frustra. Porta que não abre, chave errada na fechadura.',
+conselho:'A resposta está perto. Gire a chave com precisão.',
+temas:{
+amor:'No amor, é solução para o relacionamento — uma porta que se abre.',
+dinheiro:'Nas finanças, é solução financeira — abertura de um novo fluxo.',
+trabalho:'No trabalho, é solução profissional — porta que se abre na carreira.',
+saude:'Na saúde, é solução — tratamento que funciona, resposta que chega.'
+},
+atalhos:{amor:'solução no amor',dinheiro:'abertura financeira',trabalho:'porta que se abre',saude:'tratamento que funciona'}},
+{n:34,nome:'Peixes',emoji:'🐟',tags:['dinheiro','abundância','negócios'],
+essencia:'fluxo da abundância',texto_curto:'dinheiro, abundância, negócios',
+luz:'A abundância flui. Há dinheiro, prosperidade material, negócios que rendem.',
+sombra:'Cuidado com o excesso. Gasto sem medida, abundância que escorre entre os dedos.',
+conselho:'Deixe o dinheiro fluir, mas não o perca de vista.',
+temas:{
+amor:'No amor, é abundância afetiva — generosidade, sentimento que transborda.',
+dinheiro:'Nas finanças, é abundância — dinheiro que flui, negócios rendendo.',
+trabalho:'No trabalho, é trabalho lucrativo, bons negócios.',
+saude:'Na saúde, é fluidez do corpo — equilíbrio dos fluidos, bem-estar.'
+},
+atalhos:{amor:'abundância afetiva',dinheiro:'abundância material',trabalho:'negócios rendendo',saude:'fluidez do corpo'}},
+{n:35,nome:'Âncora',emoji:'⚓',tags:['estabilidade','persistência','trabalho'],
+essencia:'o que firma no porto',texto_curto:'estabilidade, persistência, trabalho',
+luz:'A estabilidade se firma. Há persistência, trabalho que sustenta, segurança conquistada.',
+sombra:'Cuidado com a imobilidade. Apego ao porto, medo de zarpar quando a hora chegou.',
+conselho:'Ancore-se, sem se prender.',
+temas:{
+amor:'No amor, é relação estável — amor que ancora.',
+dinheiro:'Nas finanças, é estabilidade financeira — dinheiro seguro.',
+trabalho:'No trabalho, é trabalho estável, cargo firme.',
+saude:'Na saúde, é saúde estável, corpo firme.'
+},
+atalhos:{amor:'amor estável',dinheiro:'estabilidade financeira',trabalho:'cargo firme',saude:'saúde estável'}},
+{n:36,nome:'Cruz',emoji:'✝️',tags:['provação','destino','fardo'],
+essencia:'peso que ensina',texto_curto:'provação, fardo, destino',
+luz:'A provação purifica. Há fé que sustenta, destino que pesa mas ensina.',
+sombra:'Cuidado com o fardo que esmaga. Sacrifício sem sentido, culpa carregada sozinho.',
+conselho:'Carregue a cruz, mas não sozinho.',
+temas:{
+amor:'No amor, é provação afetiva — fardo que o casal carrega.',
+dinheiro:'Nas finanças, é provação financeira — dívida ou fardo material.',
+trabalho:'No trabalho, é provação profissional — peso da carreira.',
+saude:'Na saúde, é provação física — doença que ensina.'
+},
+atalhos:{amor:'provação afetiva',dinheiro:'fardo financeiro',trabalho:'peso da carreira',saude:'provação física'}}
+];
+
+const VOZ = {
+aberturaLeitura: ['A mesa está posta. Deixe-me olhar as cartas com calma.','As cartas foram dispostas. Vou ler o que a mesa mostra.','Está tudo sobre a mesa. Vamos ver o que vem à luz.','Peguei as cartas. Agora deixe-me olhar o que elas dizem.','A mesa está armada. Vou começar a leitura.'],
+antesCarta: ['Vejo aqui...','Repare nesta...','Olha o que aparece...','Agora esta...','Deixe-me olhar esta...'],
+antesPar: ['Estas duas se cruzam aqui.','Repare no encontro delas.','Vamos ver como conversam.','Olha só o que acontece entre elas.','Estas duas se tocam.'],
+antesRevisao: ['Agora vou reler a mesa inteira.','Deixe-me olhar o conjunto com calma.','Juntando tudo, é isso o que a mesa diz:','Agora a leitura do todo.','Vou fechar a mesa.'],
+antesCuidado: ['Mas nem tudo é leve. Repare nisto:','Fique atento a estes pontos:','Há algo que merece cuidado:','Antes de terminar, um alerta:','Um aviso antes de fecharmos:'],
+fechamento: ['A leitura está feita. Leve o que ressoou com você.','É o que a mesa tinha a dizer. Que as cartas iluminem seu caminho.','A consulta termina aqui. Guarde o que ficou dito.','A mesa está lida. Confie no que sentiu.','Está feita a leitura. Que ela te acompanhe.']
+};
+
+const ART_FEM = ['Casa','Árvore','Serpente','Foice','Criança','Raposa','Estrela','Cegonha','Torre','Montanha','Carta','Mulher','Lua','Chave','Âncora','Cruz'];
+const ART_PLURAL_F = ['Nuvens'];
+const ART_PLURAL_M = ['Pássaros','Caminhos','Peixes'];
+function artigoCard(nome){
+if(ART_PLURAL_F.includes(nome)) return 'as';
+if(ART_PLURAL_M.includes(nome)) return 'os';
+if(ART_FEM.includes(nome)) return 'a';
+return 'o';
+}
+function artigoCap(nome){ const a = artigoCard(nome); return a.charAt(0).toUpperCase() + a.slice(1); }
+
+/* Retorna a etiqueta temática curta (ou a essência universal como fallback) */
+function etiqueta(c){
+if(temaAtual && temaAtual !== 'livre' && temaAtual !== 'mesa-real' && c.atalhos && c.atalhos[temaAtual]){
+return c.atalhos[temaAtual];
+}
+return c.essencia;
+}
+function temaAtivo(){ return temaAtual && temaAtual !== 'livre' && temaAtual !== 'mesa-real'; }
+
+const POSICOES = {
+amor: {3:['Situação','Desenvolvimento','Tendência'], 5:['Você','A outra pessoa','O que aproxima','O que dificulta','Tendência']},
+dinheiro: {3:['Situação','Desenvolvimento','Tendência'], 5:['Situação atual','Oportunidade','Obstáculo','Fator favorável','Tendência']},
+trabalho: {3:['Situação','Desenvolvimento','Tendência'], 5:['Situação profissional','O que influencia','Oportunidade','Obstáculo','Tendência']},
+saude: {3:['Situação','Desenvolvimento','Tendência'], 5:['Estado atual','Fator que fortalece','Fator que desgasta','O que merece atenção','Tendência']},
+livre: {3:['Contexto','Desenvolvimento','Tendência'], 5:['Contexto','Influência','Desafio','Possibilidade','Tendência']}
+};
+
+const POSICOES_INFO = {
+'Você': {tom:'neutro'},'A outra pessoa': {tom:'neutro'},
+'O que aproxima': {tom:'favoravel'},'O que dificulta': {tom:'desafiador'},
+'Tendência': {tom:'desfecho'},'Situação': {tom:'neutro'},
+'Situação atual': {tom:'neutro'},'Situação profissional': {tom:'neutro'},
+'Estado atual': {tom:'neutro'},'Oportunidade': {tom:'favoravel'},
+'Obstáculo': {tom:'desafiador'},'Fator favorável': {tom:'favoravel'},
+'Fator que fortalece': {tom:'favoravel'},'Fator que desgasta': {tom:'desafiador'},
+'O que merece atenção': {tom:'desafiador'},'O que influencia': {tom:'neutro'},
+'Contexto': {tom:'neutro'},'Influência': {tom:'neutro'},
+'Desafio': {tom:'desafiador'},'Possibilidade': {tom:'favoravel'},
+'Desenvolvimento': {tom:'neutro'}
+};
+
+const _aspectosUsados = new Set();
+function resetAspectos(){ _aspectosUsados.clear(); }
+function marcarUso(carta, aspecto){ _aspectosUsados.add(carta.n + ':' + aspecto); }
+function livre(carta, aspecto){ return !_aspectosUsados.has(carta.n + ':' + aspecto); }
+
+let temaAtual = null, qtdAtual = null;
+let cartasNaMesa = [], modoMesaReal = false, lendo = false, cancelar = false;
+let leituraGeracao = 0, tiragemGeracao = 0;
+
+const palcoEl = document.getElementById('palco');
+const mesaEl = document.getElementById('mesaVeludo');
+const tableEl = document.getElementById('table');
+const destinoEl = document.getElementById('destino');
+const leituraEl = document.getElementById('leitura');
+const narrativaEl = document.getElementById('narrativa');
+const btnLer = document.getElementById('btnLer');
+const headerEl = document.getElementById('headerPrincipal');
+const barraEl = document.getElementById('barraPrincipal');
+const telaInicialEl = document.getElementById('telaInicial');
+
+function aplicarTema(nome){
+document.body.classList.remove('tema-noite','tema-pergaminho','tema-salao');
+if(nome && nome !== 'noite') document.body.classList.add('tema-' + nome);
+document.querySelectorAll('.tema-card').forEach(el => { el.classList.toggle('ativo', el.dataset.tema === nome); });
+safeStorage.set('tema', nome);
+}
+function abrirModalTema(){
+try {
+const atual = safeStorage.get('tema') || 'noite';
+document.querySelectorAll('.tema-card').forEach(el => { el.classList.toggle('ativo', el.dataset.tema === atual); });
+abrirModal('telaTema');
+} catch(err){
+const m = document.getElementById('telaTema');
+if(m){ m.style.display = 'flex'; m.style.opacity = '1'; }
+}
+}
+function carregarTemaSalvo(){ aplicarTema(safeStorage.get('tema') || 'noite'); }
+
+function embaralhar(arr){ const a = arr.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function sleep(ms){ const geracao = leituraGeracao; return new Promise((res, rej) => { const step = 60; let t = 0; const id = setInterval(() => { if(cancelar || geracao !== leituraGeracao){ clearInterval(id); rej(new Error('cancelado')); return; } t += step; if(t >= ms){ clearInterval(id); res(); } }, step); }); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function posicoesAtuais(){
+if(temaAtual === 'mesa-real') return null;
+if(qtdAtual === 1) return null;
+const grupo = POSICOES[temaAtual];
+if(!grupo) return null;
+return grupo[qtdAtual] || null;
+}
+
+function abrirModal(id){ const m = document.getElementById(id); if(m) m.classList.add('aberto'); }
+function fecharModal(id){ const m = document.getElementById(id); if(m) m.classList.remove('aberto'); }
+function fecharTodosModais(){ ['telaProfundidade','telaGenero','telaTimer','telaTema'].forEach(fecharModal); }
+
+function escolherTema(tema){
+temaAtual = tema;
+const desc = document.getElementById('descProfundidade');
+const nomesTema = {amor:'Para o Amor',dinheiro:'Para o Dinheiro',trabalho:'Para o Trabalho',saude:'Para a Saúde',livre:'Para sua Pergunta Livre'};
+desc.textContent = nomesTema[tema] + ' — qual profundidade você deseja?';
+abrirModal('telaProfundidade');
+}
+function escolherMesaReal(){
+temaAtual = 'mesa-real'; qtdAtual = 36;
+if(!safeSession.get('genero')){ abrirModal('telaGenero'); return; }
+continuarAposGenero();
+}
+function voltarParaTelaInicial(){ fecharTodosModais(); temaAtual = null; qtdAtual = null; }
+function escolherProfundidade(qtd){
+qtdAtual = qtd;
+fecharModal('telaProfundidade');
+const precisaGenero = (temaAtual === 'amor' || qtd === 36);
+if(precisaGenero && !safeSession.get('genero')){ abrirModal('telaGenero'); return; }
+continuarAposGenero();
+}
+function responderGenero(g){ safeSession.set('genero', g); fecharModal('telaGenero'); continuarAposGenero(); }
+function continuarAposGenero(){
+if(temaAtual === 'mesa-real'){ iniciarLeitura(); return; }
+if(temaAtual === 'livre'){ abrirModal('telaTimer'); iniciarTimer(); return; }
+iniciarLeitura();
+}
+
+let timerId = null, timerInicio = 0;
+const TIMER_DURACAO = 10000;
+const timerMsgElementos = ['Respire fundo...','Pense na sua pergunta...','Mentalize o que você quer saber...','Deixe a pergunta tomar forma...','As cartas estão sendo embaralhadas...'];
+function iniciarTimer(){
+const progress = document.getElementById('timerProgress');
+const numero = document.getElementById('timerNumero');
+const mensagem = document.getElementById('timerMensagem');
+const perimetro = 2 * Math.PI * 54;
+progress.style.strokeDasharray = perimetro;
+progress.style.strokeDashoffset = 0;
+numero.textContent = '10';
+mensagem.textContent = timerMsgElementos[0];
+mensagem.classList.remove('trocando');
+timerInicio = Date.now();
+const total = TIMER_DURACAO;
+let msgAtual = 0;
+if(timerId) clearInterval(timerId);
+timerId = setInterval(() => {
+const decorrido = Date.now() - timerInicio;
+const restante = Math.max(0, total - decorrido);
+const segundos = Math.ceil(restante / 1000);
+const progresso = decorrido / total;
+numero.textContent = String(segundos).padStart(2, '0');
+progress.style.strokeDashoffset = String(perimetro * progresso);
+const msgIndex = Math.min(Math.floor(decorrido / 2000), timerMsgElementos.length - 1);
+if(msgIndex !== msgAtual){
+msgAtual = msgIndex;
+mensagem.classList.add('trocando');
+setTimeout(() => { mensagem.textContent = timerMsgElementos[msgIndex]; mensagem.classList.remove('trocando'); }, 300);
+}
+if(decorrido >= total){ clearInterval(timerId); timerId = null; pularTimer(); }
+}, 100);
+}
+function pularTimer(){ if(timerId){ clearInterval(timerId); timerId = null; } fecharModal('telaTimer'); iniciarLeitura(); }
+
+function iniciarLeitura(){
+fecharTodosModais();
+resetAspectos();
+telaInicialEl.style.display = 'none';
+headerEl.classList.add('visivel');
+barraEl.classList.add('visivel');
+palcoEl.classList.add('visivel');
+limpar(false);
+const qtd = (temaAtual === 'mesa-real') ? 36 : qtdAtual;
+cartasNaMesa = embaralhar(CARTAS).slice(0, qtd);
+modoMesaReal = (qtd === 36);
+render();
+}
+function novaConsulta(){
+if(lendo) cancelar = true;
+limpar(true);
+temaAtual = null; qtdAtual = null;
+headerEl.classList.remove('visivel');
+barraEl.classList.remove('visivel');
+palcoEl.classList.remove('visivel');
+telaInicialEl.style.display = '';
+document.body.classList.remove('leitura-ativa');
+window.scrollTo({top:0, behavior:'smooth'});
+}
+function limpar(apagarTudo = true){
+document.body.classList.remove('leitura-ativa');
+tableEl.innerHTML = ''; destinoEl.innerHTML = '';
+destinoEl.style.display = 'none';
+tableEl.className = 'tabuleiro';
+destinoEl.className = 'linha-destino';
+narrativaEl.innerHTML = '';
+leituraEl.classList.remove('aberto');
+btnLer.classList.remove('pronta');
+btnLer.disabled = false;
+if(apagarTudo){ cartasNaMesa = []; modoMesaReal = false; }
+leituraGeracao++; tiragemGeracao++;
+cancelar = false; lendo = false;
+}
+function criarCarta(c, idx, labelPosicao){
+const slot = document.createElement('div');
+slot.className = 'card-slot';
+slot.dataset.idx = idx;
+slot.style.animationDelay = (idx * 40) + 'ms';
+const card = document.createElement('div');
+card.className = 'card';
+card.innerHTML = `<div class="card-inner"><div class="face back"><span>✦</span></div><div class="face front"><div class="num">${c.n}</div><div class="emoji">${c.emoji}</div><div class="nome">${c.nome}</div><div class="tags">${c.tags.join(' · ')}</div></div></div>`;
+card.addEventListener('click', () => { if(lendo || !card.classList.contains('revelada')) return; abrirZoom(idx); });
+slot.appendChild(card);
+if(labelPosicao){
+const lbl = document.createElement('div');
+lbl.className = 'posicao-label';
+lbl.textContent = labelPosicao;
+slot.appendChild(lbl);
+}
+return slot;
+}
+function render(){
+tableEl.className = 'tabuleiro' + (modoMesaReal ? ' mesa-real' : '');
+destinoEl.className = 'linha-destino' + (modoMesaReal ? ' mesa-real' : '');
+tableEl.innerHTML = ''; destinoEl.innerHTML = '';
+const posicoes = posicoesAtuais();
+if(modoMesaReal){
+for(let i = 0; i < 32; i++) tableEl.appendChild(criarCarta(cartasNaMesa[i], i, null));
+destinoEl.style.display = '';
+for(let i = 32; i < 36; i++) destinoEl.appendChild(criarCarta(cartasNaMesa[i], i, null));
+} else {
+cartasNaMesa.forEach((c, i) => {
+const label = posicoes && posicoes[i] ? posicoes[i] : null;
+tableEl.appendChild(criarCarta(c, i, label));
+});
+}
+const todas = [...tableEl.querySelectorAll('.card'), ...destinoEl.querySelectorAll('.card')];
+const minhaTiragem = tiragemGeracao;
+todas.forEach((el, i) => { setTimeout(() => { if(minhaTiragem !== tiragemGeracao) return; el.classList.add('flipped'); setTimeout(() => { if(minhaTiragem === tiragemGeracao) el.classList.add('revelada'); }, 1350); }, 500 + i * 120); });
+const tempoTotal = 500 + todas.length * 120 + 1400;
+setTimeout(() => { if(minhaTiragem === tiragemGeracao && !lendo) btnLer.classList.add('pronta'); }, tempoTotal);
+}
+function destacar(indices, escala){
+const slots = [...tableEl.querySelectorAll('.card-slot'), ...destinoEl.querySelectorAll('.card-slot')];
+slots.forEach(el => {
+const idx = parseInt(el.dataset.idx, 10);
+if(indices.includes(idx)){
+el.classList.add('active'); el.classList.remove('dim');
+el.style.setProperty('--escala', escala || 1.5);
+el.style.setProperty('--rot', (Math.random()*4 - 2).toFixed(2) + 'deg');
+} else {
+el.classList.remove('active'); el.classList.add('dim');
+}
+});
+}
+function limparDestaque(){
+const slots = [...tableEl.querySelectorAll('.card-slot'), ...destinoEl.querySelectorAll('.card-slot')];
+slots.forEach(el => { el.classList.remove('active', 'dim'); el.style.removeProperty('--escala'); el.style.removeProperty('--rot'); });
+}
+function narrar(html){
+const div = document.createElement('div');
+div.innerHTML = html;
+const filhos = [...div.children];
+if(filhos.length === 0){
+const p = document.createElement('p');
+p.innerHTML = html;
+narrativaEl.appendChild(p);
+} else {
+filhos.forEach(f => narrativaEl.appendChild(f));
+}
+leituraEl.classList.add('aberto');
+setTimeout(() => { leituraEl.scrollTo({ top: leituraEl.scrollHeight, behavior: 'smooth' }); }, 120);
+}
+
+function textoDaCarta(c, posicao, tom){
+const art = artigoCard(c.nome);
+const artCap = art.charAt(0).toUpperCase() + art.slice(1);
+const posRef = posicao ? ` em <em>${posicao}</em>` : '';
+
+let ponte = '';
+if(temaAtivo() && c.temas && c.temas[temaAtual]){
+ponte = `<span class="ponte-tematica">${c.temas[temaAtual]}</span>`;
+}
+
+let txt;
+if(tom === 'favoravel'){
+const abertura = pick([`Vejo ${art} ${c.nome}${posRef}.`,`Repare. ${artCap} ${c.nome} apareceu${posRef}.`,`Olha o que a mesa mostra${posRef}: ${art} ${c.nome}.`]);
+txt = `${abertura} ${c.luz} ${ponte} ${c.conselho}`;
+marcarUso(c, 'luz'); marcarUso(c, 'conselho');
+} else if(tom === 'desafiador'){
+const abertura = pick([`Aqui a coisa pesa. ${artCap} ${c.nome}${posRef}.`,`Repare nesta com atenção. ${artCap} ${c.nome}${posRef}.`,`Esta pede cuidado. ${artCap} ${c.nome}${posRef}.`]);
+txt = `${abertura} ${c.sombra} ${ponte} ${c.conselho}`;
+marcarUso(c, 'sombra'); marcarUso(c, 'conselho');
+} else if(tom === 'desfecho'){
+const abertura = pick([`Olhando adiante. ${artCap} ${c.nome} aponta o rumo.`,`Para o desfecho, vejo ${art} ${c.nome}.`,`A tendência se desenha com ${art} ${c.nome}.`]);
+txt = `${abertura} ${c.luz} ${ponte} ${c.conselho}`;
+marcarUso(c, 'luz'); marcarUso(c, 'conselho');
+} else {
+const abertura = pick([`Vejo ${art} ${c.nome}${posRef}.`,`O quadro aqui é de ${art} ${c.nome}.`,`Esta carta descreve o momento${posRef}. ${artCap} ${c.nome}.`]);
+txt = `${abertura} ${c.luz} ${c.sombra} ${ponte} ${c.conselho}`;
+marcarUso(c, 'luz'); marcarUso(c, 'sombra'); marcarUso(c, 'conselho');
+}
+return txt;
+}
+
+/* ===== PAR com tags temáticas ===== */
+function textoDoPar(a, b, posA, posB){
+const ref = (posA && posB) ? `<b>${posA}</b> e <b>${posB}</b> — ` : '';
+const voz = pick(VOZ.antesPar);
+const tagA = etiqueta(a);
+const tagB = etiqueta(b);
+
+let leitura;
+if(temaAtivo()){
+leitura = pick([
+`No campo deste tema, ${tagA} encontra ${tagB} — e é do encontro das duas que nasce a leitura.`,
+`Aqui, ${tagA} e ${tagB} caminham juntas. O par pede atenção aos dois assuntos ao mesmo tempo.`,
+`Uma puxa para ${tagA}; a outra, para ${tagB}. Os dois temas se entrelaçam neste trecho.`,
+`${tagA} de um lado, ${tagB} do outro. Juntas, formam o nó desta parte da mesa.`
+]);
+} else {
+leitura = pick([
+`${a.essencia} encontra ${b.essencia} — e o encontro das duas dá o tom do conjunto.`,
+`Uma traz ${a.essencia}; a outra, ${b.essencia}. Os dois temas se cruzam nesta leitura.`,
+`Aqui, ${a.essencia} e ${b.essencia} caminham juntas e pedem atenção ao mesmo tempo.`,
+`${a.essencia} de um lado, ${b.essencia} do outro. As duas forças se entrelaçam.`
+]);
+}
+return `${ref}${voz} ${leitura}`;
+}
+
+/* ===== LINHA e COLUNA com tags temáticas ===== */
+function textoLinha(cartas){
+const pr = cartas[0], ul = cartas[cartas.length-1];
+if(temaAtivo()){
+return `A linha vai de <b>${pr.nome}</b> (${etiqueta(pr)}) até <b>${ul.nome}</b> (${etiqueta(ul)}). É o arco que se desenha no campo deste tema.`;
+}
+return `A linha vai de <b>${pr.nome}</b> até <b>${ul.nome}</b>. ${pr.luz} No fim, ${ul.nome} indica: ${ul.luz}`;
+}
+function textoColuna(cartas){
+const pr = cartas[0], ul = cartas[cartas.length-1];
+if(temaAtivo()){
+return `A coluna começa em <b>${pr.nome}</b> (${etiqueta(pr)}) e se encerra em <b>${ul.nome}</b> (${etiqueta(ul)}). Tema que se aprofunda de cima para baixo.`;
+}
+return `A coluna começa em <b>${pr.nome}</b> e se encerra em <b>${ul.nome}</b>. É um tema que se aprofunda de cima para baixo.`;
+}
+
+async function leituraSimples(){
+const cartas = cartasNaMesa;
+const posicoes = posicoesAtuais();
+const n = cartas.length;
+
+narrar(`<p class="voz">${pick(VOZ.aberturaLeitura)}</p>`);
+await sleep(2000);
+
+for(let i = 0; i < n; i++){
+const pos = posicoes ? posicoes[i] : null;
+const info = pos ? POSICOES_INFO[pos] : null;
+const tom = info ? info.tom : 'neutro';
+destacar([i], 1.8);
+await sleep(500);
+if(pos){
+const tomLabel = {favoravel:'tom favorável', desafiador:'tom desafiador', desfecho:'tom de desfecho', neutro:'tom neutro'}[tom];
+narrar(`<div class="bloco-posicao"><span class="pos-nome">${i+1}ª posição — ${pos}</span><span class="pos-tom">${tomLabel}</span></div>`);
+} else {
+narrar(`<h4 class="bloco-titulo">Carta central — ${cartas[i].nome}</h4>`);
+}
+await sleep(400);
+narrar(`<p>${textoDaCarta(cartas[i], pos, tom)}</p>`);
+await sleep(6000);
+}
+
+if(n > 1){
+limparDestaque();
+await sleep(400);
+narrar('<h4 class="bloco-titulo">Como as cartas conversam</h4>');
+await sleep(500);
+for(let i = 0; i < n - 1; i++){
+destacar([i, i+1], 1.4);
+const posA = posicoes ? posicoes[i] : null;
+const posB = posicoes ? posicoes[i+1] : null;
+narrar(`<p>${textoDoPar(cartas[i], cartas[i+1], posA, posB)}</p>`);
+await sleep(3400);
+}
+}
+
+limparDestaque();
+await sleep(500);
+
+if(n >= 3){
+await revisaoGeral(cartas, posicoes);
+}
+}
+
+async function revisaoGeral(cartas, posicoes){
+const n = cartas.length;
+const ab = cartas[0], fe = cartas[n-1];
+const nu = n >= 5 ? cartas[Math.floor(n/2)] : null;
+const posAb = posicoes ? posicoes[0] : null;
+const posFe = posicoes ? posicoes[n-1] : null;
+const posNu = posicoes && n >= 5 ? posicoes[Math.floor(posicoes.length/2)] : null;
+
+narrar('<h4 class="bloco-titulo">Revisão geral da mesa</h4>');
+narrar(`<p class="voz">${pick(VOZ.antesRevisao)}</p>`);
+await sleep(1200);
+
+let narrativaGeral;
+if(temaAtivo()){
+narrativaGeral = `No campo deste tema, a leitura começa em <b>${posAb || 'abertura'}</b>, com ${etiqueta(ab)}. `;
+if(nu) narrativaGeral += `No meio do caminho, <b>${posNu || 'centro'}</b> traz ${etiqueta(nu)}. `;
+narrativaGeral += `Fecha em <b>${posFe || 'fechamento'}</b>, com ${etiqueta(fe)}.`;
+} else {
+if(posicoes){
+narrativaGeral = `A leitura começa em <b>${posAb}</b>, com ${ab.nome} — ${ab.essencia}. `;
+if(nu) narrativaGeral += `No meio do caminho, <b>${posNu}</b> é o ponto de virada: ${nu.nome} traz ${nu.essencia}. `;
+narrativaGeral += `A leitura fecha em <b>${posFe}</b>: ${fe.nome} — ${fe.essencia}.`;
+} else {
+narrativaGeral = `A leitura começa com ${ab.nome} — ${ab.essencia} — e vai até ${fe.nome} — ${fe.essencia}.`;
+}
+}
+narrar(`<p>${narrativaGeral}</p>`);
+await sleep(4000);
+
+if(n >= 5){
+const pontos = [];
+cartas.forEach((c, i) => {
+if(pontos.length >= 3) return;
+let aspecto = null;
+if(livre(c, 'sombra') && !livre(c, 'luz')) aspecto = 'sombra';
+else if(livre(c, 'luz') && !livre(c, 'sombra')) aspecto = 'luz';
+else if(livre(c, 'luz') && livre(c, 'sombra')) aspecto = 'luz';
+if(!aspecto) return;
+marcarUso(c, aspecto);
+const rotulo = posicoes && posicoes[i] ? posicoes[i] : (i + 1) + 'ª carta';
+pontos.push(`<b>${rotulo}.</b> ${c.nome} — ${c[aspecto]}`);
+});
+if(pontos.length > 0){
+narrar('<h4 class="bloco-titulo">O que chama atenção</h4>');
+await sleep(500);
+narrar(`<ul class="lista-pontos">${pontos.map(p => `<li>${p}</li>`).join('')}</ul>`);
+await sleep(4000);
+}
+}
+
+const candidatosCuidado = cartas.filter(c => livre(c, 'sombra'));
+if(candidatosCuidado.length > 0){
+narrar('<h4 class="bloco-titulo">O que merece cuidado</h4>');
+narrar(`<p class="voz">${pick(VOZ.antesCuidado)}</p>`);
+await sleep(900);
+const desafiadoras = candidatosCuidado.filter(c => {
+const idx = cartas.indexOf(c);
+const pos = posicoes ? posicoes[idx] : null;
+const info = pos ? POSICOES_INFO[pos] : null;
+return info && info.tom === 'desafiador';
+});
+const resto = candidatosCuidado.filter(c => !desafiadoras.includes(c));
+const ordenadas = [...desafiadoras, ...resto].slice(0, 3);
+const cuidados = ordenadas.map(c => { marcarUso(c, 'sombra'); return `<b>${c.nome}.</b> ${c.sombra} ${c.conselho}`; });
+narrar(`<ul class="lista-pontos">${cuidados.map(p => `<li>${p}</li>`).join('')}</ul>`);
+await sleep(4000);
+}
+
+let direcao;
+if(livre(fe, 'conselho')){
+marcarUso(fe, 'conselho');
+direcao = `${fe.conselho}`;
+} else {
+direcao = `O arco se fecha em ${etiqueta(fe)} — e é isso que você deve ter em mente ao sair desta leitura.`;
+}
+if(temaAtivo()){
+direcao += ` A situação vai de ${etiqueta(ab)} até ${etiqueta(fe)}.`;
+} else {
+direcao += ` A situação vai de ${ab.essencia} até ${fe.essencia}.`;
+}
+narrar(`<p>${direcao}</p>`);
+await sleep(3400);
+}
+
+async function leituraMesaReal(){
+const cartas = cartasNaMesa;
+
+narrar('<h4 class="bloco-titulo">Mesa Real aberta</h4>');
+narrar(`<p class="voz">As 36 cartas estão dispostas. Deixe-me olhar a mesa com calma.</p>`);
+await sleep(1500);
+narrar(`<p>Vou olhar por cantos, pela carta significadora, pelas linhas e colunas, pelas diagonais, e por fim pela linha do destino.</p>`);
+await sleep(1800);
+
+const cantos = [0, 7, 24, 31];
+destacar(cantos, 1.3);
+narrar('<h4 class="bloco-titulo">Os quatro cantos</h4>');
+await sleep(500);
+narrar(`<p>Nos cantos repousam <b>${cartas[0].nome}</b>, <b>${cartas[7].nome}</b>, <b>${cartas[24].nome}</b> e <b>${cartas[31].nome}</b>. São os quatro pilares da vida: o que se inicia, o que se expande, o que se recolhe e o que se cumpre.</p>`);
+await sleep(2400);
+
+const genero = safeSession.get('genero');
+let nSig = 29; if(genero === 'homem') nSig = 28;
+let idxSig = cartas.findIndex(c => c.n === nSig);
+if(idxSig < 0){ const outro = (nSig === 29) ? 28 : 29; idxSig = cartas.findIndex(c => c.n === outro); }
+if(idxSig < 0) idxSig = 28;
+const sig = cartas[idxSig];
+
+let caixa = [idxSig];
+if(idxSig < 32){
+const r = Math.floor(idxSig / 8), c = idxSig % 8;
+for(let dr = -1; dr <= 1; dr++){
+for(let dc = -1; dc <= 1; dc++){
+if(dr === 0 && dc === 0) continue;
+const nr = r + dr, nc = c + dc;
+if(nr >= 0 && nr < 4 && nc >= 0 && nc < 8) caixa.push(nr * 8 + nc);
+}
+}
+} else { caixa = [idxSig, ...[32, 33, 34, 35].filter(i => i !== idxSig)]; }
+
+destacar([idxSig], 1.8);
+narrar('<h4 class="bloco-titulo">A carta significadora</h4>');
+await sleep(500);
+narrar(`<p class="voz">Aqui está quem consulta.</p>`);
+await sleep(700);
+narrar(`<p>A carta que representa o consulente é <b>${sig.nome}</b>. ${sig.luz} Como toda carta, tem reverso: ${sig.sombra}</p>`);
+marcarUso(sig, 'luz'); marcarUso(sig, 'sombra'); marcarUso(sig, 'conselho');
+await sleep(2400);
+
+if(caixa.length > 1){
+destacar(caixa, 1.25);
+if(idxSig >= 32){
+narrar('<h4 class="bloco-titulo">Na linha do destino — quem acompanha o consulente</h4>');
+await sleep(500);
+narrar(`<p class="voz">A significadora caiu na linha do destino. Repare nas cartas que a acompanham ali.</p>`);
+} else {
+narrar('<h4 class="bloco-titulo">A caixa — o que rodeia o consulente</h4>');
+await sleep(500);
+narrar(`<p class="voz">Repare no que cerca a significadora.</p>`);
+}
+await sleep(700);
+const listaCaixa = caixa.slice(1).map(i => {
+const c = cartas[i];
+let texto;
+if(livre(c, 'luz')){ marcarUso(c, 'luz'); texto = c.luz; } else { texto = `${c.essencia}.`; }
+return `<li><b>${c.nome}</b> — ${texto}</li>`;
+}).join('');
+narrar(`<ul class="lista-pontos">${listaCaixa}</ul>`);
+await sleep(2400);
+}
+
+narrar('<h4 class="bloco-titulo">As quatro linhas</h4>');
+await sleep(500);
+for(let r = 0; r < 4; r++){
+const idxs = [];
+for(let c = 0; c < 8; c++) idxs.push(r * 8 + c);
+destacar(idxs, 1.15);
+narrar(`<p>${textoLinha(idxs.map(i => cartas[i]))}</p>`);
+await sleep(2400);
+}
+
+narrar('<h4 class="bloco-titulo">As oito colunas</h4>');
+await sleep(400);
+for(let c = 0; c < 8; c++){
+const idxs = [];
+for(let r = 0; r < 4; r++) idxs.push(r * 8 + c);
+destacar(idxs, 1.18);
+narrar(`<p>${textoColuna(idxs.map(i => cartas[i]))}</p>`);
+await sleep(1800);
+}
+
+const diag1 = [0, 9, 18, 27], diag2 = [7, 14, 21, 28];
+narrar('<h4 class="bloco-titulo">As diagonais</h4>');
+await sleep(400);
+destacar(diag1, 1.2);
+narrar(`<p>Diagonal principal: ${diag1.map(i => `<b>${cartas[i].nome}</b>`).join(' → ')}. É o eixo central do destino.</p>`);
+await sleep(2000);
+destacar(diag2, 1.2);
+narrar(`<p>Diagonal oposta: ${diag2.map(i => `<b>${cartas[i].nome}</b>`).join(' → ')}. Mostra as forças cruzadas, o que age por baixo do aparente.</p>`);
+await sleep(2000);
+
+if(idxSig < 32){
+const r = Math.floor(idxSig / 8), c = idxSig % 8;
+const cavaloIdxs = [];
+const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+deltas.forEach(([dr, dc]) => {
+const nr = r + dr, nc = c + dc;
+if(nr >= 0 && nr < 4 && nc >= 0 && nc < 8) cavaloIdxs.push(nr * 8 + nc);
+});
+if(cavaloIdxs.length){
+narrar('<h4 class="bloco-titulo">O movimento do cavalo</h4>');
+await sleep(400);
+destacar([idxSig, ...cavaloIdxs], 1.15);
+narrar(`<p>Partindo da significadora, chego a ${cavaloIdxs.map(i => `<b>${cartas[i].nome}</b>`).join(', ')}. São forças que agem sem que a pessoa central veja de frente.</p>`);
+await sleep(2400);
+}
+}
+
+const destino = [32, 33, 34, 35];
+destacar(destino, 1.4);
+narrar('<h4 class="bloco-titulo">A linha do destino</h4>');
+await sleep(500);
+narrar(`<p>As quatro últimas cartas falam do desfecho. ${textoLinha(destino.map(i => cartas[i]))}</p>`);
+await sleep(2400);
+
+limparDestaque();
+await sleep(400);
+
+narrar('<h4 class="bloco-titulo">Revisão geral</h4>');
+narrar(`<p class="voz">${pick(VOZ.antesRevisao)}</p>`);
+await sleep(900);
+if(idxSig === 35){
+narrar(`<p>A mesa se fecha na própria significadora, <b>${sig.nome}</b>, na última carta da linha do destino. ${sig.conselho}</p>`);
+} else if(idxSig >= 32){
+narrar(`<p>A significadora, <b>${sig.nome}</b>, já está na linha do destino, que se encerra em <b>${cartas[35].nome}</b>. ${cartas[35].conselho}</p>`);
+} else {
+narrar(`<p>A mesa vai de <b>${sig.nome}</b> até <b>${cartas[35].nome}</b>. ${cartas[35].conselho}</p>`);
+}
+await sleep(2400);
+
+narrar('<h4 class="bloco-titulo">O que merece cuidado</h4>');
+narrar(`<p class="voz">${pick(VOZ.antesCuidado)}</p>`);
+await sleep(900);
+const candidatos = cartas.filter(c => livre(c, 'sombra'));
+const cuidados = [];
+const destaques = [cartas[0], cartas[7], cartas[31], cartas[35]];
+destaques.forEach(c => {
+if(cuidados.length < 3 && livre(c, 'sombra')){ marcarUso(c, 'sombra'); cuidados.push(`<b>${c.nome}.</b> ${c.sombra} ${c.conselho}`); }
+});
+if(cuidados.length < 3){
+candidatos.forEach(c => {
+if(cuidados.length < 3 && !destaques.includes(c)){ marcarUso(c, 'sombra'); cuidados.push(`<b>${c.nome}.</b> ${c.sombra} ${c.conselho}`); }
+});
+}
+if(cuidados.length > 0){ narrar(`<ul class="lista-pontos">${cuidados.map(p => `<li>${p}</li>`).join('')}</ul>`); }
+else { narrar(`<p>Não há alertas novos além do que já foi dito.</p>`); }
+await sleep(2400);
+}
+
+async function fazerLeitura(){
+if(lendo || cartasNaMesa.length === 0) return;
+const minhaGeracao = ++leituraGeracao;
+lendo = true; cancelar = false;
+btnLer.disabled = true;
+narrativaEl.innerHTML = '';
+document.body.classList.add('leitura-ativa');
+leituraEl.classList.add('aberto');
+try{
+await sleep(300);
+calcularTamanhoCartas();
+if(modoMesaReal) await leituraMesaReal();
+else await leituraSimples();
+if(minhaGeracao === leituraGeracao && !cancelar){ narrar(`<div class="final">${pick(VOZ.fechamento)}</div>`); }
+await sleep(2200);
+} catch(e){
+if(minhaGeracao !== leituraGeracao) return;
+if(e.message !== 'cancelado'){
+console.error(e);
+narrar('<div class="final">Leitura interrompida.</div>');
+try{ await sleep(1000); } catch(_){}
+}
+} finally {
+if(minhaGeracao === leituraGeracao){
+limparDestaque();
+lendo = false;
+btnLer.disabled = false;
+btnLer.classList.remove('pronta');
+document.body.classList.remove('leitura-ativa');
+}
+}
+}
+function cancelarLeitura(){
+if(!lendo) return;
+leituraGeracao++;
+cancelar = true;
+limparDestaque();
+lendo = false;
+btnLer.disabled = false;
+btnLer.classList.remove('pronta');
+document.body.classList.remove('leitura-ativa');
+narrar('<div class="final">Leitura cancelada. A mesa segue à sua disposição.</div>');
+}
+window.addEventListener('resize', () => { if(document.body.classList.contains('leitura-ativa')) calcularTamanhoCartas(); });
+
+function calcularTamanhoCartas(){
+const n = cartasNaMesa.length;
+if(n === 0 || modoMesaReal) return;
+const mesaRect = mesaEl.getBoundingClientRect();
+const larguraUtil = mesaRect.width - 60;
+const alturaUtil = mesaRect.height - 80;
+const gap = 12;
+const larguraDisponivel = larguraUtil - gap * (n - 1);
+const larguraPorCarta = larguraDisponivel / n;
+let w = larguraPorCarta;
+let h = w * 1.5;
+if(h > alturaUtil){ h = alturaUtil; w = h / 1.5; }
+w = Math.max(50, Math.min(w, 300));
+h = w * 1.5;
+document.documentElement.style.setProperty('--card-w', w + 'px');
+document.documentElement.style.setProperty('--card-h', h + 'px');
+}
+
+const zoomOverlay = document.getElementById('zoomOverlay');
+const zoomCard = document.getElementById('zoomCard');
+function abrirZoom(idx){
+const c = cartasNaMesa[idx];
+if(!c) return;
+const slotZoom = [...tableEl.querySelectorAll('.card-slot'), ...destinoEl.querySelectorAll('.card-slot')].find(el => parseInt(el.dataset.idx, 10) === idx);
+const cardZoom = slotZoom ? slotZoom.querySelector('.card') : null;
+if(!cardZoom || !cardZoom.classList.contains('revelada')) return;
+const posicoes = posicoesAtuais();
+const pos = posicoes ? posicoes[idx] : null;
+const posHtml = pos ? `<div style="display:inline-block;background:linear-gradient(180deg,#e8d9a8,#d4c182);color:#4a3a10;padding:2px 10px;border-radius:999px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;font-weight:bold;margin-bottom:8px;border:1px solid rgba(138,111,31,.4);">${pos}</div><br>` : '';
+const ponteHtml = (temaAtivo() && c.temas && c.temas[temaAtual])
+? `<div class="zoom-bloco"><b>Neste tema</b>${c.temas[temaAtual]}</div>`
+: '';
+zoomCard.innerHTML = `
+<button class="fechar" onclick="fecharZoom()">×</button>
+<div class="num">Nº ${c.n}</div>
+<div class="emoji">${c.emoji}</div>
+<h3 class="nome">${c.nome}</h3>
+<div class="tags">${posHtml}${c.tags.join(' · ')}</div>
+<div class="txt">
+<div class="zoom-bloco"><b>Essência</b>${c.essencia}.</div>
+${ponteHtml}
+<div class="zoom-bloco"><b>Na luz</b>${c.luz}</div>
+<div class="zoom-bloco"><b>Na sombra</b>${c.sombra}</div>
+<div class="zoom-bloco"><b>Conselho</b><em>${c.conselho}</em></div>
+</div>
+<div class="instrucao">clique fora para fechar</div>
+`;
+zoomOverlay.classList.add('aberto');
+}
+function fecharZoom(){ zoomOverlay.classList.remove('aberto'); }
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ fecharZoom(); fecharModal('telaCreditos'); fecharModal('telaConfig'); } });
+document.getElementById('telaTema').addEventListener('click', function(e){ if(e.target === this) fecharModal('telaTema'); });
+
+carregarTemaSalvo();
+</script>
+
+<style>
+#dkSaveModal{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;background:rgba(8,6,18,.72);padding:16px;box-sizing:border-box}
+#dkSaveModal.open{display:flex}
+#dkSaveCard{background:#17122b;color:#fff7e6;border:1px solid #d4af37;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+#dkSaveCard h3{margin:0 34px 12px 0;font-size:20px}
+#dkSaveCard p{font-size:14px;line-height:1.55;margin:0 0 12px}
+#dkSaveCard .dk-save-info{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+#dkSaveCard .dk-save-warn{opacity:.88;font-size:13px}
+.dk-save-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:9px 0;padding:12px;border-radius:12px;border:1px solid rgba(212,175,55,.65);background:#241b42;color:#fff7e6;font:700 15px system-ui,sans-serif;cursor:pointer;box-sizing:border-box;text-align:center}
+.dk-save-btn.go{background:#d4af37;color:#17122b}
+.dk-save-btn:active{transform:scale(.99)}
+#dkSaveClose{float:right;width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:transparent;color:#fff7e6;font-size:16px;cursor:pointer}
+#dkSavePaste{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(212,175,55,.65);background:#0f0b20;color:#fff7e6;padding:10px;font:13px system-ui,sans-serif;margin:4px 0}
+.dk-save-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dk-save-gate{position:relative;overflow:hidden}
+.dk-save-gate-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(212,175,55,.45)}
+.dk-save-gate-label{position:relative;z-index:1}
+</style>
+<script>
+/* ===== Padrao Darkevers de save (tela unica) =====
+   Mesma tela, mesmos botoes na mesma ordem e mesmos textos em todos
+   os jogos: quem aprende num, usa em qualquer outro da marca. */
+(function(){
+  var cfg = window.__DK_SAVE_CONFIG || {};
+  var adapter = null, modal = null, body = null, gateCleanup = null;
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function ensure(){
+    if (modal) return;
+    modal = document.createElement('div'); modal.id = 'dkSaveModal'; modal.setAttribute('aria-hidden','true');
+    modal.innerHTML = '<div id="dkSaveCard" role="dialog" aria-modal="true" aria-label="Backup do save">' +
+      '<button id="dkSaveClose" aria-label="Fechar">✕</button><div id="dkSaveBody"></div></div>';
+    document.body.appendChild(modal);
+    body = el('dkSaveBody');
+    el('dkSaveClose').onclick = close;
+    modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  }
+  function show(){ ensure(); modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); }
+  function close(){
+    if (gateCleanup) { var f = gateCleanup; gateCleanup = null; f(); }
+    if (modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+    if (adapter && adapter.onClose) try { adapter.onClose(); } catch(e){}
+  }
+  function payloadText(){
+    var p = adapter.payload();
+    return typeof p === 'string' ? p : JSON.stringify(p);
+  }
+  function mark(){ try { if (adapter.mark) adapter.mark(); } catch(e){} }
+  function download(){
+    try {
+      var nome = adapter.filename();
+      var blob = new Blob([payloadText()], { type:'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ try { URL.revokeObjectURL(a.href); } catch(e){} }, 4000);
+      mark();
+      return nome;
+    } catch(e){ return null; }
+  }
+  async function share(){
+    var nome = adapter.filename(), conteudo = payloadText();
+    try {
+      var file = new File([conteudo], nome, { type:'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share) {
+        await navigator.share({ files:[file], title:nome });
+        mark(); alert('✅ Backup compartilhado: ' + nome); return 'ok';
+      }
+    } catch(e) { if (e && e.name === 'AbortError') return 'cancelado'; }
+    var baixado = download();
+    if (baixado) {
+      alert('Este caminho não deixou compartilhar o arquivo, então baixei o backup: ' + baixado + '\nProcure na pasta Downloads, no app Arquivos, e guarde ou envie esse arquivo pra você mesmo.');
+      return 'baixado';
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title:nome, text:conteudo });
+        mark();
+        alert('Compartilhei o backup como texto. Guarde a mensagem inteira: pra importar, cole o texto na caixinha de reserva da tela de backup.');
+        return 'texto';
+      }
+    } catch(e) { if (e && e.name === 'AbortError') return 'cancelado'; }
+    alert('Não consegui compartilhar nem baixar o backup neste caminho. Abra o jogo sempre pelo mesmo lugar e tente de novo em Configurações > Backup do save.');
+    return 'erro';
+  }
+  function importText(txt){
+    var data;
+    try { data = JSON.parse(String(txt || '').trim()); }
+    catch(e){ alert('Arquivo inválido: não é um backup do jogo.'); return; }
+    var parsed = null;
+    try { parsed = adapter.validate(data); } catch(e){ parsed = null; }
+    if (!parsed || !parsed.apply) { alert('Backup inválido: faltam os dados do jogo.'); return; }
+    var atual = '';
+    try { atual = adapter.progress(); } catch(e){}
+    if (!confirm('Importar backup de ' + parsed.summary + '?\n\nIsso SUBSTITUI o progresso atual' + (atual ? ' (' + atual + ')' : '') + '.')) return;
+    try {
+      window.DarkeversSave.internal(function(){ parsed.apply(); });
+    } catch(e){
+      alert('Não consegui gravar o backup importado neste caminho. Abra o jogo sempre pelo mesmo lugar e tente importar de novo.');
+      return;
+    }
+    mark();
+    alert('Backup importado. O jogo vai recarregar.');
+    location.reload();
+  }
+  function openBackup(){
+    ensure();
+    if (gateCleanup) { var f = gateCleanup; gateCleanup = null; f(); }
+    var st = window.DarkeversSave.status();
+    var pending = window.DarkeversSave.pendingRecovery();
+    body.innerHTML =
+      '<h3>💾 Backup do save</h3>' +
+      '<p>O progresso fica guardado neste aparelho, neste caminho de abertura, e pode ser apagado por atualização ou limpeza, sem aviso. <b>Compartilhe</b> o backup pra você mesmo pra guardar uma cópia — ou pra um amigo, se quiser passar seu progresso pra ele. Se o progresso sumir, baixe o arquivo guardado e <b>importe</b> aqui pra voltar onde estava.</p>' +
+      '<p class="dk-save-info">Progresso atual: <b>' + esc(adapter.progress()) + '</b>.<br>Último backup exportado: <b>' + esc(adapter.lastBackup()) + '</b>.</p>' +
+      (st && !st.ok ? '<p class="dk-save-warn">⚠️ <b>Este caminho de abertura não está guardando o progresso.</b> Ao fechar, ele pode sumir. Compartilhe ou baixe um backup agora, e abra o jogo sempre pelo mesmo lugar.</p>' : '') +
+      '<p class="dk-save-warn">Pra o progresso durar, abra o jogo <b>sempre pelo mesmo lugar</b> — o mesmo link, o mesmo ícone ou o mesmo arquivo baixado. Trocar o jeito de abrir troca o lugar onde o progresso mora, e ele parece sumir.</p>' +
+      (pending ? '<button class="dk-save-btn go" id="dkSaveRestore">💚 Restaurar cópia guardada neste aparelho</button>' : '') +
+      '<button class="dk-save-btn go" id="dkSaveShare">📤 Compartilhar backup</button>' +
+      '<button class="dk-save-btn" id="dkSaveDownload">⬇️ Baixar arquivo</button>' +
+      '<label class="dk-save-btn" id="dkSaveImportLabel" for="dkSaveFile">⬆️ Importar backup (arquivo)</label>' +
+      '<input type="file" id="dkSaveFile" class="dk-save-file" accept="*/*">' +
+      '<p class="dk-save-warn">Ao importar, escolha o arquivo <b>' + esc(adapter.fileHint || 'save-… .txt') + '</b> na pasta <b>Downloads</b>. Se o backup está numa conversa, baixe o anexo antes. Se o seletor de arquivos não abrir neste caminho, cole o texto do backup abaixo.</p>' +
+      '<textarea id="dkSavePaste" rows="3" placeholder="Reserva: cole aqui o texto inteiro do backup, se o seletor não abrir"></textarea>' +
+      '<button class="dk-save-btn" id="dkSaveImportPaste">⬆️ Importar texto colado</button>' +
+      '<button class="dk-save-btn" id="dkSaveBack">← Voltar</button>' +
+      '<p class="dk-save-warn">⚠️ Importar substitui o progresso atual pelo do backup. O jogo recarrega depois de importar.</p>';
+    if (pending) el('dkSaveRestore').onclick = function(){
+      if (!confirm('Restaurar a cópia do progresso guardada neste aparelho?\n\nIsso SUBSTITUI o progresso atual (' + adapter.progress() + ').')) return;
+      try { window.DarkeversSave.restorePending(); } catch(e){ alert('Não consegui restaurar a cópia guardada.'); return; }
+      alert('Cópia restaurada. O jogo vai recarregar.'); location.reload();
+    };
+    el('dkSaveShare').onclick = async function(){
+      var r = await share();
+      if (r === 'ok' || r === 'baixado' || r === 'texto') openBackup();
+    };
+    el('dkSaveDownload').onclick = function(){
+      var nome = download();
+      if (nome) { alert('✅ Backup baixado com sucesso: ' + nome + '\nProcure na pasta Downloads, no app Arquivos.'); openBackup(); }
+      else alert('Não consegui baixar o arquivo neste caminho. Tente Compartilhar backup.');
+    };
+    el('dkSaveImportPaste').onclick = function(){
+      var t = el('dkSavePaste').value;
+      if (!t || !t.trim()) { alert('Cole o texto inteiro do backup na caixinha antes de importar.'); return; }
+      importText(t);
+    };
+    el('dkSaveFile').addEventListener('change', function(ev){
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){ importText(reader.result); };
+      reader.onerror = function(){ alert('Não consegui ler o arquivo.'); };
+      reader.readAsText(f);
+      ev.target.value = '';
+    });
+    el('dkSaveBack').onclick = close;
+    show();
+  }
+  function openGate(){
+    ensure();
+    body.innerHTML =
+      '<h3>🔒 Área do adulto</h3>' +
+      '<p>O backup do save é coisa de adulto, pra criança não apagar o progresso sem querer. Pra continuar, segure o botão abaixo por 10 segundos, sem soltar.</p>' +
+      '<button type="button" class="dk-save-btn dk-save-gate" id="dkSaveGateHold" aria-label="Segure por 10 segundos para abrir o backup do save">' +
+      '<span class="dk-save-gate-fill" id="dkSaveGateFill" aria-hidden="true"></span>' +
+      '<span class="dk-save-gate-label" id="dkSaveGateLabel">Segure por 10 segundos</span></button>' +
+      '<p class="dk-save-warn" id="dkSaveGateMsg" aria-live="polite"></p>' +
+      '<button type="button" class="dk-save-btn" id="dkSaveGateCancel">Cancelar</button>';
+    var hold = el('dkSaveGateHold'), fill = el('dkSaveGateFill'),
+        label = el('dkSaveGateLabel'), msg = el('dkSaveGateMsg');
+    var holding = false, done = false, start = 0, timer = null, DUR = 10000;
+    function paint(p){
+      p = Math.max(0, Math.min(1, p));
+      fill.style.width = (p * 100) + '%';
+      label.textContent = p > 0 ? 'Continue segurando… ' + Math.ceil((1 - p) * 10) + 's' : 'Segure por 10 segundos';
+    }
+    function cleanup(){
+      holding = false;
+      if (timer !== null) { clearInterval(timer); timer = null; }
+      if (!done && fill) paint(0);
+    }
+    function finish(){
+      if (done) return; done = true; paint(1); cleanup(); gateCleanup = null; openBackup();
+    }
+    function tick(){
+      if (!holding) return;
+      if (!document.body.contains(hold)) { cleanup(); gateCleanup = null; return; }
+      var elapsed = performance.now() - start;
+      paint(elapsed / DUR);
+      if (elapsed >= DUR) finish();
+    }
+    function begin(){
+      if (holding || done) return;
+      holding = true; start = performance.now(); msg.textContent = ''; paint(0);
+      timer = setInterval(tick, 50);
+    }
+    function release(){
+      if (!holding || done) return;
+      if (performance.now() - start >= DUR) { finish(); return; }
+      cleanup(); msg.textContent = 'Soltou antes. Segure por 10 segundos pra tentar de novo.';
+    }
+    gateCleanup = cleanup;
+    hold.addEventListener('pointerdown', function(e){ e.preventDefault(); begin(); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(t){
+      hold.addEventListener(t, release);
+    });
+    hold.addEventListener('keydown', function(e){
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); }
+    });
+    hold.addEventListener('keyup', function(e){
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); }
+    });
+    hold.addEventListener('click', function(e){ e.preventDefault(); });
+    hold.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    el('dkSaveGateCancel').onclick = close;
+    paint(0); show();
+  }
+  function open(){ if (cfg.adultGate) openGate(); else openBackup(); }
+  window.__dkSaveUI = function(a){
+    adapter = a;
+    window.DarkeversSave.openBackup = open;
+    window.DarkeversSave.openBackupDirect = openBackup;
+    window.DarkeversSave.closeBackup = close;
+    window.DarkeversSave.shareBackup = share;
+    window.DarkeversSave.downloadBackup = download;
+    window.DarkeversSave.importBackupText = importText;
+    (cfg.overrideGlobals || []).forEach(function(name){ window[name] = open; });
+    if (cfg.interceptIds && cfg.interceptIds.length) {
+      document.addEventListener('click', function(e){
+        var t = e.target;
+        while (t && t !== document) {
+          if (t.id && cfg.interceptIds.indexOf(t.id) >= 0) {
+            e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+            open(); return;
+          }
+          t = t.parentNode;
+        }
+      }, true);
+    }
+    if (cfg.addConfigButton) {
+      var host = document.querySelector(cfg.addConfigButton.host);
+      if (host && !el('dkSaveConfigBtn')) {
+        var btn = document.createElement('button');
+        btn.className = cfg.addConfigButton.className || '';
+        btn.id = 'dkSaveConfigBtn'; btn.type = 'button';
+        btn.innerHTML = cfg.addConfigButton.html;
+        btn.onclick = function(){
+          if (cfg.addConfigButton.closeModal && window.fecharModal) fecharModal(cfg.addConfigButton.closeModal);
+          open();
+        };
+        host.appendChild(btn);
+      }
+    }
+    if (cfg.floatingButton && !el('dkSaveFab')) {
+      var fab = document.createElement('button');
+      fab.id = 'dkSaveFab'; fab.type = 'button'; fab.textContent = '💾';
+      fab.title = 'Backup do save'; fab.setAttribute('aria-label','Backup do save');
+      fab.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:2147481000;width:46px;height:46px;border-radius:50%;border:1px solid #d4af37;background:#17122b;color:#fff7e6;font-size:20px;cursor:pointer;opacity:.9';
+      fab.onclick = open;
+      document.body.appendChild(fab);
+    }
+  };
+  var existing = window.DarkeversSave && window.DarkeversSave._adapter && window.DarkeversSave._adapter();
+  if (existing) window.__dkSaveUI(existing);
+})();
+</script>
+
+<script>
+/* Padrao Darkevers de save: adaptador do Oraculo.
+   O Oraculo nao tem progresso continuo; guarda o tema escolhido.
+   O padrao se aplica ao que ele guarda, com a mesma tela dos outros. */
+DarkeversSave.register({
+  saveNow:function(){ try { safeStorage.set('tema', safeStorage.get('tema') || 'noite'); } catch(e){} },
+  progress:function(){
+    var nomes={noite:'Véu Noturno',pergaminho:'Pergaminho',salao:'Salão Vitoriano'};
+    return 'tema ' + (nomes[safeStorage.get('tema')] || 'Véu Noturno');
+  },
+  lastBackup:function(){
+    var t=Number(localStorage.getItem('oraculo_ultimo_backup')||0);
+    return t ? new Date(t).toLocaleDateString('pt-BR') : 'nunca';
+  },
+  filename:function(){
+    var d=new Date(),p=function(n){return String(n).padStart(2,'0')};
+    return 'save-oraculo-lenormand-' + (safeStorage.get('tema')||'noite') + '-' +
+      d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()) + '.txt';
+  },
+  fileHint:'save-oraculo-lenormand-… .txt',
+  payload:function(){
+    return { app:'oraculo-lenormand', version:1, exportedAt:new Date().toISOString(),
+             dados:{ tema:safeStorage.get('tema') || 'noite' } };
+  },
+  mark:function(){ try { localStorage.setItem('oraculo_ultimo_backup', String(Date.now())); } catch(e){} },
+  isFresh:function(){ return !safeStorage.get('tema') || safeStorage.get('tema')==='noite'; },
+  canRecover:function(values){ return ['noite','pergaminho','salao'].indexOf(values['tema'])>=0; },
+  validate:function(data){
+    var tema=data&&data.dados&&data.dados.tema;
+    if (!data||data.app!=='oraculo-lenormand'||['noite','pergaminho','salao'].indexOf(tema)<0) return null;
+    var nomes={noite:'Véu Noturno',pergaminho:'Pergaminho',salao:'Salão Vitoriano'};
+    return { summary:'tema ' + nomes[tema], apply:function(){
+      localStorage.setItem('tema', tema);
+      localStorage.setItem('oraculo_ultimo_backup', String(Date.now()));
+    }};
+  }
+});
+</script>
+<script>
+// Modo app (PWA): registra o service worker deste endereço.
+// Não toca no save nem no jogo; só permite instalar e jogar offline.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

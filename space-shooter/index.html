@@ -1,0 +1,5521 @@
+<!DOCTYPE html>
+<!--
+  ============================================================
+  SPACE SHOOTER
+  Um jogo de Darkevers
+  © 2026 Darkevers
+
+  Concepção, direção criativa e design: Darkevers.
+  Desenvolvimento assistido por inteligência artificial,
+  sob direção e decisão final do autor.
+
+  Jogo gratuito e livre de propagandas. Pode ser
+  compartilhado, desde que os créditos sejam mantidos e
+  nenhuma propaganda ou cobrança seja adicionada.
+  ============================================================
+-->
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Space Shooter V1.5 — Jupiter Boss &amp; Uranus Boss</title>
+<meta name="author" content="Darkevers">
+<meta name="description" content="Space Shooter — um jogo de Darkevers. Enfrente os chefões de Saturno, Júpiter e Urano, ganhe nave-escolta, foguete teleguiado permanente e bomba. Gratuito e livre de propagandas.">
+<style>
+body {
+    margin: 0;
+    background: black;
+    overflow: hidden;
+    touch-action: none;
+}
+canvas {
+    display: block;
+}
+/* ===== Darkevers: menu, créditos, backup e som ===== */
+#dkBar{position:fixed;top:8px;right:8px;z-index:50;display:flex;gap:8px}
+.dk-round{width:42px;height:42px;border-radius:50%;border:2px solid rgba(125,211,252,.55);
+  background:rgba(8,20,38,.72);color:#e0f2fe;font-size:19px;cursor:pointer;line-height:1;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.dk-round:active{background:rgba(14,60,100,.9)}
+#dkBy{position:fixed;left:0;right:0;bottom:4px;z-index:40;text-align:center;pointer-events:none;
+  color:rgba(224,242,254,.55);font:12px Arial,sans-serif;letter-spacing:.06em}
+#dkOverlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(2,6,16,.78);padding:14px;box-sizing:border-box}
+#dkOverlay.open{display:flex}
+.dk-panel{width:min(440px,100%);max-height:92vh;overflow:auto;border-radius:16px;padding:20px 18px;
+  background:linear-gradient(160deg,#0b1e38,#071426);border:2px solid #1d4a6b;color:#e0f2fe;
+  font:15px/1.5 Arial,sans-serif;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.dk-panel h3{margin:0 0 12px;font-size:19px;letter-spacing:.04em;text-align:center}
+.dk-txt{font-size:14px;line-height:1.55;margin:0 0 12px}
+.dk-warn{font-size:13px;line-height:1.5;margin:0 0 12px;color:#fde68a}
+.dk-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  margin:0 0 9px;padding:10px;border-radius:14px;border:2px solid #2563eb;cursor:pointer;
+  background:#0e2a4a;color:#e0f2fe;font:600 16px Arial,sans-serif;box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;text-align:center}
+.dk-btn:active{background:#16406e}
+.dk-btn.dk-main{background:#14532d;border-color:#22c55e}
+.dk-file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dk-paste{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #2563eb;
+  background:#050f1f;color:#e0f2fe;padding:9px;font:13px Arial,sans-serif;margin:0 0 9px}
+/* Pergaminho de créditos */
+.dk-cred{text-align:center;border-radius:12px;padding:22px 18px;color:#3d2c14;
+  background:linear-gradient(175deg,#f7ead0,#efdcb4 55%,#e6cf9e);
+  border:2px solid #b98d4f;box-shadow:inset 0 0 40px rgba(150,105,40,.35)}
+.dk-cred .dk-title{font:700 23px Georgia,serif;letter-spacing:.14em;margin-bottom:6px}
+.dk-cred .dk-by{margin:0 0 4px;font-size:16px}
+.dk-cred .dk-role{margin:0 0 14px;opacity:.85}
+.dk-cred p{font-size:14.5px;line-height:1.6;margin:0 0 12px}
+.dk-cred .dk-div{width:64px;height:2px;background:#b98d4f;border-radius:2px;margin:16px auto}
+.dk-cred .dk-copy{opacity:.75;font-size:13px;margin:0}
+#dkToast{position:fixed;left:50%;bottom:56px;transform:translateX(-50%);z-index:70;display:none;
+  max-width:calc(100vw - 32px);background:rgba(8,20,38,.94);color:#fde68a;border:2px solid #b45309;
+  border-radius:14px;padding:12px 16px;font:14px/1.45 Arial,sans-serif;text-align:center}
+</style>
+<script>window.__DK_SAVE_CONFIG={"app":"space-shooter","keys":["spaceShooterSaveV1","spaceShooterHighScore","spaceShooterSound","spaceShooterUltimoBackup"],"primaryKeys":["spaceShooterSaveV1","spaceShooterHighScore"],"interceptIds":["dkOpenBackup"]};</script>
+<script>
+/* ===== Padrao Darkevers de save (nucleo) =====
+   Mesmo sistema em todos os jogos da marca:
+   - grava conferindo a gravacao (releitura), nunca apaga save ao abrir;
+   - espelha as chaves do save no IndexedDB e recupera se o
+     armazenamento principal sumir, sem atropelar reset/importacao;
+   - avisa quando este caminho de abertura nao guarda progresso;
+   - pede armazenamento persistente onde o navegador oferece.
+   A chave e o formato do save de cada jogo nao mudam. */
+(function(){
+  var cfg = window.__DK_SAVE_CONFIG || {};
+  var keys = cfg.keys || [];
+  var primary = cfg.primaryKeys || keys.slice(0,1);
+  var relevant = {};
+  keys.forEach(function(k){ relevant[k] = true; });
+  var proto = null, origSet = null, origRemove = null, origGet = null;
+  try {
+    proto = Object.getPrototypeOf(localStorage);
+    origSet = proto.setItem; origRemove = proto.removeItem; origGet = proto.getItem;
+  } catch(e){}
+  function rawGet(k){ try { return origGet ? origGet.call(localStorage,k) : localStorage.getItem(k); } catch(e){ return null; } }
+  function rawSet(k,v){ if (origSet) origSet.call(localStorage,k,String(v)); else localStorage.setItem(k,String(v)); }
+  function rawRemove(k){ if (origRemove) origRemove.call(localStorage,k); else localStorage.removeItem(k); }
+  var hadSave = primary.some(function(k){ return rawGet(k) !== null; });
+  var status = { ok:true, erro:null, carregou:hadSave, ultimoOk:0, recuperou:false };
+  var adapter = null, internal = false, mirrorTimer = null, warnedFail = false;
+  var pendingRecovery = null, recoveryChecked = false;
+
+  function toast(msg, dur){
+    try {
+      var el = document.getElementById('dkSaveToast');
+      if (!el) {
+        el = document.createElement('div'); el.id = 'dkSaveToast';
+        el.setAttribute('aria-live','polite');
+        el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(20px);z-index:2147483000;max-width:min(92vw,520px);background:#17122b;color:#fff7e6;border:1px solid #d4af37;border-radius:14px;padding:12px 16px;font:600 14px/1.45 system-ui,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;text-align:center';
+        (document.body || document.documentElement).appendChild(el);
+      }
+      el.textContent = msg;
+      requestAnimationFrame(function(){ el.style.opacity='1'; el.style.transform='translateX(-50%) translateY(0)'; });
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function(){ el.style.opacity='0'; el.style.transform='translateX(-50%) translateY(20px)'; }, dur || 8000);
+    } catch(e){}
+  }
+  function fail(e){
+    status.ok = false; status.erro = String((e && e.name) || e || 'erro');
+    if (!warnedFail) {
+      warnedFail = true;
+      toast('⚠️ Este caminho de abertura não está guardando o progresso. Faça um backup em Configurações > Backup do save e abra o jogo sempre pelo mesmo lugar.', 9000);
+    }
+  }
+  function ok(){ status.ok = true; status.erro = null; status.ultimoOk = Date.now(); warnedFail = false; }
+
+  function idb(cb){
+    try {
+      if (typeof indexedDB === 'undefined') return;
+      var req = indexedDB.open('darkevers-save-' + (cfg.app || 'jogo'), 1);
+      req.onupgradeneeded = function(){ try { req.result.createObjectStore('kv'); } catch(e){} };
+      req.onsuccess = function(){ cb(req.result); };
+      req.onerror = function(){};
+    } catch(e){}
+  }
+  function snapshotValues(){
+    var values = {}, hasPrimary = false;
+    keys.forEach(function(k){ var v = rawGet(k); values[k] = v; if (primary.indexOf(k) >= 0 && v !== null) hasPrimary = true; });
+    return hasPrimary ? { at:Date.now(), values:values } : null;
+  }
+  function mirrorNow(){
+    var snap = snapshotValues(); if (!snap) return;
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readwrite').objectStore('kv');
+        store.put(snap, 'snapshot'); store.delete('tombstone');
+      } catch(e){}
+    });
+  }
+  function mirrorSoon(){
+    clearTimeout(mirrorTimer);
+    mirrorTimer = setTimeout(mirrorNow, 400);
+  }
+  function tombstone(){
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readwrite').objectStore('kv');
+        store.put({ at:Date.now() }, 'tombstone'); store.delete('snapshot');
+      } catch(e){}
+    });
+  }
+
+  if (proto && origSet && !proto.__dkSavePatched) {
+    proto.__dkSavePatched = true;
+    proto.setItem = function(k, v){
+      var value = String(v);
+      origSet.call(this, k, value);
+      if (this === localStorage && relevant[k]) {
+        if (origGet.call(this, k) !== value) {
+          var e = new Error('gravacao nao confirmou'); fail(e); throw e;
+        }
+        ok(); mirrorSoon();
+      }
+    };
+    proto.removeItem = function(k){
+      origRemove.call(this, k);
+      if (this === localStorage && relevant[k]) {
+        if (primary.indexOf(k) >= 0 && !internal) tombstone();
+        else mirrorSoon();
+      }
+    };
+  }
+
+  function applyValues(values){
+    internal = true;
+    try {
+      keys.forEach(function(k){
+        if (values[k] === null || values[k] === undefined) rawRemove(k);
+        else {
+          rawSet(k, values[k]);
+          if (rawGet(k) !== String(values[k])) throw new Error('gravacao nao confirmou');
+        }
+      });
+    } finally { internal = false; }
+    ok(); mirrorNow();
+  }
+  function checkRecovery(){
+    if (recoveryChecked || hadSave) return;
+    recoveryChecked = true;
+    idb(function(db){
+      try {
+        var store = db.transaction('kv','readonly').objectStore('kv');
+        var getSnap = store.get('snapshot'), getTomb = store.get('tombstone');
+        var snap = null, tomb = null, done = 0;
+        function finish(){
+          if (++done < 2) return;
+          if (!snap || !snap.values) return;
+          if (tomb && tomb.at >= snap.at) return;
+          if (adapter && adapter.canRecover && !adapter.canRecover(snap.values)) return;
+          var fresh = !adapter || !adapter.isFresh || adapter.isFresh();
+          if (fresh) {
+            try {
+              applyValues(snap.values);
+              status.recuperou = true;
+              try { sessionStorage.setItem('dk-save-recuperado-' + cfg.app, '1'); } catch(e){}
+              location.reload();
+            } catch(e){ fail(e); }
+          } else {
+            pendingRecovery = snap;
+            toast('💾 Achei uma cópia do progresso guardada neste aparelho. Abra Configurações > Backup do save pra restaurar, se quiser.', 9000);
+          }
+        }
+        getSnap.onsuccess = function(){ snap = getSnap.result || null; finish(); };
+        getSnap.onerror = finish;
+        getTomb.onsuccess = function(){ tomb = getTomb.result || null; finish(); };
+        getTomb.onerror = finish;
+      } catch(e){}
+    });
+  }
+  function saveNow(){
+    try { if (adapter && adapter.saveNow) adapter.saveNow(); } catch(e){ fail(e); }
+    mirrorNow();
+  }
+  window.addEventListener('pagehide', saveNow);
+  window.addEventListener('beforeunload', saveNow);
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) saveNow(); });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  setTimeout(function(){
+    try {
+      if (sessionStorage.getItem('dk-save-recuperado-' + cfg.app)) {
+        sessionStorage.removeItem('dk-save-recuperado-' + cfg.app);
+        toast('💚 Recuperei seu progresso guardado neste aparelho. Faça um backup em Configurações > Backup do save pra garantir.', 8000);
+        return;
+      }
+    } catch(e){}
+    if (!hadSave && cfg.warnNoSave !== false && !status.recuperou && !pendingRecovery) {
+      toast('⚠️ Não achei progresso guardado neste caminho. Se você já jogava e voltou ao início, este jeito de abrir pode não guardar: abra sempre pelo mesmo lugar e importe seu backup em Configurações > Backup do save.', 10000);
+    }
+  }, 1800);
+
+  window.DarkeversSave = {
+    config: cfg,
+    status: function(){ return status; },
+    hadSave: function(){ return hadSave; },
+    toast: toast,
+    internal: function(fn){ internal = true; try { return fn(); } finally { internal = false; mirrorNow(); } },
+    applyValues: applyValues,
+    mirrorNow: mirrorNow,
+    pendingRecovery: function(){ return pendingRecovery; },
+    restorePending: function(){
+      if (!pendingRecovery) return false;
+      applyValues(pendingRecovery.values); pendingRecovery = null; return true;
+    },
+    register: function(a){
+      adapter = a || {};
+      if (window.__dkSaveUI) window.__dkSaveUI(adapter);
+      checkRecovery();
+      mirrorSoon();
+    },
+    _adapter: function(){ return adapter; }
+  };
+})();
+</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#050510">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+
+<body>
+<canvas id="game"></canvas>
+<div id="dkBar">
+  <button class="dk-round" id="dkMuteBtn" aria-label="Ligar ou desligar o som">🔊</button>
+  <button class="dk-round" id="dkMenuBtn" aria-label="Menu, backup e créditos">⚙️</button>
+</div>
+<div id="dkBy">Um jogo de <b>Darkevers</b></div>
+<div id="dkOverlay"><div class="dk-panel" id="dkPanel"></div></div>
+<div id="dkToast" aria-live="polite"></div>
+
+<script>
+let endGame = false;
+
+// Bloqueio de tela em modo retrato (mostra "gire o celular" em paisagem).
+// Deixe false pra testar no PC; troque pra true quando for usar no celular de novo.
+const ORIENTATION_LOCK_ENABLED = false;
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+
+// =====================
+// NAVE E ESTADOS
+// =====================
+
+let shipX = canvas.width / 2;
+
+// Escala visual global (1.2x) aplicada à nave, inimigos, bosses e meteoros.
+// Só afeta o desenho — a posição lógica (x/y) não muda; hitboxes são ajustadas junto.
+const GAME_SCALE = 1.2;
+let shipY = canvas.height - 60;
+
+let baseSpeed = 8;
+let speed = 8;
+
+let shipMoveX = 0;
+let shipMoveY = 0;
+let hasShield = false;
+let thermalShield = false;
+let thermalShieldTimer = 0;
+let comboShield = false; // vermelho + azul combinados: amarelo, 3 cargas de dano
+let shieldCharges = 0;
+
+let freezeTimer = 0;
+let freezeIntensity = 0; 
+
+let doubleShotTimer = 0;   
+let homingRocketTimer = 0; 
+let rocketCooldown = 0;    
+
+
+// =====================
+// VIDA E PONTOS
+// =====================
+
+let lives = 5;
+let maxLives = 5;
+
+let score = 0;
+let lastHeartScore = 0;        
+let lastShieldBoxScore = 0;    
+let lastRocketScore = 0;       
+
+let gameOver = false;
+let gameWon = false; 
+let explosion = 0;
+
+
+// =====================
+// PAUSA
+// =====================
+
+let paused = false;
+
+
+// =====================
+// TIROS E FOGUETES
+// =====================
+
+let bullets = [];
+let homingRockets = []; 
+let iceRockets = [];
+let freezeWaves = [];
+let windBursts = []; // Novo array para as rajadas de vento do Uranus Boss
+let chargedVortices = []; // Ataque especial "Vórtice Carregado" do Uranus Boss (a cada 25% de vida perdida)
+let hitDebris = []; // Lascas de impacto quando um tiro/teleguiado acerta um boss
+let fireCooldown = 0;
+
+
+// =====================
+// INIMIGOS E ITENS
+// =====================
+
+let enemies = [];
+let enemyBullets = [];
+let heartBoxes = [];        
+let shieldBoxes = [];       
+let doubleShotBoxes = [];   
+let homingRocketBoxes = []; 
+let thermalShieldBoxes = [];
+let permanentRocketBoxes = []; // Caixa especial (drop do boss800): teleguiado permanente
+let hasPermanentRocket = false;
+let permanentRocketCooldown = 0;
+
+
+// =====================
+// PLANETAS E BOSSES
+// =====================
+
+let saturnBossPlanet = null;
+let saturnTriggered = false;
+
+let jupiterBossPlanet = null;
+let jupiterTriggered = false;
+
+let uranusBossPlanet = null;
+let uranusTriggered = false;
+
+// Chefão 200 (Saturno)
+let boss = {
+    active: false,
+    entering: false,
+    dying: false,
+    deathTimer: 0,
+    x: 0,
+    y: 0,
+    targetY: 90,
+    currentWidth: 10 * GAME_SCALE,
+    currentHeight: 5 * GAME_SCALE,
+    targetWidth: 120 * GAME_SCALE,
+    targetHeight: 60 * GAME_SCALE,
+    width: 120 * GAME_SCALE, 
+    height: 60 * GAME_SCALE,
+    maxHp: 40,  
+    hp: 40,
+    speed: 4,  
+    lastHpLaserTrigger: 40,
+    laserTimer: 0, 
+    laserX: 0,     
+    spawn50Triggered: false,
+    spawn15Triggered: false,
+    sideAttackTimer: 0,
+    sideAttackSide: 0 
+};
+
+// Chefão 800 (Jupiter Boss)
+let boss800 = {
+    active: false,
+    entering: false,
+    dying: false,
+    deathTimer: 0,
+    x: 0,
+    y: -100,
+    targetY: 120,
+    width: 110 * GAME_SCALE,
+    height: 60 * GAME_SCALE,
+    targetWidth: 110 * GAME_SCALE,
+    targetHeight: 60 * GAME_SCALE,
+    currentWidth: 110 * GAME_SCALE,
+    currentHeight: 60 * GAME_SCALE,
+    hp: 100,
+    maxHp: 100,
+    dx: 3.5,
+    shootTimer: 0,
+    rocketTimer: 0,
+    droppedThermal78: false,
+    droppedThermal53: false,
+    droppedThermal28: false,
+    triggeredWave75: false,
+    triggeredWave50: false,
+    triggeredWave25: false,
+    spawnedMinions50: false,
+    spawnedMinions15: false
+};
+
+// Chefão 1400 (Uranus Boss)
+let boss1400 = {
+    active: false,
+    entering: false,
+    dying: false,
+    deathTimer: 0,
+    x: 0,
+    y: -100,
+    targetY: 120,
+    width: 110 * GAME_SCALE,
+    height: 60 * GAME_SCALE,
+    targetWidth: 110 * GAME_SCALE,
+    targetHeight: 60 * GAME_SCALE,
+    currentWidth: 110 * GAME_SCALE,
+    currentHeight: 60 * GAME_SCALE,
+    armLength: 42 * GAME_SCALE, // comprimento dos braços laterais, de onde saem os tiros
+    targetArmLength: 42 * GAME_SCALE, // aos 50% de vida, os braços se esticam até este valor
+    armsStretched: false,
+    burstSpeedBoosted: false, // aos 50% de vida, a rajada fica mais rápida
+    shotgunMode: false, // aos 25% de vida, a rajada vira leque espalhado
+    hp: 250,
+    maxHp: 250,
+    dx: 3.5,
+    shootTimer: 0,
+    burstShotsRemaining: 0, // tiros restantes na rajada atual (0 = sem rajada em andamento)
+    burstTimer: 0,          // contagem regressiva até o próximo tiro da rajada
+    windTimer: 0,
+    animTime: 0,             // usado para animar os braços/turbinas e o balanço em Y
+    vortexNextThreshold: 90, // próximo % de vida em que o Vórtice Carregado dispara (desce de 10 em 10)
+    chargingVortex: false,
+    vortexChargeTimer: 0
+};
+
+// Paletas dos anéis (do mais externo para o mais interno). O elemento com
+// "gap: true" simula uma divisão entre faixas (tipo a Divisão de Cassini).
+const SATURN_RING_LAYERS = [
+    { rx: 2.1, ry: 0.5, width: 9, color: "rgba(210, 180, 140, 0.55)" },
+    { rx: 1.85, ry: 0.44, width: 3, color: "rgba(25, 20, 15, 0.35)" },
+    { rx: 1.6, ry: 0.38, width: 12, color: "rgba(240, 230, 140, 0.85)" },
+    { rx: 1.42, ry: 0.335, width: 3, color: "rgba(25, 20, 15, 0.25)" },
+    { rx: 1.28, ry: 0.30, width: 5, color: "rgba(255, 250, 205, 0.55)" }
+];
+
+const URANUS_RING_LAYERS = [
+    { rx: 2.4, ry: 0.85, width: 15, color: "rgba(196, 181, 253, 0.30)" },
+    { rx: 2.15, ry: 0.77, width: 3, color: "rgba(30, 20, 60, 0.30)" },
+    { rx: 2.0, ry: 0.70, width: 6, color: "rgba(221, 214, 254, 0.65)" },
+    { rx: 1.78, ry: 0.625, width: 3, color: "rgba(30, 20, 60, 0.22)" },
+    { rx: 1.6, ry: 0.55, width: 4, color: "rgba(245, 243, 255, 0.85)" }
+];
+
+// Desenha um conjunto de faixas de anel (usado tanto na metade de trás quanto na da frente do planeta)
+function drawPlanetRingLayers(p, layers, tilt, startAngle, endAngle) {
+    layers.forEach(layer => {
+        ctx.strokeStyle = layer.color;
+        ctx.lineWidth = layer.width;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.size * layer.rx, p.size * layer.ry, tilt, startAngle, endAngle);
+        ctx.stroke();
+    });
+}
+
+
+// =====================
+// ESTRELAS
+// =====================
+
+let stars = [];
+for (let i = 0; i < 100; i++) {
+    stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        speed: 1 + Math.random() * 3
+    });
+}
+
+
+// =====================
+// FUNÇÃO DE DANO E LENTIDÃO / CONGELAMENTO
+// =====================
+
+function applyFreeze(intensity, durationFrames = 300) {
+    if (thermalShield) return; // vermelho sozinho ou combo amarelo: sempre bloqueia congelamento de graça
+
+    if (intensity >= freezeIntensity) {
+        freezeIntensity = intensity;
+        freezeTimer = durationFrames;
+    }
+}
+
+function takeDamage(amount = 1) {
+    sfxDamage();
+    if (comboShield && shieldCharges > 0) {
+        shieldCharges -= amount;
+        explosion = 15;
+        if (shieldCharges <= 0) {
+            comboShield = false;
+            thermalShield = false;
+            thermalShieldTimer = 0;
+            shieldCharges = 0;
+        }
+        return true;
+    }
+
+    if (hasShield) {
+        hasShield = false;
+        explosion = 15;
+        return true; 
+    }
+
+    lives -= amount;
+    explosion = 20;
+
+    if (lives <= 3) {
+        hasShield = false;
+        doubleShotTimer = 0;
+        homingRocketTimer = 0;
+    }
+
+    if (lives <= 0) {
+        lives = 0;
+        gameOver = true;
+        explosion = 40;
+        saveHighScoreIfNeeded();
+        dkClearSnapshot();
+        sfxGameOver();
+    }
+    return false; 
+}
+
+function createFreezeWave(originX, originY) {
+    sfxFreeze();
+    let ox = originX !== undefined ? originX : canvas.width / 2;
+    let oy = originY !== undefined ? originY : canvas.height / 2;
+    
+    freezeWaves.push({
+        x: ox,
+        y: oy,
+        r: 10,
+        maxR: Math.hypot(canvas.width, canvas.height) * 1.5, // Ajustado para atingir a tela toda
+        speed: 20,
+        alpha: 1.0,
+        hasHitPlayer: false
+    });
+}
+
+
+// =====================
+// CRIAR INIMIGO E MINIONS
+// =====================
+
+function addEnemy() {
+    if (boss.active || boss.dying || boss800.active || boss800.dying || boss1400.active || boss1400.dying) return;
+
+    let level = Math.floor(score / 100) + 1;
+    let enemyBaseSpeed = 0.56 + ((level - 1) * 0.2);
+
+    let isYellow = false;
+    if (level >= 2) {
+        let yellowChance = 0.20 + ((level - 2) * 0.05);
+        yellowChance = Math.min(yellowChance, 0.60);
+        isYellow = Math.random() < yellowChance;
+    }
+
+    enemies.push({
+        x: Math.random() * (canvas.width - 80) + 40,
+        y: -40,
+        size: 25 * GAME_SCALE,
+        speed: enemyBaseSpeed,
+        life: isYellow ? 4 : 2,
+        maxLife: isYellow ? 4 : 2,
+        type: isYellow ? "yellow" : "red",
+        shoot: 80 + Math.random() * 120,
+        moveX: (Math.random() * 3) - 1.5,
+        isBossMinion: false
+    });
+}
+
+function spawnYellowWave() {
+    for (let i = 0; i < 3; i++) {
+        enemies.push({
+            x: (canvas.width / 4) * (i + 1),
+            y: -40 - (i * 25),
+            size: 25 * GAME_SCALE,
+            speed: 1.8,
+            life: 4,
+            maxLife: 4,
+            type: "yellow",
+            shoot: 60 + Math.random() * 60,
+            moveX: (Math.random() * 2) - 1,
+            isBossMinion: true,
+            targetY: canvas.height * 0.20,
+            oscillationAngle: Math.random() * Math.PI * 2
+        });
+    }
+}
+
+function spawnBlueDrones() {
+    let originX = boss800.x;
+    let originY = boss800.y + 40;
+    for (let i = -1; i <= 1; i++) {
+        enemies.push({
+            x: originX + i * 60,
+            y: originY,
+            size: 22 * GAME_SCALE,
+            speed: 2,
+            life: 12,
+            maxLife: 12,
+            type: "blueDrone",
+            shoot: 90 + Math.random() * 60,
+            moveX: 0,
+            isBossMinion: true,
+            targetY: canvas.height * 0.25,
+            oscillationAngle: (i + 1) * 1.5
+        });
+    }
+}
+
+
+// =====================
+// CRIAR ITENS
+// =====================
+
+function addHeartBox() {
+    heartBoxes.push({
+        x: 40 + Math.random() * (canvas.width - 80),
+        y: -30,
+        speedY: 1.2,
+        angle: Math.random() * Math.PI * 2
+    });
+}
+
+function dropThermalBoxIfMinion(enemy) {
+    if (enemy.type === "iceMinion") {
+        thermalShieldBoxes.push({
+            x: enemy.x,
+            y: enemy.y,
+            speedY: 1.2,
+            angle: 0
+        });
+    }
+}
+
+function spawnHitDebris(x, y, colors) {
+    let count = 4 + Math.floor(Math.random() * 3);
+    for (let d = 0; d < count; d++) {
+        let angle = Math.random() * Math.PI * 2;
+        let speed = 1.5 + Math.random() * 3;
+        hitDebris.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: 2 + Math.random() * 3,
+            life: 18 + Math.random() * 10,
+            maxLife: 28,
+            color: colors[Math.floor(Math.random() * colors.length)]
+        });
+    }
+}
+
+function grantBlueShield(bonusScore) {
+    if (comboShield) {
+        shieldCharges = 3; // já combinado: só recarrega as 3 cargas
+    } else if (thermalShield) {
+        comboShield = true; // combina com o vermelho ativo, vira o escudo amarelo
+        shieldCharges = 3;
+    } else if (!hasShield) {
+        hasShield = true;
+    } else {
+        score += bonusScore;
+    }
+}
+
+function addShieldBox() {
+    shieldBoxes.push({
+        x: 40 + Math.random() * (canvas.width - 80),
+        y: -30,
+        speedY: 1.2,
+        angle: Math.random() * Math.PI * 2
+    });
+}
+
+function addDoubleShotBox() {
+    doubleShotBoxes.push({
+        x: 40 + Math.random() * (canvas.width - 80),
+        y: -30,
+        speedY: 1.2,
+        angle: Math.random() * Math.PI * 2
+    });
+}
+
+function addHomingRocketBox() {
+    if (homingRocketBoxes.length === 0 && homingRocketTimer <= 0) {
+        homingRocketBoxes.push({
+            x: 40 + Math.random() * (canvas.width - 80),
+            y: -30,
+            speedY: 1.2,
+            angle: Math.random() * Math.PI * 2
+        });
+    }
+}
+
+setInterval(() => {
+    if (!gameOver && !paused) {
+        addDoubleShotBox();
+    }
+}, 30000);
+
+
+// =====================
+// METEOROS
+// =====================
+
+let meteors = [];
+
+function createRock(size) {
+    let points = [];
+    let total = 10;
+    for (let i = 0; i < total; i++) {
+        let angle = (Math.PI * 2 / total) * i;
+        let radius = size * (0.7 + Math.random() * 0.5);
+        points.push({ angle: angle, radius: radius });
+    }
+    return points;
+}
+
+function addMeteor(x, y, size) {
+    if (boss.active || boss.dying || boss800.active || boss800.dying || boss1400.active || boss1400.dying) return;
+
+    let danger = true;
+    if (size === 15 * GAME_SCALE) {
+        danger = Math.random() < 0.5;
+    }
+
+    let level = Math.floor(score / 100);
+    let extraSpeed = level * 0.2;
+
+    meteors.push({
+        x: x,
+        y: y,
+        size: size,
+        danger: danger,
+        speedY: 0.56 + Math.random() * 0.84 + extraSpeed,
+        speedX: Math.random() < 0.5 ? (Math.random() - 0.5) * 2 : 0,
+        angle: 0,
+        rotation: (Math.random() - 0.5) * 0.05,
+        shape: createRock(size)
+    });
+}
+
+
+// =====================
+// PLANETAS SECUNDÁRIOS E SÓIS (DECORATIVOS)
+// =====================
+
+let planets = [];
+let suns = [];
+
+let decorativeSpawnTimer = 0;
+let decorativeSpawnInterval = 3600; // 60 segundos (60 frames * 60 segundos)
+
+function createPlanet(isInitial = false) {
+    let size = 80 + Math.random() * 120;
+    let startX = isInitial ? canvas.width / 2 : canvas.width + size;
+    
+    // MUDANÇA: Sorteia a altura aleatoriamente entre o topo e a base da tela (com margem de segurança)
+    let startY = Math.random() * (canvas.height - size) + size / 2;
+
+    let planet = {
+        x: startX,
+        y: startY,
+        size: size,
+        speed: 0.02 + Math.random() * 0.05,
+        color: ["#704214", "#8B4513", "#556B2F", "#696969"][Math.floor(Math.random() * 4)],
+        craters: [],
+        life: 1800 + Math.random() * 600,
+        maxLife: 1800
+    };
+
+    for (let i = 0; i < 10; i++) {
+        let angle = Math.random() * Math.PI * 2;
+        let distance = size * (0.25 + Math.random() * 0.55);
+        planet.craters.push({
+            x: Math.cos(angle) * distance,
+            y: Math.sin(angle) * distance,
+            r: 4 + Math.random() * 12
+        });
+    }
+
+    planets.push(planet);
+}
+
+function createSun(isInitial = false) {
+    let size = 100 + Math.random() * 60;
+
+    // Apenas os temas amarelo e vermelho
+    let themes = [
+        { core: "#fef9c3", mid: "#fbbf24", outer: "#f59e0b" }, // amarelo
+        { core: "#fee2e2", mid: "#ef4444", outer: "#991b1b" }  // vermelho
+    ];
+    let theme = themes[Math.floor(Math.random() * themes.length)];
+
+    let startX = isInitial ? canvas.width / 2 : canvas.width + size;
+    let startY = isInitial ? canvas.height / 3 : Math.random() * (canvas.height - size * 2) + size;
+
+    suns.push({
+        x: startX,
+        y: startY,
+        size: size,
+        speed: 0.012 + Math.random() * 0.015,
+        theme: theme,
+        flamePhase: Math.random() * Math.PI * 2,
+        spots: [
+            [-size * 0.3, -size * 0.2, size * 0.12],
+            [size * 0.25, size * 0.2, size * 0.15],
+            [-size * 0.1, size * 0.35, size * 0.08]
+        ],
+        life: 2100 + Math.random() * 600,
+        maxLife: 2100
+    });
+}
+
+function handleDecorativeSpawning() {
+    if (gameOver || paused) return;
+
+    // Se houver algum boss ativo na tela, não spawna decorações
+    if (typeof boss !== 'undefined' && boss && boss.active) return;
+    if (typeof boss800 !== 'undefined' && boss800 && boss800.active) return;
+    if (typeof boss1400 !== 'undefined' && boss1400 && boss1400.active) return;
+
+    decorativeSpawnTimer++;
+    if (decorativeSpawnTimer >= decorativeSpawnInterval) {
+        decorativeSpawnTimer = 0;
+        decorativeSpawnInterval = 3600; // Reseta para 60 segundos
+
+        // Garante que se o boss 200 foi derrotado, há chance real de vir sol ou planeta
+        let spawnSun = (typeof boss200Defeated !== 'undefined' && boss200Defeated) && (Math.random() < 0.3);
+        
+        if (spawnSun) {
+            createSun();
+        } else {
+            createPlanet(false);
+        }
+    }
+}
+
+
+// =====================
+// EVENTOS DOS CHEFÕES
+// =====================
+
+function triggerSaturnTransition() {
+    sfxBossWarn();
+    enemies = [];
+    enemyBullets = [];
+    meteors = [];
+    planets = [];
+    suns = [];
+
+    let size = 143;
+    let targetY = canvas.height * 0.28;
+
+    let craters = [];
+    for (let i = 0; i < 14; i++) {
+        let angle = Math.random() * Math.PI * 2;
+        let distance = size * (0.2 + Math.random() * 0.6);
+        craters.push({
+            x: Math.cos(angle) * distance,
+            y: Math.sin(angle) * distance,
+            r: 6 + Math.random() * 16
+        });
+    }
+
+    saturnBossPlanet = {
+        x: canvas.width / 2,
+        y: -size * 2,
+        targetY: targetY,
+        size: size,
+        color: "#8B4513",
+        craters: craters,
+        leaving: false
+    };
+
+    boss.active = true;
+    boss.entering = true;
+    boss.dying = false;
+    boss.deathTimer = 0;
+    boss.targetWidth = 120 * GAME_SCALE;
+    boss.targetHeight = 60 * GAME_SCALE;
+    boss.currentWidth = 15 * GAME_SCALE;  
+    boss.currentHeight = 8 * GAME_SCALE;
+    boss.width = 15 * GAME_SCALE;
+    boss.height = 8 * GAME_SCALE;
+    
+    boss.x = canvas.width / 2 - boss.width / 2;
+    boss.y = saturnBossPlanet.y;
+    boss.hp = 40;
+    boss.maxHp = 40;
+    boss.lastHpLaserTrigger = 40;
+    boss.spawn50Triggered = false;
+    boss.spawn15Triggered = false;
+    boss.sideAttackTimer = 0;
+    boss.sideAttackSide = 0;
+}
+
+function triggerJupiterTransition() {
+    sfxBossWarn();
+    enemies = [];
+    enemyBullets = [];
+    meteors = [];
+    planets = [];
+    suns = [];
+    iceRockets = [];
+
+    let size = 140;
+    let targetY = canvas.height * 0.28;
+
+    jupiterBossPlanet = {
+        x: canvas.width / 2,
+        y: -size * 2,
+        targetY: targetY,
+        size: size,
+        craters: [
+            { x: -40, y: -30, r: 12 },
+            { x: 30, y: 50, r: 8 },
+            { x: 50, y: -60, r: 15 },
+            { x: -60, y: 40, r: 10 },
+            { x: 0, y: 80, r: 6 }
+        ],
+        leaving: false
+    };
+
+    boss800.active = true;
+    boss800.entering = true;
+    boss800.dying = false;
+    boss800.deathTimer = 0;
+    boss800.targetWidth = 110 * GAME_SCALE;
+    boss800.targetHeight = 60 * GAME_SCALE;
+    boss800.currentWidth = 15 * GAME_SCALE;
+    boss800.currentHeight = 8 * GAME_SCALE;
+    boss800.width = 15 * GAME_SCALE;
+    boss800.height = 8 * GAME_SCALE;
+    boss800.x = canvas.width / 2;
+    boss800.y = jupiterBossPlanet.y;
+    boss800.targetY = 120;
+    boss800.hp = 100;
+    boss800.maxHp = 100;
+    boss800.shootTimer = 0;
+    boss800.rocketTimer = 0;
+    boss800.droppedThermal78 = false;
+    boss800.droppedThermal53 = false;
+    boss800.droppedThermal28 = false;
+    boss800.triggeredWave75 = false;
+    boss800.triggeredWave50 = false;
+    boss800.triggeredWave25 = false;
+    boss800.spawnedMinions50 = false;
+    boss800.spawnedMinions15 = false;
+}
+
+function triggerUranusTransition() {
+    sfxBossWarn();
+    enemies = [];
+    enemyBullets = [];
+    meteors = [];
+    planets = [];
+    suns = [];
+    iceRockets = [];
+    windBursts = [];
+    chargedVortices = [];
+
+    let size = 140;
+    let targetY = canvas.height * 0.28;
+
+    uranusBossPlanet = {
+        x: canvas.width / 2,
+        y: -size * 2,
+        targetY: targetY,
+        size: size,
+        leaving: false
+    };
+
+    boss1400.active = true;
+    boss1400.entering = true;
+    boss1400.dying = false;
+    boss1400.deathTimer = 0;
+    boss1400.targetWidth = 110 * GAME_SCALE;
+    boss1400.targetHeight = 60 * GAME_SCALE;
+    boss1400.currentWidth = 15 * GAME_SCALE;
+    boss1400.currentHeight = 8 * GAME_SCALE;
+    boss1400.width = 15 * GAME_SCALE;
+    boss1400.height = 8 * GAME_SCALE;
+    boss1400.armLength = 42 * GAME_SCALE;
+    boss1400.targetArmLength = 42 * GAME_SCALE;
+    boss1400.armsStretched = false;
+    boss1400.burstSpeedBoosted = false;
+    boss1400.shotgunMode = false;
+    boss1400.x = canvas.width / 2;
+    boss1400.y = uranusBossPlanet.y;
+    boss1400.targetY = 120;
+    boss1400.hp = 250;
+    boss1400.maxHp = 250;
+    boss1400.shootTimer = 0;
+    boss1400.burstShotsRemaining = 0;
+    boss1400.burstTimer = 0;
+    boss1400.windTimer = 0;
+    boss1400.animTime = 0;
+    boss1400.vortexNextThreshold = 90;
+    boss1400.chargingVortex = false;
+    boss1400.vortexChargeTimer = 0;
+}
+
+
+// =====================
+// TIMERS E SPAWNS
+// =====================
+
+setInterval(() => {
+    if (meteors.length < 8 && !gameOver && !paused && !saturnBossPlanet && !jupiterBossPlanet && !uranusBossPlanet && !boss.active && !boss800.active && !boss1400.active) {
+        let type = Math.floor(Math.random() * 3);
+        let size = 15 * GAME_SCALE;
+        if (type === 1) size = 35 * GAME_SCALE;
+        if (type === 2) size = 60 * GAME_SCALE;
+
+        addMeteor(Math.random() * canvas.width, -size, size);
+    }
+}, 2500);
+
+let enemySpawnTimer = 0;
+let totalEnemiesKilled = 0; // usado pra escalar o limite de inimigos simultâneos (a cada 100 derrotados)
+
+// Recorde (salvo no aparelho, persiste entre sessões)
+let highScore = 0;
+try {
+    highScore = parseInt(localStorage.getItem("spaceShooterHighScore")) || 0;
+} catch (e) {
+    highScore = 0;
+}
+let isNewHighScore = false;
+
+function saveHighScoreIfNeeded() {
+    if (score > highScore) {
+        highScore = score;
+        isNewHighScore = true;
+        try {
+            localStorage.setItem("spaceShooterHighScore", String(highScore));
+        } catch (e) {
+            // localStorage indisponível (modo privado etc.) — segue sem salvar
+        }
+    }
+}
+
+// Bomba especial (drop do boss1400): limpa a tela, recarrega por inimigos mortos
+let hasBomb = false;
+let bombCharges = 0;
+let bombKillCounter = 0; // conta só mortes normais (não causadas pela própria bomba)
+let bombCooldown = 0;
+let bombBoxes = [];
+
+// Nave-escolta (drop do boss200): esfera com anel, mira pontos cegos (laterais/traseiros)
+let hasEscort = false;
+let escortAngle = Math.PI * 0.25; // ângulo de repouso (lado direito)
+let escortX = 0;
+let escortY = 0;
+let escortShootCooldown = 0;
+let escortTargetCheckTimer = 0;
+let escortCurrentTarget = null;
+let escortRotation = 0;
+let escortBoxes = [];
+
+// Minion de gelo (pós-derrota do boss800): só passa a spawnar esporadicamente
+// depois que o jogador vence o boss800 pela primeira vez, no máximo 1 por vez.
+let boss200Defeated = false;
+let boss800Defeated = false;
+let boss1400Defeated = false;
+let iceMinionSpawnTimer = 0;
+let iceMinionSpawnInterval = 600 + Math.random() * 300; // 10-15s a 60fps
+
+function handleEnemySpawning() {
+    if (gameOver || paused) return;
+    if (boss.active || boss800.active || boss1400.active) return;
+
+    let maxEnemies = 8 + Math.floor(totalEnemiesKilled / 100);
+
+    if (enemies.length < maxEnemies) {
+        enemySpawnTimer++;
+        let level = Math.floor(score / 100) + 1;
+        let spawnInterval = Math.max(40, 120 - (level * 10));
+
+        if (enemySpawnTimer >= spawnInterval) {
+            addEnemy();
+            enemySpawnTimer = 0;
+        }
+    }
+}
+
+function addIceMinion() {
+    let level = Math.floor(score / 100) + 1;
+    let enemyBaseSpeed = 0.5 + ((level - 1) * 0.15);
+
+    enemies.push({
+        x: Math.random() * (canvas.width - 80) + 40,
+        y: -40,
+        size: 25 * GAME_SCALE,
+        speed: enemyBaseSpeed,
+        life: 7,
+        maxLife: 7,
+        type: "iceMinion",
+        shoot: 99999, // não usa o tiro comum, dispara foguete de gelo pelo rocketTimer
+        rocketTimer: 120 + Math.random() * 60,
+        moveX: (Math.random() * 2) - 1,
+        targetY: canvas.height * 0.3,
+        collisionCooldown: 0,
+        isBossMinion: true // paira na tela e persegue o X da nave, sem sumir nem morrer por colisão
+    });
+}
+
+function handleIceMinionSpawning() {
+    if (gameOver || paused) return;
+    if (!boss800Defeated) return;
+    if (boss.active || boss800.active || boss1400.active) return;
+
+    let hasIceMinion = enemies.some(e => e.type === "iceMinion");
+    if (hasIceMinion) {
+        iceMinionSpawnTimer = 0;
+        return;
+    }
+
+    iceMinionSpawnTimer++;
+    if (iceMinionSpawnTimer >= iceMinionSpawnInterval) {
+        addIceMinion();
+        iceMinionSpawnTimer = 0;
+        iceMinionSpawnInterval = 600 + Math.random() * 300;
+    }
+}
+
+
+// =====================
+// DISPARAR TIROS DA NAVE
+// =====================
+
+function fireBullets() {
+    sfxShoot();
+    if (doubleShotTimer > 0) {
+        bullets.push({ x: shipX - 22, y: shipY + 15, vx: 0, vy: -10 });
+        bullets.push({ x: shipX + 22, y: shipY + 15, vx: 0, vy: -10 });
+    } else {
+        bullets.push({ x: shipX, y: shipY, vx: 0, vy: -10 });
+    }
+}
+
+function useBomb() {
+    if (!hasBomb || gameOver || paused) return;
+    if (bombCharges <= 0 || bombCooldown > 0) return;
+
+    bombCharges--;
+    sfxBomb();
+    bombCooldown = 1500; // 25s a 60fps
+
+    enemies.forEach(e => spawnHitDebris(e.x, e.y, ["#f97316", "#facc15", "#ffffff"]));
+    meteors.forEach(m => spawnHitDebris(m.x, m.y, ["#a8a29e", "#78716c", "#ffffff"]));
+
+    enemies = [];
+    meteors = [];
+    enemyBullets = [];
+    iceRockets = [];
+}
+
+function updateAndDrawEscort() {
+    if (!hasEscort || gameOver) return;
+
+    escortTargetCheckTimer--;
+    if (escortTargetCheckTimer <= 0) {
+        escortTargetCheckTimer = 30; // reavalia alvo a cada 0.5s (evita nervosismo)
+
+        let best = null;
+        let bestDist = Infinity;
+        enemies.forEach(e => {
+            let dx = e.x - shipX;
+            let dy = e.y - shipY;
+            let angleFromUp = Math.atan2(dx, -dy); // 0 = reto pra frente/cima
+            let inFrontCone = Math.abs(angleFromUp) < (50 * Math.PI / 180);
+            if (inFrontCone) return; // já coberto pelo tiro principal
+
+            let dist = Math.hypot(dx, dy);
+            if (dist < bestDist) {
+                bestDist = dist;
+                best = e;
+            }
+        });
+
+        let targetStillValid = escortCurrentTarget && enemies.includes(escortCurrentTarget);
+        if (!targetStillValid) {
+            escortCurrentTarget = best;
+        } else if (best) {
+            let curDist = Math.hypot(escortCurrentTarget.x - shipX, escortCurrentTarget.y - shipY);
+            if (bestDist < curDist * 0.75) escortCurrentTarget = best;
+        }
+    }
+
+    let targetValid = escortCurrentTarget && enemies.includes(escortCurrentTarget);
+    let targetAngle = targetValid
+        ? Math.atan2(escortCurrentTarget.y - shipY, escortCurrentTarget.x - shipX)
+        : Math.PI * 0.25; // posição de repouso, lado direito
+
+    let diff = targetAngle - escortAngle;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    escortAngle += diff * 0.08;
+
+    let orbitRadius = 55 * GAME_SCALE;
+    escortX = shipX + Math.cos(escortAngle) * orbitRadius;
+    escortY = shipY + 20 + Math.sin(escortAngle) * orbitRadius;
+
+    escortShootCooldown--;
+    if (escortShootCooldown <= 0 && targetValid) {
+        let dx = escortCurrentTarget.x - escortX;
+        let dy = escortCurrentTarget.y - escortY;
+        let dist = Math.hypot(dx, dy);
+        bullets.push({
+            x: escortX,
+            y: escortY,
+            vx: (dx / dist) * 7,
+            vy: (dy / dist) * 7
+        });
+        escortShootCooldown = 100 + Math.random() * 120; // ritmo de inimigo comum
+    } else if (escortShootCooldown <= 0) {
+        escortShootCooldown = 20; // fica reavaliando enquanto não há alvo válido
+    }
+
+    // Desenho: esfera com anel rotacionando (1/3 do tamanho da nave principal)
+    let r = 13 * GAME_SCALE;
+    escortRotation += 0.06;
+
+    ctx.save();
+    ctx.translate(escortX, escortY);
+
+    let sphereGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, 1, 0, 0, r);
+    sphereGrad.addColorStop(0, "#e0f7ff");
+    sphereGrad.addColorStop(0.6, "#67e8f9");
+    sphereGrad.addColorStop(1, "#0e7490");
+    ctx.fillStyle = sphereGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.rotate(escortRotation);
+    ctx.strokeStyle = "#a5f3fc";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.7, r * 0.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+}
+
+function fireHomingRocket() {
+    sfxRocket();
+    homingRockets.push({
+        x: shipX,
+        y: shipY - 10,
+        vx: 0,
+        vy: -6,
+        speed: 7,
+        damage: 2
+    });
+}
+
+function firePermanentRocket() {
+    sfxRocket();
+    homingRockets.push({
+        x: shipX,
+        y: shipY - 10,
+        vx: 0,
+        vy: -6,
+        speed: 7,
+        damage: 3,
+        isPermanent: true
+    });
+}
+
+
+// =====================
+// CONTROLES
+// =====================
+
+let keys = {};
+
+let joystick = { active: false, id: null, baseX: 0, baseY: 0, knobX: 0, knobY: 0, dx: 0, dy: 0 };
+let fireTouchId = null;
+
+document.addEventListener("keydown", event => {
+    if (event.code === "Escape" && !gameOver) {
+        paused = !paused;
+        return;
+    }
+    if ((event.code === "KeyN") && !gameOver) {
+        score = 200;
+    }
+    if ((event.code === "KeyM") && !gameOver) {
+        score = 800;
+        if (!jupiterTriggered) {
+            jupiterTriggered = true;
+            triggerJupiterTransition();
+        }
+    }
+    if ((event.code === "KeyB") && !gameOver) { // Atalho para o Uranus Boss na tecla B
+        score = 1400;
+        if (!uranusTriggered) {
+            uranusTriggered = true;
+            triggerUranusTransition();
+        }
+    }
+    if ((event.code === "KeyR") && gameOver) {
+        dkClearSnapshot();
+        restartGame();
+        return;
+    }
+    keys[event.code] = true;
+});
+
+document.addEventListener("keyup", event => {
+    keys[event.code] = false;
+});
+
+function restartGame() {
+    lives = 5;
+    maxLives = 5;
+    score = 0;
+    lastHeartScore = 0;
+    lastShieldBoxScore = 0;
+    lastRocketScore = 0;
+    hasShield = false;
+    thermalShield = false;
+    thermalShieldTimer = 0;
+    comboShield = false;
+    shieldCharges = 0;
+    freezeTimer = 0;
+    freezeIntensity = 0;
+    doubleShotTimer = 0;
+    homingRocketTimer = 0;
+    rocketCooldown = 0;
+    boss200Defeated = false;
+    isNewHighScore = false;
+    boss800Defeated = false;
+    boss1400Defeated = false;
+    totalEnemiesKilled = 0;
+    iceMinionSpawnTimer = 0;
+    iceMinionSpawnInterval = 600 + Math.random() * 300;
+    hasPermanentRocket = false;
+    hasBomb = false;
+    bombCharges = 0;
+    bombKillCounter = 0;
+    bombCooldown = 0;
+    bombBoxes = [];
+    hasEscort = false;
+    escortAngle = Math.PI * 0.25;
+    escortShootCooldown = 0;
+    escortTargetCheckTimer = 0;
+    escortCurrentTarget = null;
+    escortRotation = 0;
+    escortBoxes = [];
+    permanentRocketCooldown = 0;
+
+    saturnTriggered = false;
+    saturnBossPlanet = null;
+    jupiterTriggered = false;
+    jupiterBossPlanet = null;
+    uranusTriggered = false;
+    uranusBossPlanet = null;
+
+    boss.active = false;
+    boss.dying = false;
+    boss800.active = false;
+    boss800.dying = false;
+    boss1400.active = false;
+    boss1400.dying = false;
+
+    meteors = [];
+    bullets = [];
+    homingRockets = [];
+    iceRockets = [];
+    freezeWaves = [];
+    windBursts = [];
+    chargedVortices = [];
+    hitDebris = [];
+    enemyBullets = [];
+    enemies = [];
+    planets = [];
+    suns = [];
+    decorativeSpawnTimer = 0;
+    decorativeSpawnInterval = 900 + Math.random() * 600;
+    heartBoxes = [];
+    shieldBoxes = [];
+    doubleShotBoxes = [];
+    homingRocketBoxes = [];
+    thermalShieldBoxes = [];
+    permanentRocketBoxes = [];
+
+    createSun(true);
+
+    gameOver = false;
+    gameWon = false;
+    paused = false;
+    explosion = 0;
+
+    shipX = canvas.width / 2;
+    shipY = canvas.height - 60;
+
+    joystick.active = false;
+    joystick.id = null;
+    joystick.dx = 0;
+    joystick.dy = 0;
+    fireTouchId = null;
+}
+
+
+// =====================
+// CONTROLES TOUCH
+// =====================
+
+canvas.addEventListener("touchstart", handleTouch, { passive: false });
+canvas.addEventListener("touchmove", handleTouch, { passive: false });
+canvas.addEventListener("touchend", handleTouch, { passive: false });
+canvas.addEventListener("touchcancel", handleTouch, { passive: false });
+
+function getControlLayout() {
+    let rawSize = Math.min(canvas.width, canvas.height) * 0.10;
+    if (rawSize > 65) rawSize = 65;
+    if (rawSize < 35) rawSize = 35;
+
+    let buttonSize = rawSize * 1.10;
+
+    return {
+        buttonSize: buttonSize,
+        joyBaseX: buttonSize * 2.6,
+        joyBaseY: canvas.height - buttonSize * 2.8,
+        joyRadius: buttonSize * 1.9,      
+        joyHitRadius: buttonSize * 2.6,   
+        fireX: canvas.width - buttonSize * 2.5,
+        fireY: canvas.height - buttonSize * 3.2,
+        fireRadius: buttonSize * 1.8,
+        bombX: canvas.width - buttonSize * 4.6,
+        bombY: canvas.height - buttonSize * 2.2,
+        bombRadius: buttonSize * 1.1,
+        pauseX: canvas.width - buttonSize * 2,
+        pauseY: buttonSize * 2,
+        pauseRadius: buttonSize * 1.5
+    };
+}
+
+function handleTouch(e) {
+    e.preventDefault();
+
+    if (gameOver) {
+        if (e.type === "touchstart" && e.changedTouches.length > 0) {
+            let t = e.changedTouches[0];
+            let x = t.clientX;
+            let y = t.clientY;
+
+            let btnW = 220;
+            let btnH = 60;
+            let btnX = canvas.width / 2 - btnW / 2;
+            let btnY = canvas.height / 2 + 50;
+
+            if (x >= btnX && x <= btnX + btnW && y >= btnY && y <= btnY + btnH) {
+                dkClearSnapshot();
+                restartGame();
+            }
+        }
+        return;
+    }
+
+    let layout = getControlLayout();
+
+    if (e.type === "touchstart") {
+        for (let t of e.changedTouches) {
+            let x = t.clientX;
+            let y = t.clientY;
+
+            if (Math.hypot(x - layout.pauseX, y - layout.pauseY) < layout.pauseRadius) {
+                paused = !paused;
+                continue;
+            }
+
+            if (paused) continue;
+
+            if (fireTouchId === null && Math.hypot(x - layout.fireX, y - layout.fireY) < layout.fireRadius) {
+                fireTouchId = t.identifier;
+                continue;
+            }
+
+            if (Math.hypot(x - layout.bombX, y - layout.bombY) < layout.bombRadius) {
+                useBomb();
+                continue;
+            }
+
+            if (!joystick.active && Math.hypot(x - layout.joyBaseX, y - layout.joyBaseY) < layout.joyHitRadius) {
+                joystick.active = true;
+                joystick.id = t.identifier;
+                joystick.baseX = layout.joyBaseX;
+                joystick.baseY = layout.joyBaseY;
+                joystick.knobX = layout.joyBaseX;
+                joystick.knobY = layout.joyBaseY;
+                joystick.dx = 0;
+                joystick.dy = 0;
+            }
+        }
+    }
+
+    if (e.type === "touchmove" && joystick.active && !paused) {
+        for (let t of e.touches) {
+            if (t.identifier === joystick.id) {
+                let dx = t.clientX - joystick.baseX;
+                let dy = t.clientY - joystick.baseY;
+                let dist = Math.hypot(dx, dy);
+
+                if (dist > layout.joyRadius) {
+                    dx = (dx / dist) * layout.joyRadius;
+                    dy = (dy / dist) * layout.joyRadius;
+                }
+
+                joystick.knobX = joystick.baseX + dx;
+                joystick.knobY = joystick.baseY + dy;
+                joystick.dx = dx / layout.joyRadius;
+                joystick.dy = dy / layout.joyRadius;
+                break;
+            }
+        }
+    }
+
+    if (e.type === "touchend" || e.type === "touchcancel") {
+        for (let t of e.changedTouches) {
+            if (t.identifier === fireTouchId) {
+                fireTouchId = null;
+            }
+            if (joystick.active && t.identifier === joystick.id) {
+                joystick.active = false;
+                joystick.id = null;
+                joystick.dx = 0;
+                joystick.dy = 0;
+                joystick.knobX = joystick.baseX;
+                joystick.knobY = joystick.baseY;
+            }
+        }
+    }
+}
+
+
+// =====================
+// HELPER DESENHO CAIXA METÁLICA
+// =====================
+
+function drawMetallicBox(x, y, bodyColor, borderColor, symbolType) {
+    ctx.save();
+
+    ctx.fillStyle = bodyColor;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 2;
+    ctx.fillRect(x - 15, y - 15, 30, 30);
+    ctx.strokeRect(x - 15, y - 15, 30, 30);
+
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x - 15, y); ctx.lineTo(x + 15, y);
+    ctx.moveTo(x, y - 15); ctx.lineTo(x, y + 15);
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    if (symbolType === "heart") {
+        ctx.fillStyle = "#ff4d6d";
+        ctx.font = "bold 16px Arial";
+        ctx.fillText("♥", x, y + 1);
+    } else if (symbolType === "shield") {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 14px Arial";
+        ctx.fillText("🛡", x, y + 1);
+    } else if (symbolType === "2x") {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 13px Arial";
+        ctx.fillText("2X", x, y + 1);
+    } else if (symbolType === "thermal") {
+        ctx.fillStyle = "#ff6600";
+        ctx.font = "bold 16px Arial";
+        ctx.fillText("🔥", x, y + 1);
+    } else if (symbolType === "rocket") {
+        ctx.fillStyle = "#e0e0e0";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 11);
+        ctx.lineTo(x + 5, y - 3);
+        ctx.lineTo(x + 5, y + 6);
+        ctx.lineTo(x - 5, y + 6);
+        ctx.lineTo(x - 5, y - 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ff3333";
+        ctx.beginPath();
+        ctx.moveTo(x, y - 11);
+        ctx.lineTo(x + 5, y - 3);
+        ctx.lineTo(x - 5, y - 3);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#a855f7";
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y + 2);
+        ctx.lineTo(x - 9, y + 8);
+        ctx.lineTo(x - 5, y + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x + 5, y + 2);
+        ctx.lineTo(x + 9, y + 8);
+        ctx.lineTo(x + 5, y + 8);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ffaa00";
+        ctx.beginPath();
+        ctx.moveTo(x - 3, y + 6);
+        ctx.lineTo(x, y + 11);
+        ctx.lineTo(x + 3, y + 6);
+        ctx.closePath();
+        ctx.fill();
+    }
+    ctx.restore();
+}
+
+
+// =====================
+// LOOP DO JOGO
+// =====================
+
+function gameLoop() {
+
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+// Bloqueio de orientação (retrato) desativado temporariamente para
+// testar no PC. Para reativar depois, troque para: true
+if (ORIENTATION_LOCK_ENABLED && canvas.width > canvas.height) {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.font = "28px Arial";
+    ctx.fillText("📱 Gire o celular para o modo retrato", canvas.width / 2, canvas.height / 2 - 10);
+
+    ctx.font = "18px Arial";
+    ctx.fillText("o jogo foi feito para tela vertical", canvas.width / 2, canvas.height / 2 + 20);
+    return;
+}
+
+// VERIFICAÇÃO DE GATILHO DOS CHEFÕES
+if (score >= 200 && score < 800 && !saturnTriggered) {
+    saturnTriggered = true;
+    triggerSaturnTransition();
+}
+if (score >= 800 && score < 1400 && !jupiterTriggered) {
+    jupiterTriggered = true;
+    triggerJupiterTransition();
+}
+if (score >= 1400 && !uranusTriggered) {
+    uranusTriggered = true;
+    triggerUranusTransition();
+}
+
+handleEnemySpawning();
+handleIceMinionSpawning();
+handleDecorativeSpawning();
+
+if (fireCooldown > 0) fireCooldown--;
+
+if ((keys["Space"] || keys["KeyF"]) && !gameOver && !paused) {
+    if (fireCooldown <= 0) {
+        fireBullets();
+        fireCooldown = 12;
+    }
+}
+
+if (fireTouchId !== null && !gameOver && !paused) {
+    if (fireCooldown <= 0) {
+        fireBullets();
+        fireCooldown = 12; 
+    }
+}
+
+if (doubleShotTimer > 0 && !paused) doubleShotTimer--;
+if (homingRocketTimer > 0 && !paused) {
+    homingRocketTimer--;
+    rocketCooldown++;
+    if (rocketCooldown >= 300) {
+        fireHomingRocket();
+        rocketCooldown = 0;
+    }
+}
+
+if (hasPermanentRocket && !paused && !gameOver) {
+    permanentRocketCooldown--;
+    if (permanentRocketCooldown <= 0) {
+        firePermanentRocket();
+        permanentRocketCooldown = 180; // 3s a 60fps
+    }
+}
+
+if (hasBomb && !paused && !gameOver) {
+    if (bombCooldown > 0) bombCooldown--;
+
+    if (bombCharges < 2 && bombKillCounter >= 50) {
+        bombKillCounter -= 50;
+        bombCharges++;
+    }
+}
+
+if (thermalShield) {
+    speed = baseSpeed;
+    freezeTimer = 0;
+    freezeIntensity = 0;
+    if (!comboShield) {
+        thermalShieldTimer--;
+        if (thermalShieldTimer <= 0) thermalShield = false;
+    }
+} else if (freezeTimer > 0) {
+    speed = baseSpeed * (1 - freezeIntensity);
+    freezeTimer--;
+    if (freezeTimer <= 0) {
+        freezeIntensity = 0;
+    }
+} else {
+    speed = baseSpeed;
+}
+
+if (score >= 200 && score - lastRocketScore >= 200) {
+    lastRocketScore = Math.floor(score / 200) * 200;
+    addHomingRocketBox();
+}
+
+if (endGame) {
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "white";
+    ctx.font = "60px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("JOGO ENCERRADO", canvas.width / 2, canvas.height / 2);
+    return;
+}
+
+if (paused) {
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "white";
+    ctx.font = "60px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("PAUSADO", canvas.width / 2, canvas.height / 2);
+
+    return;
+}
+
+
+// =====================
+// MOVIMENTO DA NAVE
+// =====================
+
+if (!gameOver) {
+    let dx = 0;
+    let dy = 0;
+
+    if (keys["ArrowLeft"] || keys["KeyA"]) dx -= 1;
+    if (keys["ArrowRight"] || keys["KeyD"]) dx += 1;
+    if (keys["ArrowUp"] || keys["KeyW"]) dy -= 1;
+    if (keys["ArrowDown"] || keys["KeyS"]) dy += 1;
+
+    if (joystick.active) {
+        let mag = Math.hypot(joystick.dx, joystick.dy);
+        if (mag > 0.15) {
+            dx += joystick.dx;
+            dy += joystick.dy;
+        }
+    }
+
+    let mag = Math.hypot(dx, dy);
+    if (mag > 1) {
+        dx /= mag;
+        dy /= mag;
+    }
+
+    shipMoveX = dx * speed;
+    shipMoveY = dy * speed;
+
+    shipX += shipMoveX;
+    shipY += shipMoveY;
+}
+
+if (shipX < 30) shipX = 30;
+if (shipX > canvas.width - 30) shipX = canvas.width - 30;
+if (shipY < 50) shipY = 50;
+if (shipY > canvas.height - 60) shipY = canvas.height - 60;
+
+
+// =====================
+// ESTRELAS
+// =====================
+
+ctx.fillStyle = "white";
+stars.forEach(star => {
+    star.y += star.speed;
+    if (star.y > canvas.height) {
+        star.y = 0;
+        star.x = Math.random() * canvas.width;
+    }
+    ctx.fillRect(star.x, star.y, 2, 2);
+});
+
+
+// =====================
+// PLANETAS COMUNS
+// =====================
+
+for (let i = planets.length - 1; i >= 0; i--) {
+    let planet = planets[i];
+
+    planet.x -= planet.speed;
+    planet.x -= shipMoveX * 0.15;
+    planet.y -= shipMoveY * 0.15;
+    planet.life--;
+
+    if (planet.x < -planet.size * 2 || planet.life <= 0) {
+        planets.splice(i, 1);
+        continue;
+    }
+
+    let fadeAlpha = planet.life < 60 ? planet.life / 60 : 1;
+
+    ctx.save();
+    ctx.globalAlpha = fadeAlpha;
+
+    ctx.fillStyle = planet.color;
+    ctx.beginPath();
+    ctx.arc(planet.x, planet.y, planet.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(20,20,20,0.5)";
+    planet.craters.forEach(c => {
+        ctx.beginPath();
+        ctx.arc(planet.x + c.x, planet.y + c.y, c.r, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    ctx.restore();
+}
+
+// Sóis (com aura externa, corpo estático e manchas, sem movimento interno)
+for (let i = suns.length - 1; i >= 0; i--) {
+    let sun = suns[i];
+
+    sun.x -= sun.speed;
+    sun.x -= shipMoveX * 0.08;
+    sun.y -= shipMoveY * 0.08;
+    sun.life--;
+
+    if (sun.x < -sun.size * 2 || sun.life <= 0) {
+        suns.splice(i, 1);
+        continue;
+    }
+
+    let sunFadeAlpha = sun.life < 90 ? sun.life / 90 : 1;
+
+    ctx.save();
+    ctx.globalAlpha = sunFadeAlpha;
+    ctx.translate(sun.x, sun.y);
+
+    // ======================
+    // 1. AURA DO SOL (Vento Solar Externo)
+    // ======================
+    let aura = ctx.createRadialGradient(
+        0, 0, sun.size * 0.7,
+        0, 0, sun.size * 2
+    );
+    aura.addColorStop(0, "rgba(255,230,120,0.45)");
+    aura.addColorStop(0.4, "rgba(255,160,0,0.20)");
+    aura.addColorStop(1, "rgba(255,80,0,0)");
+
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, sun.size * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ======================
+    // 2. CORPO DO SOL
+    // ======================
+    let grad = ctx.createRadialGradient(
+        -sun.size * 0.25, -sun.size * 0.25, sun.size * 0.1,
+        0, 0, sun.size
+    );
+    grad.addColorStop(0, sun.theme.core);
+    grad.addColorStop(0.45, sun.theme.mid);
+    grad.addColorStop(1, sun.theme.outer);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, sun.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ======================
+    // 3. MANCHAS SOLARES (Estáticas)
+    // ======================
+    ctx.fillStyle = "rgba(170,60,0,0.25)";
+    for (let s of sun.spots) {
+        ctx.beginPath();
+        ctx.arc(s[0], s[1], s[2], 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    ctx.restore();
+}
+
+
+// =====================
+// PLANETA SATURNO & CHEFÃO 200
+// =====================
+
+if (saturnBossPlanet) {
+    if (saturnBossPlanet.leaving) {
+        saturnBossPlanet.y += 3.5; 
+        if (saturnBossPlanet.y > canvas.height + saturnBossPlanet.size * 2) {
+            saturnBossPlanet = null; 
+        }
+    } else {
+        let dy = saturnBossPlanet.targetY - saturnBossPlanet.y;
+        if (Math.abs(dy) > 0.5) {
+            saturnBossPlanet.y += dy * 0.04; 
+        } else {
+            saturnBossPlanet.y = saturnBossPlanet.targetY;
+        }
+    }
+
+    let p = saturnBossPlanet;
+
+    if (p) {
+        if (boss.active) {
+            if (boss.targetWidth - boss.width > 0.5) {
+                boss.currentWidth += (boss.targetWidth - boss.currentWidth) * 0.08;
+                boss.currentHeight += (boss.targetHeight - boss.currentHeight) * 0.08;
+                boss.width = boss.currentWidth;
+                boss.height = boss.currentHeight;
+            } else {
+                boss.width = boss.targetWidth;
+                boss.height = boss.targetHeight;
+            }
+
+            let dyDist = saturnBossPlanet.targetY - saturnBossPlanet.y;
+            if (Math.abs(dyDist) > 10 && !p.leaving) {
+                boss.x = p.x - boss.width / 2;
+                boss.y = p.y - boss.height / 2;
+            } else if (!p.leaving) {
+                boss.y = boss.targetY;
+                let targetX = shipX - boss.width / 2;
+                boss.x += (targetX - boss.x) * 0.05;
+            }
+
+            if (boss.entering && boss.targetWidth - boss.width <= 0.5 && Math.abs(dyDist) <= 10) {
+                boss.entering = false;
+            }
+        }
+
+        ctx.save();
+        // Anel de Saturno com mais faixas e uma divisão (estilo Divisão de Cassini)
+        drawPlanetRingLayers(p, SATURN_RING_LAYERS, -Math.PI / 10, Math.PI, Math.PI * 2);
+
+        let satGrad = ctx.createRadialGradient(p.x - p.size * 0.3, p.y - p.size * 0.3, p.size * 0.1, p.x, p.y, p.size);
+        satGrad.addColorStop(0, "#fde68a");
+        satGrad.addColorStop(0.55, p.color);
+        satGrad.addColorStop(1, "#5c3a0e");
+        ctx.fillStyle = satGrad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(20, 20, 20, 0.5)";
+        p.craters.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(p.x + c.x, p.y + c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        drawPlanetRingLayers(p, SATURN_RING_LAYERS, -Math.PI / 10, 0, Math.PI);
+        ctx.restore();
+    }
+}
+
+if (boss.active) {
+    ctx.save();
+
+    // Sombra projetada
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.moveTo(boss.x + 6, boss.y + boss.height + 6);
+    ctx.lineTo(boss.x + 6, boss.y + 6);
+    ctx.lineTo(boss.x + boss.width + 6, boss.y + 6);
+    ctx.lineTo(boss.x + boss.width + 6, boss.y + boss.height + 6);
+    ctx.lineTo(boss.x + boss.width - 30 * (boss.width / boss.targetWidth) + 6, boss.y + boss.height + 6);
+    ctx.lineTo(boss.x + boss.width - 40 * (boss.width / boss.targetWidth) + 6, boss.y + 25 * (boss.height / boss.targetHeight) + 6);
+    ctx.lineTo(boss.x + 40 * (boss.width / boss.targetWidth) + 6, boss.y + 25 * (boss.height / boss.targetHeight) + 6);
+    ctx.lineTo(boss.x + 30 * (boss.width / boss.targetWidth) + 6, boss.y + boss.height + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Corpo — gradiente + textura de painel/rebites
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y + boss.height);
+    ctx.lineTo(boss.x, boss.y);
+    ctx.lineTo(boss.x + boss.width, boss.y);
+    ctx.lineTo(boss.x + boss.width, boss.y + boss.height);
+    ctx.lineTo(boss.x + boss.width - 30 * (boss.width / boss.targetWidth), boss.y + boss.height);
+    ctx.lineTo(boss.x + boss.width - 40 * (boss.width / boss.targetWidth), boss.y + 25 * (boss.height / boss.targetHeight));
+    ctx.lineTo(boss.x + 40 * (boss.width / boss.targetWidth), boss.y + 25 * (boss.height / boss.targetHeight));
+    ctx.lineTo(boss.x + 30 * (boss.width / boss.targetWidth), boss.y + boss.height);
+    ctx.closePath();
+    ctx.clip();
+
+    let bodyGrad = ctx.createLinearGradient(boss.x, boss.y, boss.x + boss.width, boss.y + boss.height);
+    bodyGrad.addColorStop(0, "#ff9d8a");
+    bodyGrad.addColorStop(0.5, "#e74c3c");
+    bodyGrad.addColorStop(1, "#8f2018");
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(boss.x - 20, boss.y - 20, boss.width + 40, boss.height + 40);
+
+    ctx.strokeStyle = "rgba(143, 32, 24, 0.5)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(boss.x + boss.width * 0.25, boss.y + boss.height * 0.15);
+    ctx.lineTo(boss.x + boss.width * 0.25, boss.y + boss.height * 0.85);
+    ctx.moveTo(boss.x + boss.width * 0.75, boss.y + boss.height * 0.15);
+    ctx.lineTo(boss.x + boss.width * 0.75, boss.y + boss.height * 0.85);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(143, 32, 24, 0.55)";
+    [0.2, 0.5, 0.8].forEach(fx => {
+        ctx.beginPath();
+        ctx.arc(boss.x + boss.width * fx, boss.y + boss.height * 0.2, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.restore();
+
+    ctx.strokeStyle = "#ff7979";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(boss.x, boss.y + boss.height);
+    ctx.lineTo(boss.x, boss.y);
+    ctx.lineTo(boss.x + boss.width, boss.y);
+    ctx.lineTo(boss.x + boss.width, boss.y + boss.height);
+    ctx.lineTo(boss.x + boss.width - 30 * (boss.width / boss.targetWidth), boss.y + boss.height);
+    ctx.lineTo(boss.x + boss.width - 40 * (boss.width / boss.targetWidth), boss.y + 25 * (boss.height / boss.targetHeight));
+    ctx.lineTo(boss.x + 40 * (boss.width / boss.targetWidth), boss.y + 25 * (boss.height / boss.targetHeight));
+    ctx.lineTo(boss.x + 30 * (boss.width / boss.targetWidth), boss.y + boss.height);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Brilho especular
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(boss.x + boss.width * 0.28, boss.y + boss.height * 0.22, boss.width * 0.1, boss.height * 0.08, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = boss.laserTimer > 0 ? "#00ffff" : "#ffaa00";
+    ctx.beginPath();
+    ctx.arc(boss.x + boss.width / 2, boss.y + 22 * (boss.height / boss.targetHeight), 10 * (boss.width / boss.targetWidth), 0, Math.PI * 2);
+    ctx.fill();
+
+    if (boss.entering) {
+        ctx.save();
+        ctx.globalAlpha = 0.25 + Math.sin(Date.now() * 0.01) * 0.1;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(boss.x - 6, boss.y - 6, boss.width + 12, boss.height + 12);
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+    boss.sideAttackTimer++;
+    if (boss.sideAttackTimer >= 300) {
+        boss.sideAttackTimer = 0;
+        
+        let startX = boss.x + boss.width / 2;
+        let startY = boss.y + boss.height / 2;
+        
+        let dx = shipX - startX;
+        let dy = shipY - startY;
+        let dist = Math.hypot(dx, dy);
+        let bulletSpeed = 3.0; 
+
+        enemyBullets.push({
+            x: startX,
+            y: startY,
+            vx: (dx / dist) * bulletSpeed,
+            vy: (dy / dist) * bulletSpeed,
+            homing: true
+        });
+    }
+
+    if (boss.lastHpLaserTrigger - boss.hp >= 5) {
+        boss.lastHpLaserTrigger = boss.hp;
+        boss.laserTimer = 45;
+        boss.laserX = boss.x + boss.width / 2;
+    }
+
+    if (boss.laserTimer > 0) {
+        boss.laserTimer--;
+
+        ctx.save();
+        ctx.fillStyle = "rgba(0, 255, 255, 0.4)";
+        ctx.fillRect(boss.laserX - 20, boss.y + boss.height, 40, canvas.height);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(boss.laserX - 8, boss.y + boss.height, 16, canvas.height);
+        ctx.restore();
+
+        if (!gameOver) {
+            if (Math.abs(shipX - boss.laserX) < 25) {
+                takeDamage(0.5); 
+            }
+        }
+    }
+
+    if (boss.hp <= 20 && !boss.spawn50Triggered) {
+        boss.spawn50Triggered = true;
+        spawnYellowWave();
+    }
+    if (boss.hp <= 10 && !boss.spawn15Triggered) {
+        boss.spawn15Triggered = true;
+        spawnYellowWave();
+    }
+
+    let barWidth = Math.min(400, canvas.width - 100);
+    let barX = canvas.width / 2 - barWidth / 2;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(barX, 20, barWidth, 14);
+    ctx.fillStyle = "#e74c3c";
+    ctx.fillRect(barX, 20, barWidth * (boss.hp / boss.maxHp), 14);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, 20, barWidth, 14);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("SATURN BOSS", barX + 10, 32);
+} else if (boss.dying) {
+    boss.deathTimer++;
+    if (boss.deathTimer === 1) sfxBossDown();
+
+    ctx.save();
+    let expX = boss.x + Math.random() * boss.width;
+    let expY = boss.y + Math.random() * boss.height;
+    ctx.fillStyle = Math.random() < 0.5 ? "orange" : "yellow";
+    ctx.beginPath();
+    ctx.arc(expX, expY, 15 + Math.random() * 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (boss.deathTimer > 90) {
+        boss.dying = false;
+        if (saturnBossPlanet) {
+            saturnBossPlanet.leaving = true; 
+        }
+        escortBoxes.push({
+            x: canvas.width / 2,
+            y: boss.y + boss.height / 2,
+            pulse: 0
+        });
+    }
+}
+
+
+// =====================
+// PLANETA JÚPITER CONGELADO & JUPITER BOSS (800 PONTOS)
+// =====================
+
+if (jupiterBossPlanet) {
+    if (jupiterBossPlanet.leaving) {
+        jupiterBossPlanet.y += 3.5;
+        if (jupiterBossPlanet.y > canvas.height + jupiterBossPlanet.size * 2) {
+            jupiterBossPlanet = null;
+        }
+    } else {
+        let dy = jupiterBossPlanet.targetY - jupiterBossPlanet.y;
+        if (Math.abs(dy) > 0.5) {
+            jupiterBossPlanet.y += dy * 0.04;
+        } else {
+            jupiterBossPlanet.y = jupiterBossPlanet.targetY;
+        }
+    }
+
+    let p = jupiterBossPlanet;
+    if (p) {
+        ctx.save();
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.clip();
+
+        const stripeColors = [
+            "rgba(2, 132, 199, 0.8)",
+            "rgba(186, 230, 253, 0.9)",
+            "rgba(3, 105, 161, 0.85)",
+            "rgba(224, 242, 254, 0.95)",
+            "rgba(14, 165, 233, 0.8)",
+            "rgba(2, 132, 199, 0.7)"
+        ];
+
+        const stripeHeight = (p.size * 2) / stripeColors.length;
+        stripeColors.forEach((color, index) => {
+            ctx.fillStyle = color;
+            ctx.fillRect(
+                p.x - p.size,
+                (p.y - p.size) + (index * stripeHeight),
+                p.size * 2,
+                stripeHeight * 0.75
+            );
+        });
+
+        // Sombreamento radial por cima das faixas (dá volume/esfera)
+        let jupShade = ctx.createRadialGradient(p.x - p.size * 0.3, p.y - p.size * 0.3, p.size * 0.1, p.x, p.y, p.size);
+        jupShade.addColorStop(0, "rgba(255,255,255,0.18)");
+        jupShade.addColorStop(0.6, "rgba(0,0,0,0)");
+        jupShade.addColorStop(1, "rgba(3, 20, 40, 0.55)");
+        ctx.fillStyle = jupShade;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(186, 230, 253, 0.9)";
+        ctx.beginPath();
+        ctx.ellipse(p.x + 40, p.y + 30, 28, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.35)";
+        p.craters.forEach(c => {
+            ctx.beginPath();
+            ctx.arc(p.x + c.x, p.y + c.y, c.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        ctx.restore();
+    }
+}
+
+if (boss800.active) {
+    if (boss800.entering) {
+        if (boss800.targetWidth - boss800.width > 0.5) {
+            boss800.currentWidth += (boss800.targetWidth - boss800.currentWidth) * 0.08;
+            boss800.currentHeight += (boss800.targetHeight - boss800.currentHeight) * 0.08;
+            boss800.width = boss800.currentWidth;
+            boss800.height = boss800.currentHeight;
+        } else {
+            boss800.width = boss800.targetWidth;
+            boss800.height = boss800.targetHeight;
+        }
+
+        let dyPlanet = jupiterBossPlanet ? Math.abs(jupiterBossPlanet.targetY - jupiterBossPlanet.y) : 0;
+        if (jupiterBossPlanet) {
+            boss800.x = jupiterBossPlanet.x;
+            boss800.y = jupiterBossPlanet.y;
+        }
+
+        if (boss800.targetWidth - boss800.width <= 0.5 && dyPlanet <= 10) {
+            boss800.entering = false;
+            boss800.y = boss800.targetY;
+        }
+    } else {
+        boss800.x += boss800.dx;
+        if (boss800.x - boss800.width / 2 < 40 || boss800.x + boss800.width / 2 > canvas.width - 40) {
+            boss800.dx *= -1;
+        }
+
+        boss800.shootTimer++;
+        if (boss800.shootTimer >= 60) {
+            boss800.shootTimer = 0;
+            const offsets = [-boss800.width / 2, 0, boss800.width / 2];
+            offsets.forEach(off => {
+                enemyBullets.push({
+                    x: boss800.x + off,
+                    y: boss800.y + 20,
+                    vx: 0,
+                    vy: 5,
+                    isBoss800Shot: true
+                });
+            });
+        }
+
+        boss800.rocketTimer++;
+        if (boss800.rocketTimer >= 300) {
+            boss800.rocketTimer = 0;
+            iceRockets.push({
+                x: boss800.x,
+                y: boss800.y + 20,
+                vx: 0,
+                vy: 2,
+                speed: 3.5,
+                hp: 2,
+                maxHp: 2,
+                trail: []
+            });
+        }
+
+        if (boss800.hp <= 78 && !boss800.droppedThermal78) {
+            boss800.droppedThermal78 = true;
+            thermalShieldBoxes.push({
+                x: boss800.x,
+                y: boss800.y + 30,
+                speedY: 1.2,
+                angle: 0
+            });
+        }
+
+        if (boss800.hp <= 75 && !boss800.triggeredWave75) {
+            boss800.triggeredWave75 = true;
+            createFreezeWave(boss800.x, boss800.y);
+        }
+
+        if (boss800.hp <= 53 && !boss800.droppedThermal53) {
+            boss800.droppedThermal53 = true;
+            thermalShieldBoxes.push({
+                x: boss800.x,
+                y: boss800.y + 30,
+                speedY: 1.2,
+                angle: 0
+            });
+        }
+
+        if (boss800.hp <= 50 && !boss800.triggeredWave50) {
+            boss800.triggeredWave50 = true;
+            createFreezeWave(boss800.x, boss800.y);
+            if (!boss800.spawnedMinions50) {
+                boss800.spawnedMinions50 = true;
+                spawnBlueDrones();
+            }
+        }
+
+        if (boss800.hp <= 28 && !boss800.droppedThermal28) {
+            boss800.droppedThermal28 = true;
+            thermalShieldBoxes.push({
+                x: boss800.x,
+                y: boss800.y + 30,
+                speedY: 1.2,
+                angle: 0
+            });
+        }
+
+        if (boss800.hp <= 25 && !boss800.triggeredWave25) {
+            boss800.triggeredWave25 = true;
+            createFreezeWave(boss800.x, boss800.y);
+        }
+
+        if (boss800.hp <= 15 && !boss800.spawnedMinions15) {
+            boss800.spawnedMinions15 = true;
+            spawnBlueDrones();
+        }
+    }
+
+    ctx.save();
+    ctx.translate(boss800.x, boss800.y);
+
+    // Sombra projetada
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.moveTo(6, -boss800.height / 2 + 6);
+    ctx.lineTo(boss800.width / 2 + 6, 6);
+    ctx.lineTo(6, boss800.height / 2 + 6);
+    ctx.lineTo(-boss800.width / 2 + 6, 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Corpo em losango — gradiente + textura de painel/rebites
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, -boss800.height / 2);
+    ctx.lineTo(boss800.width / 2, 0);
+    ctx.lineTo(0, boss800.height / 2);
+    ctx.lineTo(-boss800.width / 2, 0);
+    ctx.closePath();
+    ctx.clip();
+
+    let bodyGrad = ctx.createLinearGradient(-boss800.width / 2, -boss800.height / 2, boss800.width / 2, boss800.height / 2);
+    bodyGrad.addColorStop(0, "#7dd3fc");
+    bodyGrad.addColorStop(0.5, "#0284c7");
+    bodyGrad.addColorStop(1, "#0c4a6e");
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(-boss800.width, -boss800.height, boss800.width * 2, boss800.height * 2);
+
+    ctx.strokeStyle = "rgba(12, 74, 110, 0.5)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -boss800.height * 0.4); ctx.lineTo(0, boss800.height * 0.4);
+    ctx.moveTo(-boss800.width * 0.28, -boss800.height * 0.05); ctx.lineTo(-boss800.width * 0.1, boss800.height * 0.05);
+    ctx.moveTo(boss800.width * 0.28, -boss800.height * 0.05); ctx.lineTo(boss800.width * 0.1, boss800.height * 0.05);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, -boss800.height / 2);
+    ctx.lineTo(boss800.width / 2, 0);
+    ctx.lineTo(0, boss800.height / 2);
+    ctx.lineTo(-boss800.width / 2, 0);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Brilho especular
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(-boss800.width * 0.16, -boss800.height * 0.18, boss800.width * 0.1, boss800.height * 0.06, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = "#e0f2fe";
+    [[-boss800.width / 2, 0], [boss800.width / 2, 0], [0, boss800.height / 2]].forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 8, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    // Núcleo com gradiente
+    let coreGrad = ctx.createRadialGradient(-6, -4, 1, 0, 0, 22);
+    coreGrad.addColorStop(0, "#38bdf8");
+    coreGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(2, -2, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (boss800.entering) {
+        ctx.save();
+        ctx.globalAlpha = 0.25 + Math.sin(Date.now() * 0.01) * 0.1;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, boss800.width / 2 + 10, boss800.height / 2 + 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+    let barWidth = Math.min(400, canvas.width - 100);
+    let barX = canvas.width / 2 - barWidth / 2;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(barX, 20, barWidth, 14);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(barX, 20, barWidth * (boss800.hp / boss800.maxHp), 14);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, 20, barWidth, 14);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("JUPITER BOSS", barX + 10, 32);
+} else if (boss800.dying) {
+    boss800.deathTimer++;
+    if (boss800.deathTimer === 1) sfxBossDown();
+
+    thermalShield = false;
+    thermalShieldTimer = 0;
+
+    ctx.save();
+    let expX = boss800.x + (Math.random() - 0.5) * boss800.width;
+    let expY = boss800.y + (Math.random() - 0.5) * boss800.height;
+    ctx.fillStyle = Math.random() < 0.5 ? "#38bdf8" : "#e0f2fe";
+    ctx.beginPath();
+    ctx.arc(expX, expY, 15 + Math.random() * 25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (boss800.deathTimer > 90) {
+        boss800.dying = false;
+        if (jupiterBossPlanet) {
+            jupiterBossPlanet.leaving = true;
+        }
+        permanentRocketBoxes.push({
+            x: canvas.width / 2,
+            y: boss800.y,
+            pulse: 0
+        });
+    }
+}
+
+
+// =====================
+// PLANETA URANO & URANUS BOSS (1400 PONTOS)
+// =====================
+
+if (uranusBossPlanet) {
+    if (uranusBossPlanet.leaving) {
+        uranusBossPlanet.y += 3.5;
+        if (uranusBossPlanet.y > canvas.height + uranusBossPlanet.size * 2) {
+            uranusBossPlanet = null;
+        }
+    } else {
+        let dy = uranusBossPlanet.targetY - uranusBossPlanet.y;
+        if (Math.abs(dy) > 0.5) {
+            uranusBossPlanet.y += dy * 0.04;
+        } else {
+            uranusBossPlanet.y = uranusBossPlanet.targetY;
+        }
+    }
+
+    let p = uranusBossPlanet;
+    if (p) {
+        ctx.save();
+        // Anel de Urano com mais faixas, em tom roxo pálido/gelado
+        drawPlanetRingLayers(p, URANUS_RING_LAYERS, Math.PI / 4, Math.PI, Math.PI * 2);
+
+        // Corpo do planeta com camadas em degradê de roxo (claro em cima, escuro embaixo)
+        ctx.fillStyle = "#8b5cf6";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.clip();
+
+        const uranusLayers = [
+            "rgba(237, 233, 254, 0.85)",
+            "rgba(196, 181, 253, 0.85)",
+            "rgba(139, 92, 246, 0.8)",
+            "rgba(76, 29, 149, 0.85)"
+        ];
+        const layerHeight = (p.size * 2) / uranusLayers.length;
+        uranusLayers.forEach((col, idx) => {
+            ctx.fillStyle = col;
+            ctx.fillRect(p.x - p.size, (p.y - p.size) + (idx * layerHeight), p.size * 2, layerHeight * 0.8);
+        });
+
+        // Sombreamento radial por cima das camadas (dá volume/esfera, igual Saturno e Júpiter)
+        let uraShade = ctx.createRadialGradient(p.x - p.size * 0.3, p.y - p.size * 0.3, p.size * 0.1, p.x, p.y, p.size);
+        uraShade.addColorStop(0, "rgba(255,255,255,0.25)");
+        uraShade.addColorStop(0.6, "rgba(0,0,0,0)");
+        uraShade.addColorStop(1, "rgba(30, 10, 60, 0.55)");
+        ctx.fillStyle = uraShade;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Parte frontal dos anéis
+        ctx.restore();
+        ctx.save();
+        drawPlanetRingLayers(p, URANUS_RING_LAYERS, Math.PI / 4, 0, Math.PI);
+        ctx.restore();
+    }
+}
+
+if (boss1400.active) {
+    if (boss1400.entering) {
+        if (boss1400.targetWidth - boss1400.width > 0.5) {
+            boss1400.currentWidth += (boss1400.targetWidth - boss1400.currentWidth) * 0.08;
+            boss1400.currentHeight += (boss1400.targetHeight - boss1400.currentHeight) * 0.08;
+            boss1400.width = boss1400.currentWidth;
+            boss1400.height = boss1400.currentHeight;
+        } else {
+            boss1400.width = boss1400.targetWidth;
+            boss1400.height = boss1400.targetHeight;
+        }
+
+        let dyPlanet = uranusBossPlanet ? Math.abs(uranusBossPlanet.targetY - uranusBossPlanet.y) : 0;
+        if (uranusBossPlanet) {
+            boss1400.x = uranusBossPlanet.x;
+            boss1400.y = uranusBossPlanet.y;
+        }
+
+        if (boss1400.targetWidth - boss1400.width <= 0.5 && dyPlanet <= 10) {
+            boss1400.entering = false;
+            boss1400.y = boss1400.targetY;
+        }
+    } else {
+        // Perseguição suave em direção ao X da nave (mesmo sistema do Boss 200)
+        let minX = 40 + boss1400.width / 2 + boss1400.armLength;
+        let maxX = canvas.width - 40 - boss1400.width / 2 - boss1400.armLength;
+        let targetX = Math.max(minX, Math.min(maxX, shipX));
+        boss1400.x += (targetX - boss1400.x) * 0.05;
+
+        boss1400.animTime++;
+
+        // Balanço leve em Y, pra não ficar "grudado" numa altura fixa
+        boss1400.y = boss1400.targetY + Math.sin(boss1400.animTime * 0.05) * 15;
+
+        // Aos 50% de vida, os braços se esticam (mais alcance, encurralando mais o jogador)
+        if (boss1400.hp <= boss1400.maxHp * 0.5 && !boss1400.armsStretched) {
+            boss1400.armsStretched = true;
+            boss1400.targetArmLength = 70 * GAME_SCALE;
+        }
+        boss1400.armLength += (boss1400.targetArmLength - boss1400.armLength) * 0.05;
+
+        // Modo fúria, em 2 estágios:
+        // 50% -> só acelera a rajada. 25% -> os tiros da rajada viram um leque (shotgun)
+        if (boss1400.hp <= boss1400.maxHp * 0.5 && !boss1400.burstSpeedBoosted) {
+            boss1400.burstSpeedBoosted = true;
+        }
+        if (boss1400.hp <= boss1400.maxHp * 0.25 && !boss1400.shotgunMode) {
+            boss1400.shotgunMode = true;
+        }
+
+        // Rajada: 3 disparos por lado, um a um, com o mesmo intervalo entre eles.
+        // Uma nova rajada só começa depois que a anterior termina.
+        boss1400.shootTimer++;
+        let burstInterval = boss1400.burstSpeedBoosted ? 55 : 100;
+        if (boss1400.shootTimer >= burstInterval && boss1400.burstShotsRemaining === 0) {
+            boss1400.shootTimer = 0;
+            boss1400.burstShotsRemaining = 3;
+            boss1400.burstTimer = 0;
+        }
+
+        if (boss1400.burstShotsRemaining > 0) {
+            boss1400.burstTimer--;
+            if (boss1400.burstTimer <= 0) {
+                boss1400.burstTimer = 12; // intervalo entre cada tiro da rajada
+
+                // Disparando da ponta dos braços (esquerdo e direito) simultaneamente
+                let armTip = boss1400.width / 2 + boss1400.armLength;
+                [-armTip, armTip].forEach(off => {
+                    let startX = boss1400.x + off;
+                    let startY = boss1400.y;
+                    let dx = shipX - startX;
+                    let dy = shipY - startY;
+                    let dist = Math.hypot(dx, dy);
+                    let speed = 3.5;
+                    let baseAngle = Math.atan2(dy, dx);
+
+                    // Aos 25% de vida, cada disparo vira um leque de 3 tiros espalhados
+                    let angles = boss1400.shotgunMode
+                        ? [baseAngle - 0.25, baseAngle, baseAngle + 0.25]
+                        : [baseAngle];
+
+                    angles.forEach(angle => {
+                        enemyBullets.push({
+                            x: startX,
+                            y: startY,
+                            vx: Math.cos(angle) * speed,
+                            vy: Math.sin(angle) * speed,
+                            isUranusShot: true,
+                            hp: 1
+                        });
+                    });
+                });
+
+                boss1400.burstShotsRemaining--;
+            }
+        }
+
+        // Evento de ataque de rajada de vento: dois mini furacões do centro do oval, descendo em zigue-zague
+        boss1400.windTimer++;
+        if (boss1400.windTimer >= 120) {
+            boss1400.windTimer = 0;
+            windBursts.push({
+                x: boss1400.x - 55,
+                y: boss1400.y + 20,
+                vy: 6,
+                size: 25,
+                rotation: 0,
+                spin: 0.28,
+                hp: 2
+            });
+            windBursts.push({
+                x: boss1400.x + 55,
+                y: boss1400.y + 20,
+                vy: 6,
+                size: 25,
+                rotation: 0,
+                spin: -0.28,
+                hp: 2
+            });
+        }
+
+        // Ataque especial "Vórtice Carregado": dispara a cada 10% de vida perdida (90%, 80%, ... 10%)
+        if (!boss1400.chargingVortex && boss1400.vortexNextThreshold > 0 &&
+            boss1400.hp <= boss1400.maxHp * (boss1400.vortexNextThreshold / 100)) {
+            boss1400.vortexNextThreshold -= 10;
+            boss1400.chargingVortex = true;
+            boss1400.vortexChargeTimer = 50;
+        }
+
+        if (boss1400.chargingVortex) {
+            boss1400.vortexChargeTimer--;
+            if (boss1400.vortexChargeTimer <= 0) {
+                boss1400.chargingVortex = false;
+
+                let startX = boss1400.x;
+                let startY = boss1400.y;
+                let dx = shipX - startX;
+                let dy = shipY - startY;
+                let dist = Math.hypot(dx, dy);
+                let speed = 12;
+
+                chargedVortices.push({
+                    x: startX,
+                    y: startY,
+                    vx: (dx / dist) * speed,
+                    vy: (dy / dist) * speed,
+                    size: 55,
+                    rotation: Math.atan2(dy, dx) - Math.PI / 2,
+                    spinPhase: 0
+                });
+            }
+        }
+    }
+
+    // Desenho do Uranus Boss (formato oval, agora com braços e turbinas de vento)
+    ctx.save();
+    ctx.translate(boss1400.x, boss1400.y);
+
+    let armTip = boss1400.width / 2 + boss1400.armLength;
+
+    // --- Braços laterais (esquerdo e direito) com turbina na ponta ---
+    [-1, 1].forEach(side => {
+        let baseX = side * (boss1400.width / 2 - 6);
+        let tipX = side * armTip;
+
+        ctx.save();
+
+        // Braço: forma afunilada ligando o corpo à turbina
+        ctx.fillStyle = "#3b0764";
+        ctx.strokeStyle = "#c4b5fd";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(baseX, -11);
+        ctx.lineTo(tipX, -14);
+        ctx.lineTo(tipX, 14);
+        ctx.lineTo(baseX, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Turbina/canhão na ponta do braço — de onde os tiros saem
+        ctx.beginPath();
+        ctx.arc(tipX, 0, 16, 0, Math.PI * 2);
+        ctx.fillStyle = "#4c1d95";
+        ctx.fill();
+        ctx.stroke();
+
+        // Espiral de vento girando dentro da turbina (cada lado gira num sentido)
+        ctx.save();
+        ctx.translate(tipX, 0);
+        ctx.rotate(boss1400.animTime * 0.06 * side);
+        ctx.strokeStyle = "#ede9fe";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        for (let a = 0; a < 3; a++) {
+            ctx.save();
+            ctx.rotate((Math.PI * 2 / 3) * a);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(7, -4, 12, 3);
+            ctx.stroke();
+            ctx.restore();
+        }
+        ctx.restore();
+
+        // Núcleo brilhante da turbina (dá o efeito de "carregando" o tiro)
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(tipX, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+    });
+
+    // --- Halo/anel externo sutil, para dar presença maior ao corpo ---
+    ctx.strokeStyle = "rgba(196, 181, 253, 0.35)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, boss1400.width / 2 + 8, boss1400.height / 2 + 8, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Sombra projetada por baixo do corpo
+    ctx.save();
+    ctx.globalAlpha = 0.3;
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.ellipse(6, 8, boss1400.width / 2, boss1400.height / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // --- Corpo principal (oval) — gradiente + textura de painel/rebites ---
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, boss1400.width / 2, boss1400.height / 2, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    let bodyGrad = ctx.createLinearGradient(-boss1400.width / 2, -boss1400.height / 2, boss1400.width / 2, boss1400.height / 2);
+    bodyGrad.addColorStop(0, "#c4b5fd");
+    bodyGrad.addColorStop(0.45, "#6d28d9");
+    bodyGrad.addColorStop(1, "#2e1065");
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(-boss1400.width, -boss1400.height, boss1400.width * 2, boss1400.height * 2);
+
+    // Linhas de painel + rebites
+    ctx.strokeStyle = "rgba(46, 16, 101, 0.5)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-boss1400.width * 0.32, -boss1400.height * 0.35); ctx.lineTo(-boss1400.width * 0.12, -boss1400.height * 0.55);
+    ctx.moveTo(boss1400.width * 0.32, -boss1400.height * 0.35); ctx.lineTo(boss1400.width * 0.12, -boss1400.height * 0.55);
+    ctx.moveTo(-boss1400.width * 0.28, boss1400.height * 0.4); ctx.lineTo(-boss1400.width * 0.1, boss1400.height * 0.6);
+    ctx.moveTo(boss1400.width * 0.28, boss1400.height * 0.4); ctx.lineTo(boss1400.width * 0.1, boss1400.height * 0.6);
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(46, 16, 101, 0.55)";
+    [[-boss1400.width * 0.35, -boss1400.height * 0.2], [boss1400.width * 0.35, -boss1400.height * 0.2],
+     [-boss1400.width * 0.35, boss1400.height * 0.25], [boss1400.width * 0.35, boss1400.height * 0.25]].forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], 2.4, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.restore();
+
+    ctx.strokeStyle = "#c4b5fd";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, boss1400.width / 2, boss1400.height / 2, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Brilho especular (reflexo de luz no canto superior esquerdo)
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(-boss1400.width * 0.22, -boss1400.height * 0.28, boss1400.width * 0.12, boss1400.height * 0.08, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Núcleo central pulsante (leve variação de tamanho com o tempo) — com gradiente
+    let corePulse = 1 + Math.sin(boss1400.animTime * 0.08) * 0.08;
+    let coreGrad = ctx.createRadialGradient(-6, -4, 1, 0, 0, 25 * corePulse);
+    coreGrad.addColorStop(0, "#ede9fe");
+    coreGrad.addColorStop(1, "#8b5cf6");
+    ctx.fillStyle = coreGrad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 25 * corePulse, 12 * corePulse, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Aviso de carregamento do Vórtice Carregado: bem mais chamativo (pisca + anel de alerta expandindo)
+    if (boss1400.chargingVortex) {
+        let chargeProgress = 1 - (boss1400.vortexChargeTimer / 50);
+        let strobe = Math.sin(boss1400.animTime * 0.6) > 0;
+        let glowSize = 25 + chargeProgress * 70;
+
+        ctx.save();
+        ctx.globalAlpha = 0.55 + chargeProgress * 0.4;
+        ctx.fillStyle = strobe ? "#fef2f2" : "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, 0, glowSize, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        let ringProgress = (boss1400.animTime % 20) / 20;
+        ctx.save();
+        ctx.globalAlpha = (1 - ringProgress) * 0.85;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 40 + ringProgress * 90, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    if (boss1400.entering) {
+        ctx.save();
+        ctx.globalAlpha = 0.25 + Math.sin(Date.now() * 0.01) * 0.1;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, boss1400.width / 2 + 10, boss1400.height / 2 + 10, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.restore();
+
+    // Barra de Vida
+    let barWidth = Math.min(400, canvas.width - 100);
+    let barX = canvas.width / 2 - barWidth / 2;
+    ctx.fillStyle = "#222";
+    ctx.fillRect(barX, 20, barWidth, 14);
+    ctx.fillStyle = "#8b5cf6";
+    ctx.fillRect(barX, 20, barWidth * (boss1400.hp / boss1400.maxHp), 14);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(barX, 20, barWidth, 14);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText("URANUS BOSS", barX + 10, 32);
+} else if (boss1400.dying) {
+    boss1400.deathTimer++;
+    if (boss1400.deathTimer === 1) sfxBossDown();
+
+    ctx.save();
+    let expX = boss1400.x + (Math.random() - 0.5) * boss1400.width;
+    let expY = boss1400.y + (Math.random() - 0.5) * boss1400.height;
+    ctx.fillStyle = Math.random() < 0.5 ? "#a78bfa" : "#ffffff";
+    ctx.beginPath();
+    ctx.arc(expX, expY, 20 + Math.random() * 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (boss1400.deathTimer > 90) {
+        boss1400.dying = false;
+        if (uranusBossPlanet) {
+            uranusBossPlanet.leaving = true;
+        }
+        gameWon = true;
+        sfxVictory();
+        bombBoxes.push({
+            x: canvas.width / 2,
+            y: boss1400.y,
+            pulse: 0
+        });
+    }
+}
+
+
+// =====================
+// INIMIGOS COMUNS E DRONES
+// =====================
+
+for (let i = 0; i < enemies.length; i++) {
+    for (let j = i + 1; j < enemies.length; j++) {
+        let e1 = enemies[i];
+        let e2 = enemies[j];
+
+        if (e1.isBossMinion && e2.isBossMinion) {
+            let dx = e2.x - e1.x;
+            let dy = e2.y - e1.y;
+            let dist = Math.hypot(dx, dy);
+            let minDist = (e1.size || 25) + (e2.size || 25) + 15;
+
+            if (dist < minDist && dist > 0) {
+                let overlap = (minDist - dist) / 2;
+                let nx = dx / dist;
+                let ny = dy / dist;
+
+                e1.x -= nx * overlap;
+                e1.y -= ny * overlap;
+                e2.x += nx * overlap;
+                e2.y += ny * overlap;
+            }
+        }
+    }
+}
+
+for (let i = enemies.length - 1; i >= 0; i--) {
+    let enemy = enemies[i];
+
+    if (enemy.isBossMinion) {
+        let dx = shipX - enemy.x;
+        let dy = (enemy.targetY || canvas.height * 0.25) - enemy.y;
+        
+        enemy.x += dx * 0.03;
+        enemy.y += dy * 0.03;
+    } else {
+        enemy.y += enemy.speed;
+        enemy.x += enemy.moveX;
+        if (enemy.x < 40 || enemy.x > canvas.width - 40) {
+            enemy.moveX *= -1;
+        }
+    }
+
+    let enemyHit = Math.hypot(enemy.x - shipX, enemy.y - shipY);
+
+    if (enemy.collisionCooldown > 0) enemy.collisionCooldown--;
+
+    if (enemyHit < 40 * GAME_SCALE && !gameOver) {
+        if (enemy.type === "iceMinion") {
+            if (!enemy.collisionCooldown || enemy.collisionCooldown <= 0) {
+                enemy.life--;
+                enemy.collisionCooldown = 20;
+                if (enemy.life <= 0) {
+                    score += 5;
+                    totalEnemiesKilled++;
+                    bombKillCounter++;
+                    dropThermalBoxIfMinion(enemy);
+                    enemies.splice(i, 1);
+                }
+            }
+        } else if (!enemy.isBossMinion) {
+            totalEnemiesKilled++;
+                    bombKillCounter++;
+            enemies.splice(i, 1);
+        }
+        takeDamage(1);
+        continue;
+    }
+
+    if (!enemy.isBossMinion && enemy.y > canvas.height + 100) {
+        enemies.splice(i, 1);
+        continue;
+    }
+
+    if (enemy.type === "iceMinion") {
+        enemy.rocketTimer--;
+        if (enemy.rocketTimer <= 0) {
+            let level = Math.floor(score / 100) + 1;
+            let extraSpeed = (level - 1) * 0.15;
+            iceRockets.push({
+                x: enemy.x,
+                y: enemy.y + 20,
+                vx: 0,
+                vy: 2,
+                speed: 3.5 + extraSpeed,
+                hp: 2,
+                maxHp: 2,
+                trail: []
+            });
+            enemy.rocketTimer = 180 + Math.random() * 60;
+        }
+    } else {
+        enemy.shoot--;
+
+        if (enemy.shoot <= 0) {
+            let dx = shipX - enemy.x;
+            let dy = shipY - enemy.y;
+            let dist = Math.hypot(dx, dy);
+
+            let bulletSpeed = enemy.type === "yellow" ? 3.0 : 3.0;
+            if (enemy.type === "blueDrone") bulletSpeed = 2.5;
+
+            enemyBullets.push({
+                x: enemy.x,
+                y: enemy.y + 20,
+                vx: (dx / dist) * bulletSpeed,
+                vy: (dy / dist) * bulletSpeed,
+                homing: enemy.type !== "red"
+            });
+
+            enemy.shoot = 100 + Math.random() * 120;
+        }
+    }
+
+    if (enemy.type === "iceMinion") {
+        ctx.save();
+        ctx.translate(enemy.x, enemy.y);
+        ctx.scale(GAME_SCALE, GAME_SCALE);
+
+        // Sombra sutil por baixo do corpo
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.moveTo(3, -15);
+        ctx.lineTo(21, 3);
+        ctx.lineTo(3, 21);
+        ctx.lineTo(-15, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Corpo em losango no tema do boss800 (gelo/azul) — com gradiente
+        let bodyGrad = ctx.createLinearGradient(-14, -14, 14, 14);
+        bodyGrad.addColorStop(0, "#7dd3fc");
+        bodyGrad.addColorStop(0.5, "#0284c7");
+        bodyGrad.addColorStop(1, "#0c4a6e");
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -18);
+        ctx.lineTo(18, 0);
+        ctx.lineTo(0, 18);
+        ctx.lineTo(-18, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Brilho especular
+        ctx.save();
+        ctx.globalAlpha = 0.5;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(-5, -5, 4, 8, -0.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Pontas de gelo salientes
+        ctx.fillStyle = "#e0f2fe";
+        [[0, -18], [18, 0], [0, 18], [-18, 0]].forEach(pt => {
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Núcleo escuro com gradiente
+        let coreGrad = ctx.createRadialGradient(-3, -2, 1, 0, 0, 9);
+        coreGrad.addColorStop(0, "#334155");
+        coreGrad.addColorStop(1, "#0f172a");
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 9, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(enemy.x - 15, enemy.y - 25, (30 / enemy.maxLife) * enemy.life, 4);
+    } else if (enemy.type === "blueDrone") {
+        ctx.save();
+        ctx.translate(enemy.x, enemy.y);
+        ctx.scale(GAME_SCALE, GAME_SCALE);
+
+        ctx.fillStyle = "#0ea5e9";
+        ctx.beginPath();
+        ctx.moveTo(0, -15);
+        ctx.lineTo(15, 0);
+        ctx.lineTo(0, 15);
+        ctx.lineTo(-15, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 10, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(1, -1, 1.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(enemy.x - 15, enemy.y - 20, (30 / enemy.maxLife) * enemy.life, 4);
+    } else {
+        let bodyColorLight = enemy.type === "yellow" ? "#fef08a" : "#f87171";
+        let bodyColorMid = enemy.type === "yellow" ? "#ffd700" : "#cc2222";
+        let bodyColorDark = enemy.type === "yellow" ? "#a16207" : "#7f1d1d";
+        let wingColorLight = enemy.type === "yellow" ? "#e6a817" : "#b33a3a";
+        let wingColorDark = enemy.type === "yellow" ? "#7a5200" : "#4c0000";
+        let cabinColor = enemy.type === "yellow" ? "#ff2222" : "#ffcccc";
+
+        ctx.save();
+        ctx.translate(enemy.x, enemy.y);
+        ctx.scale(GAME_SCALE, GAME_SCALE);
+
+        // Sombra sutil por baixo do corpo
+        ctx.save();
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.moveTo(3, 53);
+        ctx.lineTo(-7, 35);
+        ctx.lineTo(-15, 15);
+        ctx.lineTo(3, 3);
+        ctx.lineTo(21, 15);
+        ctx.lineTo(13, 35);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = "orange";
+        ctx.beginPath();
+        ctx.arc(0, -4, 8 + Math.random() * 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "yellow";
+        ctx.beginPath();
+        ctx.arc(0, -8, 4 + Math.random() * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Corpo com gradiente (luz vindo da esquerda)
+        let bodyGrad = ctx.createLinearGradient(-18, 0, 18, 0);
+        bodyGrad.addColorStop(0, bodyColorLight);
+        bodyGrad.addColorStop(0.5, bodyColorMid);
+        bodyGrad.addColorStop(1, bodyColorDark);
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, 50);
+        ctx.lineTo(-10, 32);
+        ctx.lineTo(-18, 12);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(18, 12);
+        ctx.lineTo(10, 32);
+        ctx.closePath();
+        ctx.fill();
+
+        // Brilho especular no corpo
+        ctx.save();
+        ctx.globalAlpha = 0.4;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(-5, 18, 3, 14, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Asas com gradiente
+        let wingGradL = ctx.createLinearGradient(-40, 20, -12, 12);
+        wingGradL.addColorStop(0, wingColorDark);
+        wingGradL.addColorStop(1, wingColorLight);
+        ctx.fillStyle = wingGradL;
+        ctx.beginPath();
+        ctx.moveTo(-8, 32);
+        ctx.lineTo(-40, 20);
+        ctx.lineTo(-12, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        let wingGradR = ctx.createLinearGradient(40, 20, 12, 12);
+        wingGradR.addColorStop(0, wingColorDark);
+        wingGradR.addColorStop(1, wingColorLight);
+        ctx.fillStyle = wingGradR;
+        ctx.beginPath();
+        ctx.moveTo(8, 32);
+        ctx.lineTo(40, 20);
+        ctx.lineTo(12, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = cabinColor;
+        ctx.beginPath();
+        ctx.arc(0, 35, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        ctx.fillStyle = enemy.type === "yellow" ? "gold" : "lime";
+        ctx.fillRect(enemy.x - 20, enemy.y - 15, (40 / enemy.maxLife) * enemy.life, 5);
+    }
+}
+
+
+// =====================
+// METEOROS
+// =====================
+
+for (let i = meteors.length - 1; i >= 0; i--) {
+    let meteor = meteors[i];
+
+    meteor.y += meteor.speedY;
+    meteor.x += meteor.speedX;
+    meteor.angle += meteor.rotation;
+
+    if (meteor.y > canvas.height + 100) {
+        meteors.splice(i, 1);
+        continue;
+    }
+
+    let distance = Math.hypot(meteor.x - shipX, meteor.y - shipY);
+
+    if (distance < meteor.size + 25 * GAME_SCALE && !gameOver) {
+        let meteorSize = meteor.size;
+        let isDanger = meteor.danger;
+        meteors.splice(i, 1);
+
+        if (meteorSize >= 60) {
+            takeDamage(lives);
+        } else if (meteorSize >= 35) {
+            if (Math.random() < 0.5) takeDamage(1);
+        } else {
+            if (isDanger && Math.random() < 0.5) takeDamage(0.5);
+        }
+        continue;
+    }
+
+    ctx.save();
+    ctx.translate(meteor.x, meteor.y);
+    ctx.rotate(meteor.angle);
+    ctx.fillStyle = "#444";
+    ctx.beginPath();
+
+    meteor.shape.forEach((p, index) => {
+        let x = Math.cos(p.angle) * p.radius;
+        let y = Math.sin(p.angle) * p.radius;
+        if (index === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    });
+
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+
+// =====================
+// TIROS DOS INIMIGOS E BOSSES
+// =====================
+
+for (let i = enemyBullets.length - 1; i >= 0; i--) {
+    let shot = enemyBullets[i];
+
+    if (shot.isBoss800Shot || shot.isUranusShot) {
+        shot.y += shot.vy;
+        if (shot.vx) shot.x += shot.vx;
+    } else if (shot.homing) {
+        let dx = shipX - shot.x;
+        let dy = shipY - shot.y;
+        let dist = Math.hypot(dx, dy);
+
+        shot.vx += (dx / dist) * 0.03;
+        shot.vy += (dy / dist) * 0.03;
+
+        shot.x += shot.vx;
+        shot.y += shot.vy;
+    } else {
+        shot.x += shot.vx;
+        shot.y += shot.vy;
+    }
+
+    ctx.fillStyle = shot.isUranusShot ? "#22d3ee" : (shot.isBoss800Shot ? "#38bdf8" : "orange");
+    ctx.beginPath();
+    ctx.arc(shot.x, shot.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    let hit = Math.hypot(shot.x - shipX, shot.y - shipY);
+
+    if (hit < 25 * GAME_SCALE && !gameOver) {
+        let isBossShot = shot.isBoss800Shot;
+        enemyBullets.splice(i, 1);
+        
+        if (isBossShot) {
+            applyFreeze(0.20, 300);
+        }
+        takeDamage(1);
+        continue;
+    }
+
+    if (shot.y > canvas.height || shot.x < 0 || shot.x > canvas.width) {
+        enemyBullets.splice(i, 1);
+    }
+}
+
+
+// =====================
+// RAJADAS DE VENTO (URANUS BOSS)
+// =====================
+
+for (let i = windBursts.length - 1; i >= 0; i--) {
+    let wind = windBursts[i];
+    wind.y += wind.vy;
+    wind.x += Math.sin(wind.y * 0.02) * 2; // zigue-zague, deixa o desvio menos previsível
+    wind.rotation += wind.spin;
+
+    ctx.save();
+    ctx.translate(wind.x, wind.y);
+
+    // Nuvem/base do tornado (gradiente radial, mais claro no centro)
+    let grad = ctx.createRadialGradient(0, 0, wind.size * 0.08, 0, 0, wind.size);
+    grad.addColorStop(0, "rgba(224, 250, 255, 0.9)");
+    grad.addColorStop(0.6, "rgba(103, 232, 249, 0.55)");
+    grad.addColorStop(1, "rgba(14, 116, 144, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, wind.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Braços em espiral, girando (efeito de vórtice/tornado)
+    ctx.rotate(wind.rotation);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.lineWidth = Math.max(2, wind.size * 0.09);
+    ctx.lineCap = "round";
+    for (let arm = 0; arm < 3; arm++) {
+        ctx.save();
+        ctx.rotate((Math.PI * 2 / 3) * arm);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(wind.size * 0.55, -wind.size * 0.15, wind.size * 0.85, wind.size * 0.35);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Núcleo brilhante do tornado
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(0, 0, wind.size * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    let hit = Math.hypot(wind.x - shipX, wind.y - shipY);
+    if (hit < wind.size + 15 && !gameOver) {
+        windBursts.splice(i, 1);
+        takeDamage(3);
+        continue;
+    }
+
+    if (wind.y > canvas.height + 50) {
+        windBursts.splice(i, 1);
+    }
+}
+
+
+// =====================
+// VÓRTICE CARREGADO (ATAQUE ESPECIAL DO URANUS BOSS)
+// =====================
+
+for (let i = chargedVortices.length - 1; i >= 0; i--) {
+    let v = chargedVortices[i];
+    v.x += v.vx;
+    v.y += v.vy;
+    v.spinPhase += 0.15;
+
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    ctx.rotate(v.rotation);
+
+    // Corpo do funil (triângulo invertido: largo em cima, afunilando pra baixo)
+    let grad = ctx.createLinearGradient(0, -v.size, 0, v.size);
+    grad.addColorStop(0, "rgba(196, 181, 253, 0.9)");
+    grad.addColorStop(1, "rgba(76, 29, 149, 0.95)");
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = "#ede9fe";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-v.size * 0.55, -v.size * 0.7);
+    ctx.lineTo(v.size * 0.55, -v.size * 0.7);
+    ctx.lineTo(0, v.size * 0.9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Textura em espiral dentro do funil (linhas girando, dando sensação de furacão)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.lineWidth = 1.5;
+    for (let l = 0; l < 3; l++) {
+        let t = l / 3;
+        let yTop = -v.size * 0.6 + t * v.size * 1.3;
+        let widthAtY = v.size * 0.5 * (1 - t * 0.85);
+        ctx.beginPath();
+        ctx.moveTo(-widthAtY, yTop);
+        ctx.quadraticCurveTo(0, yTop + Math.sin(v.spinPhase + l) * 4, widthAtY, yTop);
+        ctx.stroke();
+    }
+
+    ctx.restore();
+
+    let hit = Math.hypot(v.x - shipX, v.y - shipY);
+    if (hit < v.size * 0.5 + 15 && !gameOver) {
+        chargedVortices.splice(i, 1);
+        takeDamage(5);
+        continue;
+    }
+
+    if (v.y > canvas.height + 60 || v.y < -60 || v.x < -60 || v.x > canvas.width + 60) {
+        chargedVortices.splice(i, 1);
+    }
+}
+
+
+// =====================
+// LASCAS DE IMPACTO NOS BOSSES
+// =====================
+
+for (let i = hitDebris.length - 1; i >= 0; i--) {
+    let p = hitDebris[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vx *= 0.94;
+    p.vy *= 0.94;
+    p.life--;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    if (p.life <= 0) {
+        hitDebris.splice(i, 1);
+    }
+}
+
+
+// =====================
+// FOGUETES DE GELO (JUPITER BOSS)
+// =====================
+
+for (let i = iceRockets.length - 1; i >= 0; i--) {
+    let rocket = iceRockets[i];
+
+    let dx = shipX - rocket.x;
+    let dy = shipY - rocket.y;
+    let dist = Math.hypot(dx, dy);
+
+    rocket.vx += (dx / dist) * 0.15;
+    rocket.vy += (dy / dist) * 0.15;
+
+    let curSpeed = Math.hypot(rocket.vx, rocket.vy);
+    rocket.vx = (rocket.vx / curSpeed) * rocket.speed;
+    rocket.vy = (rocket.vy / curSpeed) * rocket.speed;
+
+    rocket.x += rocket.vx;
+    rocket.y += rocket.vy;
+
+    rocket.trail.push({ x: rocket.x, y: rocket.y, r: Math.random() * 6 + 3, alpha: 0.9 });
+    if (rocket.trail.length > 20) rocket.trail.shift();
+
+    rocket.trail.forEach(t => {
+        ctx.fillStyle = `rgba(186, 230, 253, ${t.alpha})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        t.alpha -= 0.04;
+    });
+
+    ctx.save();
+    ctx.translate(rocket.x, rocket.y);
+    let angle = Math.atan2(rocket.vy, rocket.vx) + Math.PI / 2;
+    ctx.rotate(angle);
+
+    ctx.shadowColor = "#38bdf8";
+    ctx.shadowBlur = 12;
+
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(-6, -10, 12, 20);
+
+    ctx.fillStyle = "#bae6fd";
+    ctx.fillRect(-3, -6, 6, 12);
+
+    ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath();
+    ctx.moveTo(0, -22);
+    ctx.lineTo(6, -10);
+    ctx.lineTo(-6, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#0369a1";
+    ctx.beginPath();
+    ctx.moveTo(-6, 2);
+    ctx.lineTo(-12, 12);
+    ctx.lineTo(-6, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(6, 2);
+    ctx.lineTo(12, 12);
+    ctx.lineTo(6, 10);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.arc(0, 12, 4 + Math.random() * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    if (rocket.hp > 1) {
+        ctx.fillStyle = "rgba(0,0,0,0.5)";
+        ctx.fillRect(rocket.x - 12, rocket.y - 28, 24, 4);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(rocket.x - 12, rocket.y - 28, (24 / rocket.maxHp) * rocket.hp, 4);
+    }
+
+    let hit = Math.hypot(rocket.x - shipX, rocket.y - shipY);
+    if (hit < 25 * GAME_SCALE && !gameOver) {
+        iceRockets.splice(i, 1);
+        applyFreeze(0.80, 300);
+        takeDamage(2);
+    }
+}
+
+
+// =====================
+// ONDAS CONGELANTES
+// =====================
+
+for (let i = freezeWaves.length - 1; i >= 0; i--) {
+    let w = freezeWaves[i];
+    w.r += w.speed;
+    w.alpha -= 0.008; // Ajustado para durar até cobrir a tela inteira
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(56, 189, 248, ${Math.max(0, w.alpha)})`;
+    ctx.lineWidth = 14;
+    ctx.beginPath();
+    ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!w.hasHitPlayer && !gameOver) {
+        let distToPlayer = Math.hypot(shipX - w.x, shipY - w.y);
+        if (Math.abs(distToPlayer - w.r) < 25) {
+            w.hasHitPlayer = true;
+            applyFreeze(0.80, 350);
+
+            // A onda congelante do boss é forte demais: mesmo bloqueando o
+            // congelamento de graça, o combo amarelo se esgota ao segurá-la
+            if (comboShield) {
+                comboShield = false;
+                thermalShield = false;
+                thermalShieldTimer = 0;
+                shieldCharges = 0;
+            }
+        }
+    }
+
+    if (w.alpha <= 0 || w.r > w.maxR) {
+        freezeWaves.splice(i, 1);
+    }
+}
+
+
+// =====================
+// TIROS DA NAVE
+// =====================
+
+ctx.fillStyle = "yellow";
+
+for (let i = bullets.length - 1; i >= 0; i--) {
+    let bullet = bullets[i];
+    bullet.x += bullet.vx;
+    bullet.y += bullet.vy;
+
+    ctx.fillRect(bullet.x - 2, bullet.y, 4, 15);
+
+    let bulletHitRocket = false;
+    for (let r = iceRockets.length - 1; r >= 0; r--) {
+        let rocket = iceRockets[r];
+        if (Math.hypot(bullet.x - rocket.x, bullet.y - rocket.y) < 18) {
+            rocket.hp--;
+            bullets.splice(i, 1);
+            bulletHitRocket = true;
+            if (rocket.hp <= 0) {
+                iceRockets.splice(r, 1);
+            }
+            break;
+        }
+    }
+    if (bulletHitRocket) continue;
+
+    let bulletHitVortex = false;
+    for (let v = windBursts.length - 1; v >= 0; v--) {
+        let vortexShot = windBursts[v];
+        if (Math.hypot(bullet.x - vortexShot.x, bullet.y - vortexShot.y) < vortexShot.size) {
+            vortexShot.hp--;
+            bullets.splice(i, 1);
+            bulletHitVortex = true;
+            if (vortexShot.hp <= 0) {
+                windBursts.splice(v, 1);
+            }
+            break;
+        }
+    }
+    if (bulletHitVortex) continue;
+
+    if (boss.active && !boss.entering && bullet.x > boss.x && bullet.x < boss.x + boss.width &&
+        bullet.y > boss.y && bullet.y < boss.y + boss.height) {
+        boss.hp--;
+        spawnHitDebris(bullet.x, bullet.y, ["#d2b48c", "#f0e68c", "#8b6914"]);
+        bullets.splice(i, 1);
+        if (boss.hp <= 0) {
+            boss.active = false;
+            boss.dying = true; 
+            boss.deathTimer = 0;
+            boss200Defeated = true;
+            enemyBullets = []; 
+        }
+        continue;
+    }
+
+    if (boss800.active && !boss800.entering && bullet.x > boss800.x - boss800.width / 2 && bullet.x < boss800.x + boss800.width / 2 &&
+        bullet.y > boss800.y - boss800.height / 2 && bullet.y < boss800.y + boss800.height / 2) {
+        boss800.hp--;
+        spawnHitDebris(bullet.x, bullet.y, ["#38bdf8", "#e0f2fe", "#0284c7"]);
+        bullets.splice(i, 1);
+        if (boss800.hp <= 0) {
+            boss800.active = false;
+            boss800.dying = true;
+            boss800.deathTimer = 0;
+            boss800Defeated = true;
+            enemyBullets = [];
+            createFreezeWave(boss800.x, boss800.y);
+        }
+        continue;
+    }
+
+    if (boss1400.active && !boss1400.entering && bullet.x > boss1400.x - boss1400.width / 2 && bullet.x < boss1400.x + boss1400.width / 2 &&
+        bullet.y > boss1400.y - boss1400.height / 2 && bullet.y < boss1400.y + boss1400.height / 2) {
+        boss1400.hp--;
+        spawnHitDebris(bullet.x, bullet.y, ["#c4b5fd", "#a78bfa", "#ede9fe"]);
+        bullets.splice(i, 1);
+        if (boss1400.hp <= 0) {
+            boss1400.active = false;
+            boss1400.dying = true;
+            boss1400.deathTimer = 0;
+            boss1400Defeated = true;
+            enemyBullets = [];
+            windBursts = [];
+        }
+        continue;
+    }
+
+    for (let j = enemies.length - 1; j >= 0; j--) {
+        let enemy = enemies[j];
+        let hit = Math.hypot(bullet.x - enemy.x, bullet.y - enemy.y);
+
+        if (hit < enemy.size) {
+            enemy.life--;
+            bullets.splice(i, 1);
+
+            if (enemy.life <= 0) {
+                score += enemy.type === "yellow" ? 10 : 5; sfxExplosion();
+                totalEnemiesKilled++;
+                    bombKillCounter++;
+                dropThermalBoxIfMinion(enemy);
+                enemies.splice(j, 1);
+            }
+            break;
+        }
+    }
+
+    for (let j = meteors.length - 1; j >= 0; j--) {
+        let meteor = meteors[j];
+        let hit = Math.hypot(bullet.x - meteor.x, meteor.y - bullet.y);
+
+        if (hit < meteor.size && (meteor.size >= 60 || meteor.danger)) {
+            if (meteor.size >= 60) {
+                addMeteor(meteor.x, meteor.y, 35 * GAME_SCALE);
+                addMeteor(meteor.x, meteor.y, 35 * GAME_SCALE);
+            }
+
+            score++;
+            meteors.splice(j, 1);
+            bullets.splice(i, 1);
+            break;
+        }
+    }
+
+    if (bullet.y < 0 || bullet.x < 0 || bullet.x > canvas.width) {
+        bullets.splice(i, 1);
+    }
+}
+
+
+// =====================
+// FOGUETES TELEGUIADOS DO JOGADOR
+// =====================
+
+for (let i = homingRockets.length - 1; i >= 0; i--) {
+    let rocket = homingRockets[i];
+
+    let closestTarget = null;
+    let minDist = 9999;
+
+    let vortexShots = windBursts;
+
+    if (iceRockets.length > 0 || vortexShots.length > 0) {
+        iceRockets.forEach(r => {
+            let d = Math.hypot(r.x - rocket.x, r.y - rocket.y);
+            if (d < minDist) {
+                minDist = d;
+                closestTarget = { x: r.x, y: r.y, obj: r, type: "iceRocket" };
+            }
+        });
+        vortexShots.forEach(v => {
+            let d = Math.hypot(v.x - rocket.x, v.y - rocket.y);
+            if (d < minDist) {
+                minDist = d;
+                closestTarget = { x: v.x, y: v.y, obj: v, type: "vortexShot" };
+            }
+        });
+    } else if (boss1400.active) {
+        closestTarget = { x: boss1400.x, y: boss1400.y, type: "boss1400" };
+    } else if (boss800.active) {
+        closestTarget = { x: boss800.x, y: boss800.y, type: "boss800" };
+    } else if (boss.active) {
+        closestTarget = { x: boss.x + boss.width / 2, y: boss.y + boss.height / 2, type: "boss" };
+    } else {
+        enemies.forEach(e => {
+            let d = Math.hypot(e.x - rocket.x, e.y - rocket.y);
+            if (d < minDist) {
+                minDist = d;
+                closestTarget = { x: e.x, y: e.y, obj: e, type: "enemy" };
+            }
+        });
+
+        meteors.forEach(m => {
+            if (m.size >= 35 || m.danger) {
+                let d = Math.hypot(m.x - rocket.x, m.y - rocket.y);
+                if (d < minDist) {
+                    minDist = d;
+                    closestTarget = { x: m.x, y: m.y, obj: m, type: "meteor" };
+                }
+            }
+        });
+    }
+
+    if (closestTarget) {
+        let dx = closestTarget.x - rocket.x;
+        let dy = closestTarget.y - rocket.y;
+        let dist = Math.hypot(dx, dy);
+
+        rocket.vx += (dx / dist) * 0.6;
+        rocket.vy += (dy / dist) * 0.6;
+
+        let curSpeed = Math.hypot(rocket.vx, rocket.vy);
+        rocket.vx = (rocket.vx / curSpeed) * rocket.speed;
+        rocket.vy = (rocket.vy / curSpeed) * rocket.speed;
+    } else {
+        rocket.vy = -rocket.speed;
+        rocket.vx = 0;
+    }
+
+    rocket.x += rocket.vx;
+    rocket.y += rocket.vy;
+
+    ctx.save();
+    ctx.translate(rocket.x, rocket.y);
+    let angle = Math.atan2(rocket.vy, rocket.vx) + Math.PI / 2;
+    ctx.rotate(angle);
+
+    let flameColor = rocket.isPermanent ? "#c084fc" : "orange";
+    let flameCoreColor = rocket.isPermanent ? "#facc15" : "yellow";
+    let bodyColor = rocket.isPermanent ? "#581c87" : "#d1d5db";
+    let tipColor = rocket.isPermanent ? "#facc15" : "#ef4444";
+    let finColor = rocket.isPermanent ? "#c084fc" : "#9ca3af";
+
+    ctx.fillStyle = flameColor;
+    ctx.beginPath();
+    ctx.arc(0, 18, 5 + Math.random() * 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = flameCoreColor;
+    ctx.beginPath();
+    ctx.arc(0, 15, 3 + Math.random() * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = bodyColor;
+    ctx.fillRect(-5, -12, 10, 24);
+
+    ctx.fillStyle = tipColor;
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(5, -12);
+    ctx.lineTo(-5, -12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = finColor;
+    ctx.beginPath();
+    ctx.moveTo(-5, 4);
+    ctx.lineTo(-9, 12);
+    ctx.lineTo(-5, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(5, 4);
+    ctx.lineTo(9, 12);
+    ctx.lineTo(5, 12);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    let hitSomething = false;
+
+    for (let r = iceRockets.length - 1; r >= 0; r--) {
+        let iceR = iceRockets[r];
+        if (Math.hypot(rocket.x - iceR.x, rocket.y - iceR.y) < 22) {
+            ctx.save();
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc((rocket.x + iceR.x) / 2, (rocket.y + iceR.y) / 2, 20, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc((rocket.x + iceR.x) / 2, (rocket.y + iceR.y) / 2, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            iceRockets.splice(r, 1);
+            hitSomething = true;
+            break;
+        }
+    }
+
+    if (!hitSomething) {
+        for (let v = windBursts.length - 1; v >= 0; v--) {
+            let vortexShot = windBursts[v];
+            if (Math.hypot(rocket.x - vortexShot.x, rocket.y - vortexShot.y) < vortexShot.size) {
+                ctx.save();
+                ctx.fillStyle = "#c4b5fd";
+                ctx.beginPath();
+                ctx.arc((rocket.x + vortexShot.x) / 2, (rocket.y + vortexShot.y) / 2, 20, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc((rocket.x + vortexShot.x) / 2, (rocket.y + vortexShot.y) / 2, 10, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                windBursts.splice(v, 1);
+                hitSomething = true;
+                break;
+            }
+        }
+    }
+
+    if (!hitSomething && boss1400.active && !boss1400.entering && Math.hypot(rocket.x - boss1400.x, rocket.y - boss1400.y) < 50) {
+        boss1400.hp -= rocket.damage;
+        spawnHitDebris(rocket.x, rocket.y, ["#c4b5fd", "#a78bfa", "#ede9fe"]);
+        hitSomething = true;
+        if (boss1400.hp <= 0) {
+            boss1400.active = false;
+            boss1400.dying = true;
+            boss1400.deathTimer = 0;
+            boss1400Defeated = true;
+            enemyBullets = [];
+            windBursts = [];
+        }
+    }
+
+    if (!hitSomething && boss800.active && !boss800.entering && Math.hypot(rocket.x - boss800.x, rocket.y - boss800.y) < 50) {
+        boss800.hp -= rocket.damage;
+        spawnHitDebris(rocket.x, rocket.y, ["#38bdf8", "#e0f2fe", "#0284c7"]);
+        hitSomething = true;
+        if (boss800.hp <= 0) {
+            boss800.active = false;
+            boss800.dying = true;
+            boss800.deathTimer = 0;
+            boss800Defeated = true;
+            enemyBullets = [];
+            createFreezeWave(boss800.x, boss800.y);
+        }
+    }
+
+    if (!hitSomething && boss.active && !boss.entering && Math.hypot(rocket.x - (boss.x + boss.width / 2), rocket.y - (boss.y + boss.height / 2)) < 50) {
+        boss.hp -= rocket.damage;
+        spawnHitDebris(rocket.x, rocket.y, ["#d2b48c", "#f0e68c", "#8b6914"]);
+        hitSomething = true;
+        if (boss.hp <= 0) {
+            boss.active = false;
+            boss.dying = true;
+            boss.deathTimer = 0;
+            boss200Defeated = true;
+            enemyBullets = [];
+        }
+    }
+
+    if (!hitSomething) {
+        for (let j = enemies.length - 1; j >= 0; j--) {
+            let enemy = enemies[j];
+            if (Math.hypot(rocket.x - enemy.x, rocket.y - enemy.y) < enemy.size + 10) {
+                enemy.life -= rocket.damage;
+                hitSomething = true;
+                if (enemy.life <= 0) {
+                    score += enemy.type === "yellow" ? 10 : 5; sfxExplosion();
+                totalEnemiesKilled++;
+                    bombKillCounter++;
+                    dropThermalBoxIfMinion(enemy);
+                    enemies.splice(j, 1);
+                }
+                break;
+            }
+        }
+    }
+
+    if (!hitSomething) {
+        for (let j = meteors.length - 1; j >= 0; j--) {
+            let meteor = meteors[j];
+            if (Math.hypot(rocket.x - meteor.x, rocket.y - meteor.y) < meteor.size + 10) {
+                if (meteor.size >= 60) {
+                    addMeteor(meteor.x, meteor.y, 35 * GAME_SCALE);
+                    addMeteor(meteor.x, meteor.y, 35 * GAME_SCALE);
+                }
+                score++;
+                meteors.splice(j, 1);
+                hitSomething = true;
+                break;
+            }
+        }
+    }
+
+    if (hitSomething || rocket.y < -30 || rocket.x < -30 || rocket.x > canvas.width + 30 || rocket.y > canvas.height + 30) {
+        homingRockets.splice(i, 1);
+    }
+}
+
+
+// =====================
+// CAIXAS METÁLICAS
+// =====================
+
+if (score - lastHeartScore >= 70) {
+    lastHeartScore = Math.floor(score / 70) * 70;
+    addHeartBox();
+}
+
+for (let i = heartBoxes.length - 1; i >= 0; i--) {
+    let box = heartBoxes[i];
+    box.y += box.speedY;
+    box.angle += 0.04;
+    let currentX = box.x + Math.sin(box.angle) * 25;
+
+    drawMetallicBox(currentX, box.y, "#831843", "#f43f5e", "heart");
+
+    let hit = Math.hypot(currentX - shipX, box.y - shipY);
+
+    if (hit < 35 * GAME_SCALE && !gameOver) {
+        if (lives < maxLives) {
+            lives = Math.min(maxLives, lives + 1);
+        } else if (maxLives < 10) {
+            maxLives++;
+            lives++;
+        } else {
+            grantBlueShield(25);
+        }
+
+        heartBoxes.splice(i, 1);
+        sfxPickup();
+        continue;
+    }
+
+    if (box.y > canvas.height + 50) heartBoxes.splice(i, 1);
+}
+
+if (score - lastShieldBoxScore >= 65) {
+    lastShieldBoxScore = Math.floor(score / 65) * 65;
+    addShieldBox();
+}
+
+for (let i = shieldBoxes.length - 1; i >= 0; i--) {
+    let box = shieldBoxes[i];
+    box.y += box.speedY;
+    box.angle += 0.04;
+    let currentX = box.x + Math.sin(box.angle) * 25;
+
+    drawMetallicBox(currentX, box.y, "#0055aa", "#00d2ff", "shield");
+
+    let hit = Math.hypot(currentX - shipX, box.y - shipY);
+
+    if (hit < 35 * GAME_SCALE && !gameOver) {
+        grantBlueShield(10);
+
+        shieldBoxes.splice(i, 1);
+        sfxPickup();
+        continue;
+    }
+
+    if (box.y > canvas.height + 50) shieldBoxes.splice(i, 1);
+}
+
+for (let i = doubleShotBoxes.length - 1; i >= 0; i--) {
+    let box = doubleShotBoxes[i];
+    box.y += box.speedY;
+    box.angle += 0.04;
+    let currentX = box.x + Math.sin(box.angle) * 25;
+
+    drawMetallicBox(currentX, box.y, "#aa1111", "#ffaa00", "2x");
+
+    let hit = Math.hypot(currentX - shipX, box.y - shipY);
+
+    if (hit < 35 * GAME_SCALE && !gameOver) {
+        doubleShotTimer = 600;
+        doubleShotBoxes.splice(i, 1);
+        sfxPickup();
+        continue;
+    }
+
+    if (box.y > canvas.height + 50) doubleShotBoxes.splice(i, 1);
+}
+
+for (let i = homingRocketBoxes.length - 1; i >= 0; i--) {
+    let box = homingRocketBoxes[i];
+    box.y += box.speedY;
+    box.angle += 0.04;
+    let currentX = box.x + Math.sin(box.angle) * 25;
+
+    drawMetallicBox(currentX, box.y, "#581c87", "#c084fc", "rocket");
+
+    let hit = Math.hypot(currentX - shipX, box.y - shipY);
+
+    if (hit < 35 * GAME_SCALE && !gameOver) {
+        homingRocketTimer = 1200;
+        rocketCooldown = 300;
+
+        homingRocketBoxes.splice(i, 1);
+        sfxPickup();
+        continue;
+    }
+
+    if (box.y > canvas.height + 50) homingRocketBoxes.splice(i, 1);
+}
+
+// Caixa especial (drop do boss800): teleguiado permanente — chamativa, fica parada piscando
+for (let i = permanentRocketBoxes.length - 1; i >= 0; i--) {
+    let box = permanentRocketBoxes[i];
+    box.pulse += 0.06;
+
+    let glow = 30 + Math.sin(box.pulse) * 10;
+
+    ctx.save();
+    ctx.globalAlpha = 0.35 + Math.sin(box.pulse) * 0.15;
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(box.x, box.y, glow, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(box.x, box.y);
+    ctx.rotate(Math.sin(box.pulse * 0.5) * 0.15);
+
+    ctx.fillStyle = "#581c87";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-25, -25, 50, 50, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#c084fc";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-19, -19, 38, 38);
+
+    ctx.fillStyle = "#facc15";
+    ctx.font = "bold 26px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("★", 0, 1);
+
+    ctx.restore();
+
+    let hit = Math.hypot(box.x - shipX, box.y - shipY);
+    if (hit < 40 && !gameOver) {
+        hasPermanentRocket = true;
+        sfxPowerup();
+        permanentRocketCooldown = 60;
+        permanentRocketBoxes.splice(i, 1);
+        continue;
+    }
+}
+
+// Caixa especial (drop do boss1400): bomba que limpa a tela
+for (let i = bombBoxes.length - 1; i >= 0; i--) {
+    let box = bombBoxes[i];
+    box.pulse += 0.06;
+
+    let glow = 30 + Math.sin(box.pulse) * 10;
+
+    ctx.save();
+    ctx.globalAlpha = 0.35 + Math.sin(box.pulse) * 0.15;
+    ctx.fillStyle = "#f97316";
+    ctx.beginPath();
+    ctx.arc(box.x, box.y, glow, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(box.x, box.y);
+    ctx.rotate(Math.sin(box.pulse * 0.5) * 0.15);
+
+    ctx.fillStyle = "#7c2d12";
+    ctx.strokeStyle = "#f97316";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-25, -25, 50, 50, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#fdba74";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-19, -19, 38, 38);
+
+    ctx.fillStyle = "#fdba74";
+    ctx.font = "bold 24px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("💥", 0, 1);
+
+    ctx.restore();
+
+    let hitB = Math.hypot(box.x - shipX, box.y - shipY);
+    if (hitB < 40 && !gameOver) {
+        hasBomb = true;
+        sfxPowerup();
+        bombCharges = Math.min(2, bombCharges + 1);
+        bombBoxes.splice(i, 1);
+        continue;
+    }
+}
+
+// Caixa especial (drop do boss200): nave-escolta
+for (let i = escortBoxes.length - 1; i >= 0; i--) {
+    let box = escortBoxes[i];
+    box.pulse += 0.06;
+
+    let glow = 30 + Math.sin(box.pulse) * 10;
+
+    ctx.save();
+    ctx.globalAlpha = 0.35 + Math.sin(box.pulse) * 0.15;
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.arc(box.x, box.y, glow, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(box.x, box.y);
+    ctx.rotate(Math.sin(box.pulse * 0.5) * 0.15);
+
+    ctx.fillStyle = "#0e4a5c";
+    ctx.strokeStyle = "#67e8f9";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(-25, -25, 50, 50, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.strokeStyle = "#a5f3fc";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(-19, -19, 38, 38);
+
+    ctx.strokeStyle = "#e0f7ff";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 12, 5, 0.4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#67e8f9";
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+    let hitE = Math.hypot(box.x - shipX, box.y - shipY);
+    if (hitE < 40 && !gameOver) {
+        hasEscort = true;
+        sfxPowerup();
+        escortBoxes.splice(i, 1);
+        continue;
+    }
+}
+
+for (let i = thermalShieldBoxes.length - 1; i >= 0; i--) {
+    let box = thermalShieldBoxes[i];
+    box.y += box.speedY;
+    box.angle += 0.04;
+    let currentX = box.x + Math.sin(box.angle) * 25;
+
+    drawMetallicBox(currentX, box.y, "#7c2d12", "#f97316", "thermal");
+
+    let hit = Math.hypot(currentX - shipX, box.y - shipY);
+
+    if (hit < 35 * GAME_SCALE && !gameOver) {
+        if (hasShield) {
+            hasShield = false;
+            comboShield = true;
+            shieldCharges = 3;
+        } else if (comboShield) {
+            shieldCharges = 3; // já combinado: recarrega
+        } else {
+            thermalShieldTimer = 900;
+        }
+        thermalShield = true;
+        freezeTimer = 0;
+        freezeIntensity = 0;
+        thermalShieldBoxes.splice(i, 1);
+        sfxPickup();
+        continue;
+    }
+
+    if (box.y > canvas.height + 50) thermalShieldBoxes.splice(i, 1);
+}
+
+
+// =====================
+// NAVE E CAMPO DE FORÇA
+// =====================
+
+if (!gameOver) {
+    if (comboShield) {
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(shipX, shipY + 25, 54 * GAME_SCALE, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(Math.max(0, Math.ceil(shieldCharges)), shipX, shipY - 40);
+        ctx.restore();
+    } else if (thermalShield) {
+        ctx.save();
+        ctx.strokeStyle = "#ef4444";
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(shipX, shipY + 25, 52 * GAME_SCALE, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    } else if (hasShield) {
+        ctx.save();
+        ctx.strokeStyle = "#00ffff";
+        ctx.fillStyle = "rgba(0, 255, 255, 0.25)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(shipX, shipY + 25, 48 * GAME_SCALE, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(shipX, shipY);
+    ctx.scale(GAME_SCALE, GAME_SCALE);
+
+    let frozen = freezeTimer > 0;
+
+    // Sombra projetada por baixo do corpo (dá sensação de profundidade)
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = "#000000";
+    ctx.beginPath();
+    ctx.moveTo(4, 4);
+    ctx.lineTo(-6, 22);
+    ctx.lineTo(-14, 42);
+    ctx.lineTo(4, 54);
+    ctx.lineTo(22, 42);
+    ctx.lineTo(14, 22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Chamas do motor (com gradiente, formato alongado e tremulação)
+    let flicker = 0.8 + Math.random() * 0.4;
+    let wobble = (Math.random() - 0.5) * 5;
+
+    let flameOuter = ctx.createRadialGradient(wobble * 0.3, 52, 1, wobble * 0.3, 58, 15 * flicker);
+    flameOuter.addColorStop(0, "#fff7cc");
+    flameOuter.addColorStop(0.4, "orange");
+    flameOuter.addColorStop(1, "rgba(255,100,0,0)");
+    ctx.fillStyle = flameOuter;
+    ctx.beginPath();
+    ctx.moveTo(wobble * 0.5, 48);
+    ctx.quadraticCurveTo(9 + wobble, 56, 3 + wobble * 1.5, 62 + 7 * flicker);
+    ctx.quadraticCurveTo(0, 70 + 9 * flicker, -3 + wobble * 1.5, 62 + 7 * flicker);
+    ctx.quadraticCurveTo(-9 + wobble, 56, -wobble * 0.5, 48);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.ellipse(wobble * 0.5, 51 + 2 * flicker, 4 * flicker, 6 + 4 * flicker, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fff7cc";
+    ctx.beginPath();
+    ctx.arc(wobble * 0.3, 49, 2 * flicker, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Corpo principal — gradiente (luz vindo da esquerda) + textura de painel por cima
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, 18);
+    ctx.lineTo(-18, 38);
+    ctx.lineTo(0, 50);
+    ctx.lineTo(18, 38);
+    ctx.lineTo(10, 18);
+    ctx.closePath();
+    ctx.clip();
+
+    let bodyGrad = ctx.createLinearGradient(-18, 0, 18, 0);
+    if (frozen) {
+        bodyGrad.addColorStop(0, "#dbeafe");
+        bodyGrad.addColorStop(0.5, "#93c5fd");
+        bodyGrad.addColorStop(1, "#1d4ed8");
+    } else {
+        bodyGrad.addColorStop(0, "#7dd3fc");
+        bodyGrad.addColorStop(0.5, "#00bfff");
+        bodyGrad.addColorStop(1, "#075985");
+    }
+    ctx.fillStyle = bodyGrad;
+    ctx.fillRect(-20, -5, 40, 60);
+
+    // Linha de painel central + costelas diagonais
+    ctx.strokeStyle = "rgba(7, 89, 133, 0.55)";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, 4);
+    ctx.lineTo(0, 46);
+    ctx.moveTo(-10, 18);
+    ctx.lineTo(-4, 26);
+    ctx.moveTo(10, 18);
+    ctx.lineTo(4, 26);
+    ctx.stroke();
+
+    // Brilho especular (reflexo de luz no lado esquerdo do casco)
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.ellipse(-7, 20, 3.5, 16, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.restore();
+
+    // Contorno reforçado do corpo
+    ctx.strokeStyle = frozen ? "#bfdbfe" : "#7dd3fc";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-10, 18);
+    ctx.lineTo(-18, 38);
+    ctx.lineTo(0, 50);
+    ctx.lineTo(18, 38);
+    ctx.lineTo(10, 18);
+    ctx.closePath();
+    ctx.stroke();
+
+    // Asas — gradiente próprio (borda mais clara, base mais escura)
+    let wingGradL = ctx.createLinearGradient(-40, 30, -12, 35);
+    wingGradL.addColorStop(0, frozen ? "#1d4ed8" : "#075985");
+    wingGradL.addColorStop(1, frozen ? "#93c5fd" : "#38bdf8");
+    ctx.fillStyle = wingGradL;
+    ctx.beginPath();
+    ctx.moveTo(-8, 18);
+    ctx.lineTo(-40, 30);
+    ctx.lineTo(-12, 35);
+    ctx.closePath();
+    ctx.fill();
+
+    let wingGradR = ctx.createLinearGradient(40, 30, 12, 35);
+    wingGradR.addColorStop(0, frozen ? "#1d4ed8" : "#075985");
+    wingGradR.addColorStop(1, frozen ? "#93c5fd" : "#38bdf8");
+    ctx.fillStyle = wingGradR;
+    ctx.beginPath();
+    ctx.moveTo(8, 18);
+    ctx.lineTo(40, 30);
+    ctx.lineTo(12, 35);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cabine (gradiente radial, parece vidro/canopy)
+    let cockpitGrad = ctx.createRadialGradient(-2, 12, 1, 0, 15, 7);
+    cockpitGrad.addColorStop(0, "#ffffff");
+    cockpitGrad.addColorStop(1, "#94a3b8");
+    ctx.fillStyle = cockpitGrad;
+    ctx.beginPath();
+    ctx.arc(0, 15, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (frozen && !thermalShield) {
+        ctx.save();
+        ctx.translate(0, 20);
+
+        ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+
+        const iceVertices = [
+            { x: 0, y: -38 },
+            { x: 18, y: -22 },
+            { x: 42, y: -10 },
+            { x: 32, y: 18 },
+            { x: 48, y: 35 },
+            { x: 20, y: 44 },
+            { x: 0, y: 38 },
+            { x: -22, y: 46 },
+            { x: -44, y: 28 },
+            { x: -30, y: 10 },
+            { x: -45, y: -12 },
+            { x: -18, y: -25 }
+        ];
+
+        ctx.beginPath();
+        iceVertices.forEach((v, idx) => {
+            if (idx === 0) ctx.moveTo(v.x, v.y);
+            else ctx.lineTo(v.x, v.y);
+        });
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(224, 242, 254, 0.8)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-15, -10);
+        ctx.lineTo(5, 5);
+        ctx.lineTo(25, -5);
+
+        ctx.moveTo(-5, 12);
+        ctx.lineTo(-22, 25);
+
+        ctx.moveTo(10, 8);
+        ctx.lineTo(18, 30);
+        ctx.stroke();
+
+        ctx.restore();
+    }
+
+    ctx.restore();
+    updateAndDrawEscort();
+} else {
+    ctx.fillStyle = "orange";
+    ctx.beginPath();
+    ctx.arc(shipX, shipY + 30, explosion, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (explosion > 0) explosion -= 0.5;
+
+    ctx.fillStyle = gameWon ? "#22d3ee" : "red";
+    ctx.font = "60px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(gameWon ? "VITÓRIA!" : "GAME OVER", canvas.width / 2, canvas.height / 2 - 80);
+
+    ctx.fillStyle = "white";
+    ctx.font = "35px Arial";
+    ctx.fillText("Score: " + score, canvas.width / 2, canvas.height / 2 - 20);
+
+    ctx.fillStyle = isNewHighScore ? "#facc15" : "#9ca3af";
+    ctx.font = isNewHighScore ? "bold 22px Arial" : "20px Arial";
+    ctx.fillText(isNewHighScore ? "🏆 NOVO RECORDE!" : "Recorde: " + highScore, canvas.width / 2, canvas.height / 2 + 8);
+
+    let btnW = 220;
+    let btnH = 60;
+    let btnX = canvas.width / 2 - btnW / 2;
+    let btnY = canvas.height / 2 + 50;
+
+    ctx.fillStyle = "#0066cc";
+    ctx.fillRect(btnX, btnY, btnW, btnH);
+
+    ctx.fillStyle = "white";
+    ctx.font = "25px Arial";
+    ctx.fillText("RECOMEÇAR", canvas.width / 2, canvas.height / 2 + 88);
+}
+
+
+// =====================
+// UI: VIDAS E PONTOS
+// =====================
+
+let level = Math.floor(score / 100) + 1;
+
+ctx.textAlign = "left";
+for (let i = 0; i < maxLives; i++) {
+    ctx.font = "35px Arial";
+    ctx.fillStyle = i < Math.ceil(lives) ? "red" : "#330000";
+    ctx.fillText("♥", 20 + i * 35, 45);
+}
+
+ctx.fillStyle = "yellow";
+ctx.font = "25px Arial";
+let levelXPos = 20 + maxLives * 35 + 15;
+ctx.fillText("Lvl: " + level, levelXPos, 42);
+
+ctx.fillStyle = "white";
+ctx.font = "25px Arial";
+ctx.fillText("Score: " + score, 20, 85);
+
+ctx.fillStyle = "#facc15";
+ctx.font = "16px Arial";
+ctx.fillText("Recorde: " + highScore, 20, 105);
+
+let uiYOffset = 130;
+if (doubleShotTimer > 0) {
+    ctx.fillStyle = "#ffaa00";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText("⚡ TIRO DUPLO!", 20, uiYOffset);
+    uiYOffset += 25;
+}
+
+if (homingRocketTimer > 0) {
+    ctx.fillStyle = "#c084fc";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText("🚀 FOGUETE TELEGUIADO!", 20, uiYOffset);
+    uiYOffset += 25;
+}
+
+if (comboShield) {
+    ctx.fillStyle = "#facc15";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText("🛡️ ESCUDO REFORÇADO (" + Math.max(0, Math.ceil(shieldCharges)) + ")!", 20, uiYOffset);
+} else if (thermalShield) {
+    ctx.fillStyle = "#ef4444";
+    ctx.font = "bold 18px Arial";
+    ctx.fillText("🔥 ESCUDO TÉRMICO ATIVO!", 20, uiYOffset);
+}
+
+
+// =====================
+// BOTÕES TOUCH
+// =====================
+
+if (!gameOver) {
+    let layout = getControlLayout();
+    let buttonSize = layout.buttonSize;
+
+    ctx.globalAlpha = 0.45;
+
+    ctx.beginPath();
+    ctx.arc(layout.joyBaseX, layout.joyBaseY, layout.joyRadius, 0, Math.PI * 2);
+    ctx.fillStyle = "#555";
+    ctx.fill();
+    ctx.strokeStyle = "#888";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    let knobX = joystick.active ? joystick.knobX : layout.joyBaseX;
+    let knobY = joystick.active ? joystick.knobY : layout.joyBaseY;
+
+    ctx.globalAlpha = joystick.active ? 0.75 : 0.45;
+    ctx.beginPath();
+    ctx.arc(knobX, knobY, buttonSize * 0.65, 0, Math.PI * 2);
+    ctx.fillStyle = "#ccc";
+    ctx.fill();
+
+    ctx.globalAlpha = 0.45;
+
+    ctx.beginPath();
+    ctx.arc(layout.fireX, layout.fireY, buttonSize * 1.2, 0, Math.PI * 2);
+    ctx.fillStyle = fireTouchId !== null ? "#ff3333" : "#aa0000";
+    ctx.fill();
+
+    ctx.save();
+    ctx.fillStyle = "white";
+    ctx.font = (buttonSize * 1.4) + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⊕", layout.fireX, layout.fireY);
+    ctx.restore();
+
+    if (hasBomb) {
+        let bombReady = bombCharges > 0 && bombCooldown <= 0;
+        ctx.beginPath();
+        ctx.arc(layout.bombX, layout.bombY, layout.bombRadius, 0, Math.PI * 2);
+        ctx.fillStyle = bombReady ? "#f97316" : "#5c2d0c";
+        ctx.fill();
+
+        ctx.save();
+        ctx.fillStyle = "white";
+        ctx.font = (buttonSize * 0.9) + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("💥", layout.bombX, layout.bombY);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(bombCharges, layout.bombX, layout.bombY - layout.bombRadius - 6);
+        ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(layout.pauseX, layout.pauseY, buttonSize * 0.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#444";
+    ctx.fill();
+
+    ctx.save();
+    ctx.fillStyle = "white";
+    ctx.font = buttonSize * 0.7 + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("II", layout.pauseX, layout.pauseY);
+    ctx.restore();
+
+    ctx.globalAlpha = 1;
+}
+
+}
+
+
+// =====================
+// DARKEVERS V1.5: SOM, SAVE COM BACKUP, CRÉDITOS
+// Som gerado por WebAudio (sem arquivo externo). Save: recorde
+// (chave antiga spaceShooterHighScore, formato preservado),
+// snapshot da partida e configuração de som, com backup em arquivo.
+// =====================
+
+var DK_SAVE_KEY = "spaceShooterSaveV1";
+var DK_SOUND_KEY = "spaceShooterSound";
+var DK_BACKUP_META_KEY = "spaceShooterUltimoBackup";
+var dkMuted = false;
+var dkMenuOpen = false;
+var dkWasPaused = false;
+var dkContinuePending = false;
+var dkSaveBlocked = false;
+var dkSaveWarned = false;
+
+// ----- Som (WebAudio) -----
+var dkAudio = null, dkMaster = null, dkSfxGain = null, dkMusicGain = null, dkNoiseBuf = null;
+var dkLastSfx = {};
+function dkAudioInit() {
+    if (dkAudio) { try { if (dkAudio.state === "suspended") dkAudio.resume(); } catch (e) {} return; }
+    try {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return; // sem WebAudio: jogo segue mudo, sem quebrar
+        dkAudio = new AC();
+        dkMaster = dkAudio.createGain();
+        dkMaster.gain.value = dkMuted ? 0 : 1;
+        dkMaster.connect(dkAudio.destination);
+        dkSfxGain = dkAudio.createGain(); dkSfxGain.gain.value = 0.55; dkSfxGain.connect(dkMaster);
+        dkMusicGain = dkAudio.createGain(); dkMusicGain.gain.value = 0.11; dkMusicGain.connect(dkMaster);
+        var len = dkAudio.sampleRate;
+        dkNoiseBuf = dkAudio.createBuffer(1, len, dkAudio.sampleRate);
+        var data = dkNoiseBuf.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        if (dkAudio.state === "suspended") dkAudio.resume();
+    } catch (e) { dkAudio = null; }
+}
+function dkTone(freqA, freqB, dur, type, vol, dest, delay) {
+    if (!dkAudio || dkMuted) return;
+    try {
+        var t = dkAudio.currentTime + (delay || 0);
+        var o = dkAudio.createOscillator(), g = dkAudio.createGain();
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freqA, t);
+        if (freqB && freqB !== freqA) o.frequency.exponentialRampToValueAtTime(Math.max(20, freqB), t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(dest || dkSfxGain);
+        o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+}
+function dkNoise(dur, vol, filterFreq, delay) {
+    if (!dkAudio || dkMuted || !dkNoiseBuf) return;
+    try {
+        var t = dkAudio.currentTime + (delay || 0);
+        var src = dkAudio.createBufferSource(); src.buffer = dkNoiseBuf; src.loop = true;
+        var f = dkAudio.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = filterFreq || 900;
+        var g = dkAudio.createGain();
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(dkSfxGain);
+        src.start(t); src.stop(t + dur + 0.02);
+    } catch (e) {}
+}
+function dkThrottle(name, ms) {
+    var now = Date.now();
+    if (dkLastSfx[name] && now - dkLastSfx[name] < ms) return false;
+    dkLastSfx[name] = now; return true;
+}
+function sfxShoot() { if (dkThrottle("shoot", 70)) dkTone(880, 320, 0.07, "square", 0.045); }
+function sfxExplosion() { if (dkThrottle("boom", 90)) { dkNoise(0.22, 0.16, 700); dkTone(160, 50, 0.2, "triangle", 0.12); } }
+function sfxDamage() { if (dkThrottle("dmg", 200)) { dkTone(140, 60, 0.18, "sawtooth", 0.16); dkNoise(0.12, 0.1, 500); } }
+function sfxPickup() { dkTone(660, 660, 0.09, "sine", 0.14); dkTone(990, 990, 0.12, "sine", 0.14, null, 0.08); }
+function sfxPowerup() { [523, 659, 784, 1046].forEach(function (f, i) { dkTone(f, f, 0.14, "triangle", 0.16, null, i * 0.09); }); }
+function sfxRocket() { if (dkThrottle("rocket", 250)) { dkNoise(0.35, 0.1, 1600); dkTone(300, 900, 0.3, "sine", 0.06); } }
+function sfxBomb() { dkNoise(0.9, 0.4, 350); dkTone(90, 32, 0.85, "sine", 0.4); }
+function sfxFreeze() { dkTone(1400, 500, 0.5, "sine", 0.1); dkNoise(0.45, 0.05, 3200); }
+function sfxBossWarn() { [0, 0.22, 0.44].forEach(function (d) { dkTone(196, 196, 0.18, "sawtooth", 0.13, null, d); }); }
+function sfxBossDown() { dkNoise(1.0, 0.35, 500); dkTone(220, 40, 0.9, "triangle", 0.3); [523, 659, 784].forEach(function (f, i) { dkTone(f, f, 0.18, "triangle", 0.13, null, 0.35 + i * 0.13); }); }
+function sfxGameOver() { [392, 330, 262, 196].forEach(function (f, i) { dkTone(f, f, 0.28, "triangle", 0.16, null, i * 0.24); }); }
+function sfxVictory() { [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) { dkTone(f, f, 0.22, "triangle", 0.16, null, i * 0.16); }); }
+// Música ambiente discreta: arpejo grave em lá menor; com chefão, pulso extra.
+var dkMusicStep = 0;
+function dkMusicTick() {
+    if (!dkAudio || dkMuted || paused || gameOver || dkMenuOpen) return;
+    var notes = [110, 130.81, 164.81, 196, 164.81, 130.81, 98, 130.81];
+    var f = notes[dkMusicStep % notes.length];
+    dkTone(f, f, 0.55, "triangle", 0.5, dkMusicGain);
+    if (dkMusicStep % 8 === 0) { dkTone(55, 55, 3.6, "sine", 0.55, dkMusicGain); dkTone(82.41, 82.41, 3.6, "sine", 0.3, dkMusicGain); }
+    if (boss.active || boss800.active || boss1400.active) dkTone(55, 55, 0.16, "square", 0.22, dkMusicGain);
+    dkMusicStep++;
+}
+function dkSetMuted(m) {
+    dkMuted = !!m;
+    try { localStorage.setItem(DK_SOUND_KEY, dkMuted ? "off" : "on"); } catch (e) {}
+    if (dkMaster) { try { dkMaster.gain.value = dkMuted ? 0 : 1; } catch (e) {} }
+    var b = document.getElementById("dkMuteBtn");
+    if (b) b.textContent = dkMuted ? "🔇" : "🔊";
+}
+
+// ----- Save: snapshot da partida + recorde + som -----
+function dkStorageOk() {
+    try {
+        localStorage.setItem("__dk_probe__", "1");
+        var ok = localStorage.getItem("__dk_probe__") === "1";
+        localStorage.removeItem("__dk_probe__");
+        return ok;
+    } catch (e) { return false; }
+}
+function dkSnapshotData() {
+    return {
+        v: 1, score: score, lives: lives, maxLives: maxLives,
+        hasShield: hasShield, thermalShield: thermalShield, thermalShieldTimer: thermalShieldTimer,
+        comboShield: comboShield, shieldCharges: shieldCharges,
+        doubleShotTimer: doubleShotTimer, homingRocketTimer: homingRocketTimer,
+        hasPermanentRocket: hasPermanentRocket, hasEscort: hasEscort,
+        hasBomb: hasBomb, bombCharges: bombCharges, bombKillCounter: bombKillCounter,
+        boss200Defeated: boss200Defeated, boss800Defeated: boss800Defeated, boss1400Defeated: boss1400Defeated,
+        totalEnemiesKilled: totalEnemiesKilled,
+        lastHeartScore: lastHeartScore, lastShieldBoxScore: lastShieldBoxScore, lastRocketScore: lastRocketScore,
+        gameWon: gameWon
+    };
+}
+function dkSaveNow() {
+    if (gameOver || dkContinuePending || score <= 0) return false;
+    try {
+        var txt = JSON.stringify(dkSnapshotData());
+        localStorage.setItem(DK_SAVE_KEY, txt);
+        if (localStorage.getItem(DK_SAVE_KEY) !== txt) throw new Error("gravacao nao confirmou");
+        dkSaveBlocked = false;
+        return true;
+    } catch (e) {
+        dkSaveBlocked = true;
+        if (!dkSaveWarned) { dkSaveWarned = true; dkToast("⚠️ Este caminho não está guardando o save automático. Ao fechar, a partida pode sumir. Use ⚙️ > Backup do save e abra o jogo sempre pelo mesmo caminho."); }
+        return false;
+    }
+}
+function dkClearSnapshot() {
+    try { localStorage.removeItem(DK_SAVE_KEY); } catch (e) {}
+}
+function dkReadSnapshot() {
+    try {
+        var raw = localStorage.getItem(DK_SAVE_KEY);
+        if (!raw) return null;
+        var s = JSON.parse(raw);
+        if (!s || typeof s.score !== "number" || s.score <= 0) return null;
+        return s;
+    } catch (e) { return null; }
+}
+function dkRestoreSnapshot(s) {
+    if (!s) return false;
+    function num(v, d, lo, hi) { v = (typeof v === "number" && isFinite(v)) ? v : d; return Math.max(lo, Math.min(hi, v)); }
+    score = Math.floor(num(s.score, 0, 0, 999999));
+    maxLives = Math.floor(num(s.maxLives, 5, 1, 10));
+    lives = num(s.lives, 5, 0.5, maxLives);
+    hasShield = !!s.hasShield;
+    thermalShield = !!s.thermalShield; thermalShieldTimer = num(s.thermalShieldTimer, 0, 0, 3600);
+    comboShield = !!s.comboShield; shieldCharges = num(s.shieldCharges, 0, 0, 3);
+    if (comboShield && shieldCharges <= 0) { comboShield = false; thermalShield = false; }
+    doubleShotTimer = num(s.doubleShotTimer, 0, 0, 3600);
+    homingRocketTimer = num(s.homingRocketTimer, 0, 0, 3600);
+    hasPermanentRocket = !!s.hasPermanentRocket;
+    hasEscort = !!s.hasEscort;
+    hasBomb = !!s.hasBomb; bombCharges = Math.floor(num(s.bombCharges, 0, 0, 2));
+    bombKillCounter = Math.floor(num(s.bombKillCounter, 0, 0, 9999));
+    boss200Defeated = !!s.boss200Defeated;
+    boss800Defeated = !!s.boss800Defeated;
+    boss1400Defeated = !!s.boss1400Defeated;
+    // Chefão não derrotado volta a ser convocado pelo score (checkpoint antes dele).
+    saturnTriggered = boss200Defeated;
+    jupiterTriggered = boss800Defeated;
+    uranusTriggered = boss1400Defeated;
+    totalEnemiesKilled = Math.floor(num(s.totalEnemiesKilled, 0, 0, 999999));
+    lastHeartScore = num(s.lastHeartScore, 0, 0, 999999);
+    lastShieldBoxScore = num(s.lastShieldBoxScore, 0, 0, 999999);
+    lastRocketScore = num(s.lastRocketScore, 0, 0, 999999);
+    gameWon = !!s.gameWon;
+    freezeTimer = 0; freezeIntensity = 0;
+    enemies = []; enemyBullets = []; bullets = []; meteors = [];
+    homingRockets = []; iceRockets = []; freezeWaves = []; windBursts = []; chargedVortices = [];
+    heartBoxes = []; shieldBoxes = []; doubleShotBoxes = []; homingRocketBoxes = []; thermalShieldBoxes = [];
+    saturnBossPlanet = null; jupiterBossPlanet = null; uranusBossPlanet = null;
+    boss.active = false; boss.dying = false;
+    boss800.active = false; boss800.dying = false;
+    boss1400.active = false; boss1400.dying = false;
+    planets = []; suns = []; createSun(true);
+    shipX = canvas.width / 2; shipY = canvas.height - 60;
+    gameOver = false; paused = false; explosion = 0;
+    return true;
+}
+
+// ----- Backup em arquivo -----
+function dkPayload() {
+    dkSaveNow();
+    var dados = {};
+    try { dados["spaceShooterHighScore"] = String(highScore); } catch (e) {}
+    try { var sv = localStorage.getItem(DK_SAVE_KEY); if (sv) dados[DK_SAVE_KEY] = sv; } catch (e) {}
+    if (!dados[DK_SAVE_KEY] && score > 0 && !gameOver) dados[DK_SAVE_KEY] = JSON.stringify(dkSnapshotData());
+    dados[DK_SOUND_KEY] = dkMuted ? "off" : "on";
+    return { app: "space-shooter", version: 1, exportedAt: new Date().toISOString(), recorde: highScore, dados: dados };
+}
+function dkNomeBackup() {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+    return "save-space-shooter-recorde" + highScore + "-" + d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + ".txt";
+}
+function dkMarcarBackup() { try { localStorage.setItem(DK_BACKUP_META_KEY, String(Date.now())); } catch (e) {} }
+function dkBaixarBackup() {
+    try {
+        var nome = dkNomeBackup();
+        var blob = new Blob([JSON.stringify(dkPayload())], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = nome;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(a.href); a.remove(); } catch (e) {} }, 500);
+        dkMarcarBackup();
+        alert("✅ Backup baixado com sucesso: " + nome + "\nProcure na pasta Downloads, no app Arquivos.");
+        return true;
+    } catch (e) {
+        alert("Não consegui baixar o arquivo neste navegador. Tente Compartilhar backup.");
+        return false;
+    }
+}
+async function dkCompartilharBackup() {
+    var nome = dkNomeBackup();
+    var conteudo = JSON.stringify(dkPayload());
+    try {
+        var file = new File([conteudo], nome, { type: "text/plain" });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+            await navigator.share({ files: [file], title: nome });
+            dkMarcarBackup();
+            alert("✅ Backup compartilhado: " + nome);
+            return "ok";
+        }
+    } catch (e) {
+        if (e && e.name === "AbortError") return "cancelado";
+        /* cai pro baixar abaixo */
+    }
+    // Sem compartilhar arquivo: baixa sozinho e avisa nome e pasta.
+    return dkBaixarBackup() ? "baixado" : "erro";
+}
+function dkImportar(txt, skipConfirm) {
+    var data;
+    try { data = JSON.parse(String(txt || "").trim()); }
+    catch (e) { alert("Arquivo inválido: não é um backup do jogo."); return false; }
+    var dados = data && data.dados;
+    if (!dados || typeof dados !== "object") { alert("Backup inválido: faltam os dados do jogo."); return false; }
+    var rec = parseInt(dados["spaceShooterHighScore"], 10);
+    var snap = null;
+    if (dados[DK_SAVE_KEY]) { try { snap = JSON.parse(dados[DK_SAVE_KEY]); } catch (e) { snap = null; } }
+    var desc = "recorde " + (isNaN(rec) ? 0 : rec) + (snap && snap.score ? ", partida no score " + snap.score : ", sem partida salva");
+    if (!skipConfirm && !confirm("Importar backup do Space Shooter (" + desc + ")?\n\nIsso SUBSTITUI o progresso atual.")) return false;
+    try {
+        if (!isNaN(rec)) localStorage.setItem("spaceShooterHighScore", String(rec));
+        if (dados[DK_SAVE_KEY]) localStorage.setItem(DK_SAVE_KEY, String(dados[DK_SAVE_KEY]));
+        else localStorage.removeItem(DK_SAVE_KEY);
+        if (dados[DK_SOUND_KEY]) localStorage.setItem(DK_SOUND_KEY, dados[DK_SOUND_KEY] === "off" ? "off" : "on");
+        dkMarcarBackup();
+        if (!isNaN(rec) && localStorage.getItem("spaceShooterHighScore") !== String(rec)) throw new Error("gravacao nao confirmou");
+        if (dados[DK_SAVE_KEY] && localStorage.getItem(DK_SAVE_KEY) !== String(dados[DK_SAVE_KEY])) throw new Error("gravacao nao confirmou");
+    } catch (e) {
+        alert("Não consegui gravar o backup importado neste navegador. Abra o jogo sempre pelo mesmo caminho e tente importar de novo.");
+        return false;
+    }
+    alert("Backup importado. O jogo vai recarregar.");
+    location.reload();
+    return true;
+}
+
+// ----- Painéis: menu, backup, créditos, continuar -----
+function dkToast(msg) {
+    var el = document.getElementById("dkToast");
+    if (!el) return;
+    el.textContent = msg; el.style.display = "block";
+    setTimeout(function () { el.style.display = "none"; }, 6000);
+}
+function dkOpen(html) {
+    if (!dkMenuOpen) { dkWasPaused = paused; dkMenuOpen = true; }
+    paused = true;
+    var ov = document.getElementById("dkOverlay");
+    document.getElementById("dkPanel").innerHTML = html;
+    if (ov.classList) ov.classList.add("open"); else ov.style.display = "flex";
+}
+function dkClose() {
+    dkMenuOpen = false;
+    var ov = document.getElementById("dkOverlay");
+    if (ov.classList) ov.classList.remove("open"); else ov.style.display = "none";
+    paused = dkContinuePending ? true : dkWasPaused;
+}
+function dkMenu() {
+    dkOpen("<h3>⚙️ Space Shooter</h3>" +
+        '<button class="dk-btn dk-main" id="dkResume">▶️ Continuar jogando</button>' +
+        '<button class="dk-btn" id="dkSoundToggle">' + (dkMuted ? "🔇 Som: desligado" : "🔊 Som: ligado") + "</button>" +
+        '<button class="dk-btn" id="dkOpenBackup">💾 Backup do save</button>' +
+        '<button class="dk-btn" id="dkOpenCredits">📜 Créditos</button>' +
+        '<button class="dk-btn" id="dkNewGame">🔄 Nova partida</button>');
+    document.getElementById("dkResume").onclick = dkClose;
+    document.getElementById("dkSoundToggle").onclick = function () { dkAudioInit(); dkSetMuted(!dkMuted); dkMenu(); };
+    document.getElementById("dkOpenBackup").onclick = dkBackupPanel;
+    document.getElementById("dkOpenCredits").onclick = dkCreditos;
+    document.getElementById("dkNewGame").onclick = function () {
+        if (!confirm("Começar uma nova partida? A partida salva será apagada (o recorde fica).")) return;
+        dkClearSnapshot(); dkContinuePending = false; dkWasPaused = false;
+        restartGame(); dkClose();
+    };
+}
+function dkBackupPanel() {
+    var snap = dkReadSnapshot();
+    var ultimo = "nunca";
+    try { var t = Number(localStorage.getItem(DK_BACKUP_META_KEY) || 0); if (t) ultimo = new Date(t).toLocaleDateString("pt-BR"); } catch (e) {}
+    var aviso = (dkSaveBlocked || !dkStorageOk())
+        ? '<p class="dk-warn">⚠️ <b>Este caminho não está guardando o save automático.</b> Ao fechar, a partida pode sumir. Compartilhe ou baixe um backup agora, e abra o jogo sempre pelo mesmo caminho.</p>' : "";
+    dkOpen("<h3>💾 Backup do save</h3>" +
+        '<p class="dk-txt">O jogo salva sozinho o <b>recorde (' + highScore + ")</b>" +
+        (snap ? " e a <b>partida no score " + snap.score + "</b>" : " (nenhuma partida em andamento salva)") +
+        ".<br>Último backup exportado: <b>" + ultimo + "</b>.</p>" + aviso +
+        '<p class="dk-warn">Pra o save automático durar, abra o jogo <b>sempre pelo mesmo caminho</b>: abra sempre pelo mesmo lugar — o mesmo link, o mesmo ícone ou o mesmo arquivo baixado. Trocar o jeito de abrir troca o lugar onde o save mora, e o progresso parece sumir.</p>' +
+        '<button class="dk-btn dk-main" id="dkShare">📤 Compartilhar backup</button>' +
+        '<button class="dk-btn" id="dkExport">⬇️ Baixar arquivo</button>' +
+        '<label class="dk-btn" id="dkImportFile" for="dkFile">⬆️ Importar backup (arquivo)</label>' +
+        '<input type="file" id="dkFile" class="dk-file-input" accept="*/*">' +
+        '<p class="dk-warn">Ao importar, escolha o arquivo <b>save-space-shooter-… .txt</b> na pasta <b>Downloads</b>. Se o seletor de arquivos não abrir neste caminho, cole o texto do backup abaixo.</p>' +
+        '<textarea id="dkPaste" class="dk-paste" rows="3" placeholder="Reserva: cole aqui o texto inteiro do backup, se o seletor não abrir"></textarea>' +
+        '<button class="dk-btn" id="dkImportPaste">⬆️ Importar texto colado</button>' +
+        '<button class="dk-btn" id="dkBack">← Voltar</button>' +
+        '<p class="dk-warn">⚠️ Importar substitui o progresso atual pelo do backup. O jogo recarrega depois de importar.</p>');
+    document.getElementById("dkBack").onclick = dkMenu;
+    document.getElementById("dkShare").onclick = function () { dkCompartilharBackup(); };
+    document.getElementById("dkExport").onclick = function () { dkBaixarBackup(); };
+    document.getElementById("dkImportPaste").onclick = function () {
+        var t = document.getElementById("dkPaste").value;
+        if (!t || !t.trim()) { alert("Cole o texto inteiro do backup na caixinha antes de importar."); return; }
+        dkImportar(t);
+    };
+    document.getElementById("dkFile").addEventListener("change", function (ev) {
+        var f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () { dkImportar(reader.result); };
+        reader.onerror = function () { alert("Não consegui ler o arquivo."); };
+        reader.readAsText(f);
+        ev.target.value = "";
+    });
+}
+function dkCreditos() {
+    dkOpen('<div class="dk-cred">' +
+        '<div class="dk-title">SPACE SHOOTER</div>' +
+        '<p class="dk-by">Um jogo de <b>Darkevers</b></p>' +
+        '<p class="dk-role">Concepção, direção criativa e design: <b>Darkevers</b></p>' +
+        "<p>Space Shooter é um jogo de nave em que você atravessa o espaço enfrentando ondas de inimigos e meteoros até encarar os chefões de Saturno, Júpiter e Urano. Cada chefão vencido deixa um presente: a nave-escolta, o foguete teleguiado permanente e a bomba que limpa a tela. Escudos se combinam, o gelo de Júpiter desacelera a nave e o vento de Urano empurra tudo pro lado — cada sistema pesa no todo.</p>" +
+        "<p>O desenvolvimento contou com assistência de inteligência artificial, utilizada como ferramenta de programação, revisão e teste, sob direção e decisão final do autor.</p>" +
+        "<p>Este jogo é gratuito e livre de propagandas. Você pode compartilhá-lo com quem quiser, desde que os créditos sejam mantidos e nenhuma propaganda ou cobrança seja adicionada.</p>" +
+        '<div class="dk-div"></div>' +
+        "<p>Obrigado por jogar. Boa caçada aos chefões.</p>" +
+        '<p class="dk-copy">© 2026 Darkevers · V1.5</p></div>' +
+        '<button class="dk-btn" id="dkBack" style="margin-top:12px">← Voltar</button>');
+    document.getElementById("dkBack").onclick = dkMenu;
+}
+function dkContinuePanel(snap) {
+    dkContinuePending = true;
+    dkOpen("<h3>🚀 Partida salva</h3>" +
+        '<p class="dk-txt">Você tem uma partida salva no <b>score ' + snap.score + "</b> (recorde: " + highScore + "). Continuar de onde parou?</p>" +
+        '<button class="dk-btn dk-main" id="dkContinue">▶️ Continuar partida</button>' +
+        '<button class="dk-btn" id="dkFresh">🔄 Nova partida</button>' +
+        '<p class="dk-warn">Nova partida apaga a partida salva. O recorde fica.</p>');
+    document.getElementById("dkContinue").onclick = function () {
+        dkContinuePending = false; dkWasPaused = false;
+        dkRestoreSnapshot(snap); dkClose();
+    };
+    document.getElementById("dkFresh").onclick = function () {
+        dkClearSnapshot(); dkContinuePending = false; dkWasPaused = false;
+        restartGame(); dkClose();
+    };
+}
+function dkInit() {
+    try { dkMuted = localStorage.getItem(DK_SOUND_KEY) === "off"; } catch (e) { dkMuted = false; }
+    dkSetMuted(dkMuted);
+    if (!dkStorageOk()) {
+        dkSaveBlocked = true;
+        dkToast("⚠️ Este caminho não está guardando o save automático. Ao fechar, a partida pode sumir. Use ⚙️ > Backup do save e abra o jogo sempre pelo mesmo caminho.");
+    }
+    var menuBtn = document.getElementById("dkMenuBtn");
+    if (menuBtn) menuBtn.onclick = function () { dkAudioInit(); dkMenu(); };
+    var muteBtn = document.getElementById("dkMuteBtn");
+    if (muteBtn) muteBtn.onclick = function () { dkAudioInit(); dkSetMuted(!dkMuted); };
+    // Som só começa após o primeiro toque/tecla (regra dos navegadores).
+    ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+        document.addEventListener(ev, function () { dkAudioInit(); }, { passive: true });
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) dkSaveNow(); });
+    window.addEventListener("pagehide", function () { dkSaveNow(); });
+    setInterval(function () { if (!dkMenuOpen) dkSaveNow(); }, 4000);
+    setInterval(dkMusicTick, 480);
+    var snap = dkReadSnapshot();
+    if (snap) { paused = true; dkContinuePanel(snap); }
+}
+var dkApi = {
+    version: "1.5", payload: dkPayload, importar: dkImportar, nomeBackup: dkNomeBackup,
+    compartilhar: dkCompartilharBackup, baixar: dkBaixarBackup,
+    snapshot: dkSnapshotData, saveNow: dkSaveNow, readSnapshot: dkReadSnapshot,
+    restore: dkRestoreSnapshot, clearSnapshot: dkClearSnapshot,
+    setMuted: dkSetMuted, isMuted: function () { return dkMuted; },
+    audioInit: dkAudioInit, hasAudio: function () { return !!dkAudio; },
+    menu: dkMenu, creditos: dkCreditos, backup: dkBackupPanel, close: dkClose
+};
+
+restartGame();
+dkInit();
+setInterval(gameLoop, 1000 / 60);
+</script>
+
+<style>
+#dkSaveModal{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;background:rgba(8,6,18,.72);padding:16px;box-sizing:border-box}
+#dkSaveModal.open{display:flex}
+#dkSaveCard{background:#17122b;color:#fff7e6;border:1px solid #d4af37;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:20px;box-sizing:border-box;font-family:system-ui,sans-serif;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+#dkSaveCard h3{margin:0 34px 12px 0;font-size:20px}
+#dkSaveCard p{font-size:14px;line-height:1.55;margin:0 0 12px}
+#dkSaveCard .dk-save-info{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+#dkSaveCard .dk-save-warn{opacity:.88;font-size:13px}
+.dk-save-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:9px 0;padding:12px;border-radius:12px;border:1px solid rgba(212,175,55,.65);background:#241b42;color:#fff7e6;font:700 15px system-ui,sans-serif;cursor:pointer;box-sizing:border-box;text-align:center}
+.dk-save-btn.go{background:#d4af37;color:#17122b}
+.dk-save-btn:active{transform:scale(.99)}
+#dkSaveClose{float:right;width:34px;height:34px;border-radius:50%;border:1px solid rgba(212,175,55,.65);background:transparent;color:#fff7e6;font-size:16px;cursor:pointer}
+#dkSavePaste{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(212,175,55,.65);background:#0f0b20;color:#fff7e6;padding:10px;font:13px system-ui,sans-serif;margin:4px 0}
+.dk-save-file{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.dk-save-gate{position:relative;overflow:hidden}
+.dk-save-gate-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(212,175,55,.45)}
+.dk-save-gate-label{position:relative;z-index:1}
+</style>
+<script>
+/* ===== Padrao Darkevers de save (tela unica) =====
+   Mesma tela, mesmos botoes na mesma ordem e mesmos textos em todos
+   os jogos: quem aprende num, usa em qualquer outro da marca. */
+(function(){
+  var cfg = window.__DK_SAVE_CONFIG || {};
+  var adapter = null, modal = null, body = null, gateCleanup = null;
+  function el(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function ensure(){
+    if (modal) return;
+    modal = document.createElement('div'); modal.id = 'dkSaveModal'; modal.setAttribute('aria-hidden','true');
+    modal.innerHTML = '<div id="dkSaveCard" role="dialog" aria-modal="true" aria-label="Backup do save">' +
+      '<button id="dkSaveClose" aria-label="Fechar">✕</button><div id="dkSaveBody"></div></div>';
+    document.body.appendChild(modal);
+    body = el('dkSaveBody');
+    el('dkSaveClose').onclick = close;
+    modal.addEventListener('click', function(e){ if (e.target === modal) close(); });
+  }
+  function show(){ ensure(); modal.classList.add('open'); modal.setAttribute('aria-hidden','false'); }
+  function close(){
+    if (gateCleanup) { var f = gateCleanup; gateCleanup = null; f(); }
+    if (modal) { modal.classList.remove('open'); modal.setAttribute('aria-hidden','true'); }
+    if (adapter && adapter.onClose) try { adapter.onClose(); } catch(e){}
+  }
+  function payloadText(){
+    var p = adapter.payload();
+    return typeof p === 'string' ? p : JSON.stringify(p);
+  }
+  function mark(){ try { if (adapter.mark) adapter.mark(); } catch(e){} }
+  function download(){
+    try {
+      var nome = adapter.filename();
+      var blob = new Blob([payloadText()], { type:'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = nome;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ try { URL.revokeObjectURL(a.href); } catch(e){} }, 4000);
+      mark();
+      return nome;
+    } catch(e){ return null; }
+  }
+  async function share(){
+    var nome = adapter.filename(), conteudo = payloadText();
+    try {
+      var file = new File([conteudo], nome, { type:'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share) {
+        await navigator.share({ files:[file], title:nome });
+        mark(); alert('✅ Backup compartilhado: ' + nome); return 'ok';
+      }
+    } catch(e) { if (e && e.name === 'AbortError') return 'cancelado'; }
+    var baixado = download();
+    if (baixado) {
+      alert('Este caminho não deixou compartilhar o arquivo, então baixei o backup: ' + baixado + '\nProcure na pasta Downloads, no app Arquivos, e guarde ou envie esse arquivo pra você mesmo.');
+      return 'baixado';
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({ title:nome, text:conteudo });
+        mark();
+        alert('Compartilhei o backup como texto. Guarde a mensagem inteira: pra importar, cole o texto na caixinha de reserva da tela de backup.');
+        return 'texto';
+      }
+    } catch(e) { if (e && e.name === 'AbortError') return 'cancelado'; }
+    alert('Não consegui compartilhar nem baixar o backup neste caminho. Abra o jogo sempre pelo mesmo lugar e tente de novo em Configurações > Backup do save.');
+    return 'erro';
+  }
+  function importText(txt){
+    var data;
+    try { data = JSON.parse(String(txt || '').trim()); }
+    catch(e){ alert('Arquivo inválido: não é um backup do jogo.'); return; }
+    var parsed = null;
+    try { parsed = adapter.validate(data); } catch(e){ parsed = null; }
+    if (!parsed || !parsed.apply) { alert('Backup inválido: faltam os dados do jogo.'); return; }
+    var atual = '';
+    try { atual = adapter.progress(); } catch(e){}
+    if (!confirm('Importar backup de ' + parsed.summary + '?\n\nIsso SUBSTITUI o progresso atual' + (atual ? ' (' + atual + ')' : '') + '.')) return;
+    try {
+      window.DarkeversSave.internal(function(){ parsed.apply(); });
+    } catch(e){
+      alert('Não consegui gravar o backup importado neste caminho. Abra o jogo sempre pelo mesmo lugar e tente importar de novo.');
+      return;
+    }
+    mark();
+    alert('Backup importado. O jogo vai recarregar.');
+    location.reload();
+  }
+  function openBackup(){
+    ensure();
+    if (gateCleanup) { var f = gateCleanup; gateCleanup = null; f(); }
+    var st = window.DarkeversSave.status();
+    var pending = window.DarkeversSave.pendingRecovery();
+    body.innerHTML =
+      '<h3>💾 Backup do save</h3>' +
+      '<p>O progresso fica guardado neste aparelho, neste caminho de abertura, e pode ser apagado por atualização ou limpeza, sem aviso. <b>Compartilhe</b> o backup pra você mesmo pra guardar uma cópia — ou pra um amigo, se quiser passar seu progresso pra ele. Se o progresso sumir, baixe o arquivo guardado e <b>importe</b> aqui pra voltar onde estava.</p>' +
+      '<p class="dk-save-info">Progresso atual: <b>' + esc(adapter.progress()) + '</b>.<br>Último backup exportado: <b>' + esc(adapter.lastBackup()) + '</b>.</p>' +
+      (st && !st.ok ? '<p class="dk-save-warn">⚠️ <b>Este caminho de abertura não está guardando o progresso.</b> Ao fechar, ele pode sumir. Compartilhe ou baixe um backup agora, e abra o jogo sempre pelo mesmo lugar.</p>' : '') +
+      '<p class="dk-save-warn">Pra o progresso durar, abra o jogo <b>sempre pelo mesmo lugar</b> — o mesmo link, o mesmo ícone ou o mesmo arquivo baixado. Trocar o jeito de abrir troca o lugar onde o progresso mora, e ele parece sumir.</p>' +
+      (pending ? '<button class="dk-save-btn go" id="dkSaveRestore">💚 Restaurar cópia guardada neste aparelho</button>' : '') +
+      '<button class="dk-save-btn go" id="dkSaveShare">📤 Compartilhar backup</button>' +
+      '<button class="dk-save-btn" id="dkSaveDownload">⬇️ Baixar arquivo</button>' +
+      '<label class="dk-save-btn" id="dkSaveImportLabel" for="dkSaveFile">⬆️ Importar backup (arquivo)</label>' +
+      '<input type="file" id="dkSaveFile" class="dk-save-file" accept="*/*">' +
+      '<p class="dk-save-warn">Ao importar, escolha o arquivo <b>' + esc(adapter.fileHint || 'save-… .txt') + '</b> na pasta <b>Downloads</b>. Se o backup está numa conversa, baixe o anexo antes. Se o seletor de arquivos não abrir neste caminho, cole o texto do backup abaixo.</p>' +
+      '<textarea id="dkSavePaste" rows="3" placeholder="Reserva: cole aqui o texto inteiro do backup, se o seletor não abrir"></textarea>' +
+      '<button class="dk-save-btn" id="dkSaveImportPaste">⬆️ Importar texto colado</button>' +
+      '<button class="dk-save-btn" id="dkSaveBack">← Voltar</button>' +
+      '<p class="dk-save-warn">⚠️ Importar substitui o progresso atual pelo do backup. O jogo recarrega depois de importar.</p>';
+    if (pending) el('dkSaveRestore').onclick = function(){
+      if (!confirm('Restaurar a cópia do progresso guardada neste aparelho?\n\nIsso SUBSTITUI o progresso atual (' + adapter.progress() + ').')) return;
+      try { window.DarkeversSave.restorePending(); } catch(e){ alert('Não consegui restaurar a cópia guardada.'); return; }
+      alert('Cópia restaurada. O jogo vai recarregar.'); location.reload();
+    };
+    el('dkSaveShare').onclick = async function(){
+      var r = await share();
+      if (r === 'ok' || r === 'baixado' || r === 'texto') openBackup();
+    };
+    el('dkSaveDownload').onclick = function(){
+      var nome = download();
+      if (nome) { alert('✅ Backup baixado com sucesso: ' + nome + '\nProcure na pasta Downloads, no app Arquivos.'); openBackup(); }
+      else alert('Não consegui baixar o arquivo neste caminho. Tente Compartilhar backup.');
+    };
+    el('dkSaveImportPaste').onclick = function(){
+      var t = el('dkSavePaste').value;
+      if (!t || !t.trim()) { alert('Cole o texto inteiro do backup na caixinha antes de importar.'); return; }
+      importText(t);
+    };
+    el('dkSaveFile').addEventListener('change', function(ev){
+      var f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function(){ importText(reader.result); };
+      reader.onerror = function(){ alert('Não consegui ler o arquivo.'); };
+      reader.readAsText(f);
+      ev.target.value = '';
+    });
+    el('dkSaveBack').onclick = close;
+    show();
+  }
+  function openGate(){
+    ensure();
+    body.innerHTML =
+      '<h3>🔒 Área do adulto</h3>' +
+      '<p>O backup do save é coisa de adulto, pra criança não apagar o progresso sem querer. Pra continuar, segure o botão abaixo por 10 segundos, sem soltar.</p>' +
+      '<button type="button" class="dk-save-btn dk-save-gate" id="dkSaveGateHold" aria-label="Segure por 10 segundos para abrir o backup do save">' +
+      '<span class="dk-save-gate-fill" id="dkSaveGateFill" aria-hidden="true"></span>' +
+      '<span class="dk-save-gate-label" id="dkSaveGateLabel">Segure por 10 segundos</span></button>' +
+      '<p class="dk-save-warn" id="dkSaveGateMsg" aria-live="polite"></p>' +
+      '<button type="button" class="dk-save-btn" id="dkSaveGateCancel">Cancelar</button>';
+    var hold = el('dkSaveGateHold'), fill = el('dkSaveGateFill'),
+        label = el('dkSaveGateLabel'), msg = el('dkSaveGateMsg');
+    var holding = false, done = false, start = 0, timer = null, DUR = 10000;
+    function paint(p){
+      p = Math.max(0, Math.min(1, p));
+      fill.style.width = (p * 100) + '%';
+      label.textContent = p > 0 ? 'Continue segurando… ' + Math.ceil((1 - p) * 10) + 's' : 'Segure por 10 segundos';
+    }
+    function cleanup(){
+      holding = false;
+      if (timer !== null) { clearInterval(timer); timer = null; }
+      if (!done && fill) paint(0);
+    }
+    function finish(){
+      if (done) return; done = true; paint(1); cleanup(); gateCleanup = null; openBackup();
+    }
+    function tick(){
+      if (!holding) return;
+      if (!document.body.contains(hold)) { cleanup(); gateCleanup = null; return; }
+      var elapsed = performance.now() - start;
+      paint(elapsed / DUR);
+      if (elapsed >= DUR) finish();
+    }
+    function begin(){
+      if (holding || done) return;
+      holding = true; start = performance.now(); msg.textContent = ''; paint(0);
+      timer = setInterval(tick, 50);
+    }
+    function release(){
+      if (!holding || done) return;
+      if (performance.now() - start >= DUR) { finish(); return; }
+      cleanup(); msg.textContent = 'Soltou antes. Segure por 10 segundos pra tentar de novo.';
+    }
+    gateCleanup = cleanup;
+    hold.addEventListener('pointerdown', function(e){ e.preventDefault(); begin(); });
+    ['pointerup','pointerleave','pointercancel'].forEach(function(t){
+      hold.addEventListener(t, release);
+    });
+    hold.addEventListener('keydown', function(e){
+      if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); }
+    });
+    hold.addEventListener('keyup', function(e){
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); }
+    });
+    hold.addEventListener('click', function(e){ e.preventDefault(); });
+    hold.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    el('dkSaveGateCancel').onclick = close;
+    paint(0); show();
+  }
+  function open(){ if (cfg.adultGate) openGate(); else openBackup(); }
+  window.__dkSaveUI = function(a){
+    adapter = a;
+    window.DarkeversSave.openBackup = open;
+    window.DarkeversSave.openBackupDirect = openBackup;
+    window.DarkeversSave.closeBackup = close;
+    window.DarkeversSave.shareBackup = share;
+    window.DarkeversSave.downloadBackup = download;
+    window.DarkeversSave.importBackupText = importText;
+    (cfg.overrideGlobals || []).forEach(function(name){ window[name] = open; });
+    if (cfg.interceptIds && cfg.interceptIds.length) {
+      document.addEventListener('click', function(e){
+        var t = e.target;
+        while (t && t !== document) {
+          if (t.id && cfg.interceptIds.indexOf(t.id) >= 0) {
+            e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+            open(); return;
+          }
+          t = t.parentNode;
+        }
+      }, true);
+    }
+    if (cfg.addConfigButton) {
+      var host = document.querySelector(cfg.addConfigButton.host);
+      if (host && !el('dkSaveConfigBtn')) {
+        var btn = document.createElement('button');
+        btn.className = cfg.addConfigButton.className || '';
+        btn.id = 'dkSaveConfigBtn'; btn.type = 'button';
+        btn.innerHTML = cfg.addConfigButton.html;
+        btn.onclick = function(){
+          if (cfg.addConfigButton.closeModal && window.fecharModal) fecharModal(cfg.addConfigButton.closeModal);
+          open();
+        };
+        host.appendChild(btn);
+      }
+    }
+    if (cfg.floatingButton && !el('dkSaveFab')) {
+      var fab = document.createElement('button');
+      fab.id = 'dkSaveFab'; fab.type = 'button'; fab.textContent = '💾';
+      fab.title = 'Backup do save'; fab.setAttribute('aria-label','Backup do save');
+      fab.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:2147481000;width:46px;height:46px;border-radius:50%;border:1px solid #d4af37;background:#17122b;color:#fff7e6;font-size:20px;cursor:pointer;opacity:.9';
+      fab.onclick = open;
+      document.body.appendChild(fab);
+    }
+  };
+  var existing = window.DarkeversSave && window.DarkeversSave._adapter && window.DarkeversSave._adapter();
+  if (existing) window.__dkSaveUI(existing);
+})();
+</script>
+
+<script>
+/* Padrao Darkevers de save: adaptador do Space Shooter (payload e chaves intactos). */
+DarkeversSave.register({
+  saveNow:function(){ dkSaveNow(); try { var cur=parseInt(localStorage.getItem('spaceShooterHighScore'),10)||0; if (highScore>cur) localStorage.setItem('spaceShooterHighScore', String(highScore)); } catch(e){} },
+  progress:function(){
+    var snap=dkReadSnapshot();
+    return 'recorde ' + highScore + (snap ? ' · partida no score ' + snap.score : ' · sem partida salva');
+  },
+  lastBackup:function(){
+    var t=Number(localStorage.getItem(DK_BACKUP_META_KEY)||0);
+    return t ? new Date(t).toLocaleDateString('pt-BR') : 'nunca';
+  },
+  filename:function(){ return dkNomeBackup(); },
+  fileHint:'save-space-shooter-… .txt',
+  payload:function(){ return dkPayload(); },
+  mark:function(){ dkMarcarBackup(); },
+  onClose:function(){ try { dkClose(); } catch(e){} },
+  isFresh:function(){ return !(score>0) && !dkReadSnapshot(); },
+  canRecover:function(values){
+    var rec=parseInt(values['spaceShooterHighScore'],10);
+    if (!isNaN(rec)&&rec>0) return true;
+    try { var s=JSON.parse(values['spaceShooterSaveV1']||'null');
+      return !!(s&&typeof s.score==='number'&&s.score>0); } catch(e){ return false; }
+  },
+  validate:function(data){
+    var dados=data&&data.dados;
+    if (!data||data.app!=='space-shooter'||!dados||typeof dados!=='object') return null;
+    var rec=parseInt(dados['spaceShooterHighScore'],10), snap=null;
+    if (dados[DK_SAVE_KEY]) { try { snap=JSON.parse(dados[DK_SAVE_KEY]); } catch(e){ snap=null; } }
+    if (isNaN(rec)&&!snap) return null;
+    var desc='recorde ' + (isNaN(rec)?0:rec) + (snap&&snap.score?', partida no score '+snap.score:', sem partida salva');
+    return { summary:desc, apply:function(){
+      if (!isNaN(rec)) localStorage.setItem('spaceShooterHighScore', String(rec));
+      if (dados[DK_SAVE_KEY]) localStorage.setItem(DK_SAVE_KEY, String(dados[DK_SAVE_KEY]));
+      else localStorage.removeItem(DK_SAVE_KEY);
+      if (dados[DK_SOUND_KEY]) localStorage.setItem(DK_SOUND_KEY, dados[DK_SOUND_KEY]==='off'?'off':'on');
+      dkMarcarBackup();
+      if (!isNaN(rec)&&localStorage.getItem('spaceShooterHighScore')!==String(rec))
+        throw new Error('gravacao nao confirmou');
+      if (dados[DK_SAVE_KEY]&&localStorage.getItem(DK_SAVE_KEY)!==String(dados[DK_SAVE_KEY]))
+        throw new Error('gravacao nao confirmou');
+    }};
+  }
+});
+</script>
+<script>
+// Modo app (PWA): registra o service worker deste endereço.
+// Não toca no save nem no jogo; só permite instalar e jogar offline.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
