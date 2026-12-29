@@ -77,6 +77,10 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
 #mochila .sheet{height:min(92dvh,700px);display:flex;flex-direction:column;overflow:hidden;position:relative}
 #mochila .fechar{position:absolute;top:12px;right:12px;float:none;z-index:2}
 #mochila .sheet h2,#mochila .sub2{flex:none}
+#invNivel{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-weight:800}
+#invNivel .barra{flex:1;height:10px;background:#071522;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+#invNivel .barra i{display:block;height:100%;background:linear-gradient(90deg,#2dd4bf,#ffd98a);border-radius:999px}
+#invNivel .pct{color:var(--gold);min-width:42px;text-align:right}
 #invScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding-right:4px;
  scrollbar-width:thin;scrollbar-color:#2b5878 transparent}
 #invScroll::-webkit-scrollbar{width:5px}#invScroll::-webkit-scrollbar-thumb{background:#2b5878;border-radius:3px}
@@ -253,9 +257,11 @@ body.em-batalha #btInfo{display:block}
  border-radius:11px;line-height:1.02;display:flex;flex-direction:column;align-items:center;
  justify-content:center;gap:0;overflow:hidden}
 #btBotoes .btIcone{font-size:20px;line-height:1.05}
-#btBotoes .btRotulo{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#btBotoes button small{display:block;max-width:100%;font-size:8.5px;color:var(--mut);
- font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btBotoes .btRotulo{max-width:100%;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center;line-height:1.12}
+#btBotoes button small{display:block;max-width:100%;font-size:10px;color:#cfe6f2;
+ font-weight:600;line-height:1.25;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center;margin-top:2px}
+#btBotoes button.btLongo{grid-column:span 2;min-height:64px;padding:5px 7px;overflow:visible}
+#btBotoes button.btLongo small{font-size:10.5px}
 @media(max-width:640px){body.em-batalha #stats{width:154px}}
 /* batalha: HUD só HP do trio + munição atual da arma (print 27/12) */
 body.em-batalha #oxygenRow,body.em-batalha #accessCards,body.em-batalha #suitHud,
@@ -377,7 +383,7 @@ body.em-batalha #stats .row span,body.em-batalha #stats .row b{white-space:nowra
  body.em-batalha #btBotoes{gap:4px;padding-bottom:1px}
  body.em-batalha #btBotoes{grid-template-columns:repeat(auto-fit,minmax(86px,1fr))}body.em-batalha #btBotoes button{min-height:50px;padding:3px 2px;font-size:11px}
  body.em-batalha #btBotoes .btIcone{font-size:20px}
- body.em-batalha #btBotoes button small{font-size:9px}
+ body.em-batalha #btBotoes button small{font-size:10px}body.em-batalha #btBotoes button.btLongo small{font-size:10.5px}
 }
 /* ===== preparação: 3 círculos no chão nas posições da formação ===== */
 body.em-preparacao #hudTop,body.em-preparacao #msg,body.em-preparacao #joy,body.em-preparacao #btnInteragir,body.em-preparacao #btnComporta{display:none!important}
@@ -568,6 +574,8 @@ Rumo a Titan · V1.1<br><br>
 <li>Backup do save para exportar e importar nas configurações.</li>
 <li>Oxigênio e emboscadas pausam após 30 segundos sem tocar e ao minimizar; voltam ao mexer.</li>
 <li>O líder comenta a primeira entrada em alguns lugares marcantes, sem pausar o jogo.</li>
+<li>Subir de nível leva mais tempo, as emboscadas podem misturar criaturas da mesma área e acompanham a força da equipe.</li>
+<li>A mochila mostra o nível da equipe com uma barra de progresso.</li>
 </ul>
 </div>
 </div></div>
@@ -588,11 +596,12 @@ Rumo a Titan · V1.1<br><br>
 <div class="modal" id="mochila"><div class="sheet">
 <button class="fechar">✕</button><h2>🎒 Mochila</h2>
 <div class="sub2" id="invPers"></div>
+<div id="invNivel" aria-label="Nível da equipe"></div>
 <div id="invScroll">
 <div class="invSecao">Personagem</div>
 <div id="invPersonagens"></div>
 <div id="invEquipado"></div>
-<div class="invSecao">Sobrando na equipe</div>
+<div class="invSecao">Guardado</div>
 <div id="invGrid"></div>
 <div class="invSecao">Acesso</div>
 <div id="invAcesso"></div>
@@ -601,8 +610,7 @@ Rumo a Titan · V1.1<br><br>
 <button id="invAcao" class="primary"></button></div>
 </div></div>
 <div class="modal" id="craft"><div class="sheet">
-<button class="fechar">✕</button><h2>🧤 Caixa de luvas — Craft</h2>
-<div class="sub2">Bancada de contenção do laboratório. As amostras ficam isoladas dentro da câmara; você prepara sem abrir a caixa.</div>
+<button class="fechar">✕</button><h2>🧤 Caixa de luvas</h2>
 <div id="craftEstado"></div><div id="craftGrid"></div>
 </div></div>
 <div class="modal" id="historia"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="historiaTitulo">
@@ -2784,11 +2792,11 @@ const STATS_HEROI=[ /* ordem de PERSONAGENS */
  {hp:56,dano:4,def:2}  /* Operário */];
 /* Níveis: XP pra subir do nível atual + bônus acumulados do nível */
 const NIVEIS=[null,
- {xp:30,hp:0,dano:0,def:0},{xp:40,hp:5,dano:1,def:0},
- {xp:50,hp:10,dano:2,def:0},{xp:60,hp:15,dano:3,def:1},
- {xp:70,hp:20,dano:4,def:1},{xp:80,hp:25,dano:5,def:1},
- {xp:90,hp:30,dano:6,def:2},{xp:100,hp:35,dano:7,def:2},
- {xp:110,hp:40,dano:8,def:2},{xp:null,hp:45,dano:9,def:3}];
+ {xp:40,hp:0,dano:0,def:0},{xp:70,hp:5,dano:1,def:0},
+ {xp:110,hp:10,dano:2,def:0},{xp:170,hp:15,dano:3,def:1},
+ {xp:250,hp:20,dano:4,def:1},{xp:360,hp:25,dano:5,def:1},
+ {xp:500,hp:30,dano:6,def:2},{xp:680,hp:35,dano:7,def:2},
+ {xp:900,hp:40,dano:8,def:2},{xp:null,hp:45,dano:9,def:3}];
 function nivelAtual(){return Math.max(1,Math.min(10,G.nivel||1));}
 function maxHpHeroi(i){return STATS_HEROI[i].hp+NIVEIS[nivelAtual()].hp;}
 function danoBaseHeroi(i){return STATS_HEROI[i].dano+NIVEIS[nivelAtual()].dano;}
@@ -2838,6 +2846,17 @@ const COMUM_DA_SALA={
  carga:'derivante',corredorPorao:'vermeTubulacao',oficina:'vermeTubulacao',
  manutencao:'vermeTubulacao',garagem:'vermeTubulacao',antecamara:'vermeTubulacao',
  motor:'derivante'};
+function grupoEmboscada(tipo,qtd){
+ const area=(MONSTROS_COMUNS[tipo]||{}).area;
+ const tipos=Object.keys(MONSTROS_COMUNS).filter(t=>MONSTROS_COMUNS[t].area===area);
+ return Array.from({length:qtd},(_,i)=>i===0||tipos.length<2||Math.random()<0.55
+  ?tipo:tipos[Math.floor(Math.random()*tipos.length)]);}
+function statsComumEmboscada(base){
+ /* comum de emboscada acompanha a equipe 2 níveis abaixo;
+    chefe/guardião nunca passa por aqui */
+ const nivelEfetivo=Math.max(1,nivelAtual()-2),extra=nivelEfetivo-1;
+ return {...base,hp:Math.ceil(base.hp*(1+0.06*extra)),
+  golpe:Math.round(base.golpe+0.75*extra)};}
 /* Chefões com HP REDUZIDO 50% (ordem do Everson): hpOriginal é o
    da tabela, hp é a metade que entra no jogo. Forte: no refeitório
    é golpe forte num alvo só; nos outros chefes, dano em TODOS a
@@ -3052,7 +3071,7 @@ const TUTORIAIS={
  mapa:{titulo:'🗺️ Mapa da nave',
   texto:'As salas que você já visitou aparecem aqui. Toca numa delas para reler os registros que encontrou.'},
  mochila:{titulo:'🎒 Sua mochila',
-  texto:'Toca em alguém da equipe para ver o que essa pessoa tem equipado, ou para colocar ela na liderança.\nNa parte de baixo ficam os itens que ninguém equipou. Ao equipar um item em alguém, ele sai dessa lista. Ao desequipar, ele volta para lá.\nNão sabe para que serve alguma coisa? Toca no item que eu te conto.'},
+   texto:'Toca em alguém da equipe para ver os equipamentos ou colocar essa pessoa na liderança.\nA barra ao lado do nível mostra o quanto falta para a equipe ficar mais forte.\nFicou na dúvida sobre algum item? Toca nele para descobrir para que serve.'},
  motorSecundarioModal:{titulo:'⚙ Motor secundário',
   texto:'o motor falhou precisávamos consertar mas ao tentar pegar a peça no armário o caos começou'},
  motorPrincipalModal:{titulo:'⚙ Motor principal',
@@ -3307,13 +3326,11 @@ function renderPreparacaoBatalha(){
  if(BT&&BT.preparacao)BT.ordem=[...preBatalhaSlots];
  const chefe=preBatalhaTipo==='chefe',emb=preBatalhaTipo==='emboscada';
  $('preBatalhaTitulo').textContent=chefe?'👹 Preparar — chefe':emb?'⚔ Emboscada!':'⚔ Preparar batalha';
- $('preBatalhaSub').textContent=nomeInimigoPreparacao()+
-  ' · Toca num círculo no chão e escolhe quem vai lutar ali.'+
-  (emb?' Dá para fugir durante a luta, mas custa 5 de oxigênio.':'');
+ $('preBatalhaSub').textContent=nomeInimigoPreparacao()+' · Toque em um círculo e escolha quem vai lutar.';
  const sel=selPreparacao();
  const aviso=$('preBatalhaAviso');
  aviso.textContent=preBatalhaAviso||
-  (sel.length?sel.map(i=>PERSONAGENS[i].apelido).join(' · ')+' ('+sel.length+'/3)':'Ninguém nos círculos ainda.');
+  (sel.length?sel.map(i=>PERSONAGENS[i].apelido).join(' · ')+' ('+sel.length+'/3)':'Todos os círculos estão vazios.');
  aviso.classList.toggle('erro',!!preBatalhaAviso);
  $('preBatalhaVoltar').style.display=preBatalhaTipo==='comum'?'':'none';
  $('preBatalhaLutar').textContent='⚔ Confirmar ('+sel.length+'/3)';
@@ -3398,12 +3415,12 @@ function cancelarPreparacaoBatalha(){
  if(preBatalhaTipo!=='comum'){ /* chefe/emboscada: obrigatório */
   preBatalhaAviso=preBatalhaTipo==='chefe'
    ?'Coloca o trio nos círculos e confirma.'
-   :'Emboscada: confirma o trio pra lutar — fugir é na luta (O₂ −5).';
+   :'Confirme o trio para lutar.';
   renderPreparacaoBatalha();return false;}
  fecharPreparacaoBatalha();
  btGracaAte=performance.now()+3500; /* recuar sem reabrir na hora */
  salvar();atualizarHUD();atualizarInteragir();
- setMsg('↩ Você recuou. A equipe salva continua a mesma.',4);
+ setMsg('↩ Você recuou.',4);
  return true;}
 function confirmarPreparacaoBatalha(){
  if(modalAberto!=='preBatalha'||!preBatalhaSlots||!criatura)return false;
@@ -3412,7 +3429,7 @@ function confirmarPreparacaoBatalha(){
   preBatalhaAviso='🧭 O líder precisa lutar. Toca num círculo e coloca ele.';
   renderPreparacaoBatalha();return false;}
  if((criatura.chefe||criatura.guardiao)&&!selecaoTemDano(sel)){
-  preBatalhaAviso='Ninguém pode causar dano. Coloque quem tem arma ou equipe uma pela mochila 🎒.';
+  preBatalhaAviso='Ninguém está armado. Equipe uma arma pela mochila 🎒.';
   renderPreparacaoBatalha();return false;}
  const eraEmboscada=!!criatura.emboscada;
  G.ativos=sel;G.trioEscolhido=true; /* posições escolhidas ficam salvas */
@@ -3420,12 +3437,12 @@ function confirmarPreparacaoBatalha(){
  if(eraEmboscada){ /* tamanho do grupo segue o trio confirmado */
   const vivos=sel.filter(i=>hpAtivo(i)>0).length;
   const qtd=vivos<=1?1:vivos===2?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2);
-  criatura.grupo=Array(qtd).fill(criatura.tipo);}
+  criatura.grupo=grupoEmboscada(criatura.tipo,qtd);}
  fecharPreparacaoBatalha();
  aplicarEquip();atualizarHUD();
  iniciarBatalhaConfirmada(); /* autosave pré-batalha grava o trio */
  if(eraEmboscada&&batalhaAtiva)
-  setMsg('⚔ Emboscada! Dá para fugir, mas a correria custa 5 de oxigênio. 💾 Jogo salvo antes da batalha.',5);
+  setMsg('⚔ Emboscada!',5);
  return true;}
 function iniciarBatalhaConfirmada(){
   if(batalhaAtiva||!criatura)return;
@@ -3663,22 +3680,20 @@ function danoNoLider(dano){
   atualizarHUD();return;}
  const novoLider=vivos[0],novoHp=G.hpGrupo[novoLider]!=null?G.hpGrupo[novoLider]:G.maxhp;
  G.personagem=novoLider;G.hp=novoHp;G.hpGrupo[novoLider]=novoHp;
- setMsg('💤 '+PERSONAGENS[caido].nome+' caiu! '+PERSONAGENS[G.personagem].nome+' assume a liderança. '+
-  (medicaAtiva()?'🩺 Médica ativa: kit nela no caído levanta na hora com 50% HP.'
-   :'Sem Médica ativa: caído só volta no fim da luta (kit se houver) — batalha segue com '+vivos.length+'.'),6);
+ setMsg('💤 '+PERSONAGENS[caido].nome+' caiu! '+PERSONAGENS[G.personagem].nome+' assumiu a liderança.',6);
  aplicarEquip();atualizarHUD();atualizarInteragir();}
 function chefeAtual(){return batalhaAtiva&&criatura&&criatura.chefe?CHEFES[criatura.chefeId]:null;}
 function guardiaoAtual(){return batalhaAtiva&&criatura&&criatura.guardiao?GUARDIOES_CARTAO[criatura.guardiao]:null;}
 function premioChefe(id){
  if(!G.chefesDerrotados)G.chefesDerrotados={};G.chefesDerrotados[id]=true;
  if(id==='garagem'){G.chefeGaragemDerrotado=true;
-  setMsg('Chefe da garagem derrotado! Procure no centro da barricada: o cartão vermelho está lá.',6);}
+  setMsg('🏆 O chefe da garagem foi derrotado! O cartão vermelho caiu perto da barricada.',6);}
  else if(id==='cultivo'){G.bio=true;G.inv.amostra++;
-  setMsg('🧬 Chefe do cultivo derrotado! Você ganhou 1 amostra 🧪, e o rifle 🔫 do Cientista está num armazenamento da sala.',6);}
+  setMsg('🧬 Você conseguiu o Bio e uma amostra 🧪. Há também um rifle guardado nesta sala.',6);}
  else if(id==='vida'){G.embrioesProtegidos=true;
-  setMsg('👶 Embriões protegidos! Há 2 kits 🩹 nos armazenamentos da sala.',6);}
- else if(id==='motor')setMsg('⚙ Derivante colossal derrotado! Vasculhe o computador que está brilhando na mesa para religar o motor e liberar a comporta.',7);
- else if(id==='metamorfo')setMsg('👹 Xeno derrotado! O caminho para Titã está livre. A tripulação se reúne na janela da cabine.',6);
+  setMsg('👶 Os embriões estão a salvo! Há 2 kits 🩹 nesta sala.',6);}
+ else if(id==='motor')setMsg('⚙ O monstro foi derrotado! O computador está brilhando. Vá conferir!',7);
+ else if(id==='metamorfo')setMsg('👹 O Xeno foi derrotado! O caminho para Titã está livre.',6);
  atualizarHUD();}
 function restaurarPreBatalha(){
   if(!preBatalha)return false;
@@ -3759,13 +3774,13 @@ function dispararEmboscada(forcar){
     z:clamp(player.z,-HALF_Z+0.6,HALF_Z-0.6),
     hp:MONSTROS_COMUNS[tipo].hp,maxhp:MONSTROS_COMUNS[tipo].hp,tipo,
     dano:MONSTROS_COMUNS[tipo].golpe,escala:1,flash:0,
-    tx:player.x+1.2,tz:player.z,atkCd:0,grupo:Array(qtd).fill(tipo),
+    tx:player.x+1.2,tz:player.z,atkCd:0,grupo:grupoEmboscada(tipo,qtd),
     emboscada:true};
   resetarEmboscada();EMBOSCADA.trégua=15;
   iniciarBatalha(); /* abre a preparação curta; a mensagem de
      fuga aparece ao confirmar, sem expirar atrás do modal */
   if(modalAberto!=='preBatalha')
-   setMsg('⚔ Emboscada! Dá para fugir, mas a correria custa 5 de oxigênio.',6);
+   setMsg('⚔ Emboscada!',6);
   atualizarHUD();return true;}
 function reiniciarContagemEmboscadaNaBatalha(){
   /* tempo de respawn vencendo durante a batalha só reinicia a
@@ -3892,8 +3907,7 @@ function registrarCaido(i){
  if(!BT||hpAtivo(i)>0||(BT.reanimarFim&&BT.reanimarFim[i]))return;
  if(!BT.contagemCaido)BT.contagemCaido={};
  if(!BT.contagemCaido[i]){BT.contagemCaido[i]={restam:3,desde:BT.rodada,critico:false};
-  btLog(PERSONAGENS[i].nome+' caiu. Restam 3 turnos para ajudar.'+
-   (BT.ordem.includes(1)&&hpAtivo(1)>0?'':' Sem a Médica de pé, quem caiu só volta no fim da luta, e com kit.'));}}
+  btLog(PERSONAGENS[i].nome+' caiu! Restam 3 turnos para ajudar.');}}
 function limparContagemCaido(i){if(BT&&BT.contagemCaido)delete BT.contagemCaido[i];}
 function rotuloContagemCaido(i){
  if(BT&&BT.reanimarFim&&BT.reanimarFim[i])return '🩹 fim'; /* kit aplicado: sem caveira/contador */
@@ -3911,11 +3925,13 @@ function ganharXP(n){
    G.xp-=NIVEIS[nivelAtual()].xp;G.nivel=nivelAtual()+1;
    garantirAtivos();
    for(const i of G.ativos)if(hpAtivo(i)>0)setHpHeroi(i,hpAtivo(i)+5);
-   subiu=' ⭐ Nível '+G.nivel+'! HP/Dano/DEF subiram.';}
+   subiu=' ⭐ Nível '+G.nivel+'! Toda a equipe ficou mais forte.';}
  if(nivelAtual()>=10)G.xp=0;
- return ' +'+n+' XP.'+subiu;}
+ return subiu;}
 function montarInimigoBatalha(tipo,chefeId,guardiao){
- const base=chefeId?CHEFES[chefeId]:MONSTROS_COMUNS[tipo];
+ const comum=MONSTROS_COMUNS[tipo];
+ const base=chefeId?CHEFES[chefeId]
+  :(criatura&&criatura.emboscada?statsComumEmboscada(comum):comum);
  const st=statsComModo(base);
  return{tipo,nome:base.nome,chefeId:chefeId||null,guardiao:guardiao||null,
   hp:st.hp,maxhp:st.hp,golpe:st.golpe,forte:st.forte,
@@ -3945,13 +3961,7 @@ function iniciarTurnosBatalha(){
  while(BT.turnoPos<BT.ordem.length&&hpAtivo(BT.ordem[BT.turnoPos])<=0)BT.turnoPos++;
  const nomes=[...new Set(inimigos.map(e=>e.nome))].join(' + ')+
    (inimigos.length>1&&new Set(inimigos.map(e=>e.tipo)).size===1?' ×'+inimigos.length:'');
- const especiais=[...new Map(inimigos.map(e=>[e.tipo,e])).values()];
- btLog('⚡ '+especiais.map(e=>e.especial+
-   (e.resistenteBio?' 🧬½':'')+': '+especialCriatura(e.tipo).texto).join(' · ')+'.');
- btLog('⚔ '+nomes+' — '+(AMBIENTES[sala]?AMBIENTES[sala].nome:sala)+
-   (G.modo!=='normal'?' · modo '+MODOS[G.modo].nome:'')+
-   (trajeProtege?' · traje −3 dano (−10% bateria)':'')+
-   (BT.comum?'. Fugir: O₂ −5.':'.'));
+ btLog('⚔ '+nomes+'.');
  renderBatalhaMenu();atualizarHUD();
  if(typeof somBatalha==='function')somBatalha('urroMonstro',0.04); /* urro ao abrir o duelo */
  /* tutorial da 1ª batalha, passos 3–4 pausados antes do 1º turno */
@@ -4167,7 +4177,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
          setHpHeroi(alvoAliado,hp);limparContagemCaido(alvoAliado);
          if(BT.reanimarFim)delete BT.reanimarFim[alvoAliado];
          if(!BT.levantando)BT.levantando={};BT.levantando[alvoAliado]=performance.now();
-         btLog('🩺 Médica cuidou de '+PERSONAGENS[alvoAliado].nome+', que voltou na hora com '+hp+' ❤.');
+         btLog('🩺 '+PERSONAGENS[alvoAliado].nome+' voltou!');
          btEfeitoCura(alvoAliado,'estabilizar');
          const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-150,'✚ LEVANTOU +'+hp,'#a8ffc9');
          btAnim('cura',900,0.55,null,{gesto:'kit',armaTipo:null});
@@ -4176,9 +4186,9 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
          if(!BT.reanimarFim)BT.reanimarFim={};
          BT.reanimarFim[alvoAliado]=true;
          limparContagemCaido(alvoAliado); /* caveira + contador somem; HP continua 0 até o fim */
-         btLog('Kit aplicado em '+PERSONAGENS[alvoAliado].nome+': a contagem parou e a pessoa levanta no fim da luta com 40% da vida.');
+         btLog('🩹 '+PERSONAGENS[alvoAliado].nome+' vai se levantar no fim da luta.');
          btEfeitoCura(alvoAliado,'kit');
-         const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'🩹 contagem parada','#a8ffc9');
+         const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'🩹 kit usado','#a8ffc9');
          atualizarHUD();renderBatalhaMenu();},{gesto:'kit',armaTipo:null});
        atualizarHUD();return;}
      G.inv.kit--;
@@ -4186,7 +4196,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        const antes=hpAtivo(alvoAliado);
        setHpHeroi(alvoAliado,antes+Math.ceil(maxHpHeroi(alvoAliado)*0.4));
        const cura=Math.max(0,Math.ceil(hpAtivo(alvoAliado)-antes));
-       btLog('🩹 '+PERSONAGENS[alvoAliado].nome+' voltou com 40% da vida. Restam '+(G.inv.kit||0)+' kits.');
+       btLog('🩹 '+PERSONAGENS[alvoAliado].nome+' recuperou vida.');
        btEfeitoCura(alvoAliado,'kit');
        const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'✚ +'+cura,'#7dffb8');
        atualizarHUD();},{gesto:'kit',armaTipo:null});}
@@ -4442,7 +4452,7 @@ function vitoriaBatalha(){
    filaTutoriais=filaTutoriais.filter(t=>!String(t.id).startsWith('batalha'));}
  const chefeId=BT.chefeId,guardiao=BT.guardiao;
  const xpTotal=BT.inimigos.reduce((a,e)=>a+e.xp,0);
- const nomes=BT.inimigos.map(e=>e.nome).join(' + ');
+ const nomes=[...new Map(BT.inimigos.map(e=>[e.nome,BT.inimigos.filter(x=>x.nome===e.nome).length])).entries()].map(([nome,qtd])=>nome+(qtd>1?' ×'+qtd:'')).join(' + ');
  fecharTurnosBatalha();criatura=null;atkAnim=null;
  encerrarBatalha('vitoria'); /* vitória NÃO salva: timer retoma; caído sem Médica volta aqui com kit */
  let xpMsg='';try{xpMsg=ganharXP(xpTotal);}catch(e){}
@@ -4452,13 +4462,13 @@ function vitoriaBatalha(){
    G.guardioesDerrotados[guardiao]=true;G.cartoesDropados[guardiao]=true;
    let premioMsg='';
    if(chefeId){try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}}
-   setMsg((premioMsg?premioMsg+' ':'🏆 '+nomes+' derrotado!')+xpMsg+' 💳 Cartão '+guardiao+' caiu no chão. Procure o brilho.',6);}
+   setMsg((premioMsg?premioMsg+' ':'🏆 '+nomes+' derrotado!')+xpMsg+' 💳 O cartão '+guardiao+' caiu! Não deixe de pegá-lo.',6);}
  else if(chefeId){let premioMsg='';try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}
    if(chefeId!=='metamorfo')setMsg((premioMsg||('🏆 '+nomes+' derrotado!'))+xpMsg,6);}
  else{ /* amostra: 30% de drop por batalha normal vencida */
    const dropAmostra=Math.random()<0.30;
    if(dropAmostra)G.inv.amostra+=1;
-   setMsg('🏆 '+nomes+' derrotado!'+xpMsg+(dropAmostra?' +1 🧪 Amostra.':''),5);}
+   setMsg('🏆 '+nomes+' foi derrotado!'+xpMsg+(dropAmostra?' Uma amostra caiu 🧪':''),5);}
  if(mensagemCaidosFim)setMsg($('msg').textContent+' '+mensagemCaidosFim,8);
  atualizarHUD();
  if(chefeId==='metamorfo'){if(!iniciarCenaFinal(false)){
@@ -4472,7 +4482,7 @@ function fugaBatalha(){
  if(!G.motorReligado)G.o2=Math.max(0,G.o2-5); /* correria: O₂ da nave −5 instantâneo */
  atualizarHUD();
  if(G.o2<=0&&!G.motorReligado){gameOverOxigenio();return;}
- setMsg('🏃 Você fugiu. Sem experiência, e a correria custou 5 de oxigênio.'+(mensagemCaidosFim?' '+mensagemCaidosFim:''),7);}
+ setMsg((G.motorReligado?'🏃 Vocês conseguiram fugir!':'🏃 Vocês conseguiram fugir! Oxigênio -5.')+(mensagemCaidosFim?' '+mensagemCaidosFim:''),7);}
 function derrotaBatalha(){
  if(!BT)return; /* uma vez só: fecharTurnosBatalha zera o BT */
  if(typeof somBatalha==='function')somBatalha('derrota');
@@ -4500,14 +4510,14 @@ function renderBatalhaMenu(){
  $('btTurno').textContent=BT.fila.length||(BT.anim&&BT.anim.tipo==='inimigo')
    ?'👹 Turno do inimigo'
    :'⚔ Rodada '+BT.rodada+' · '+(heroi!=null?PERSONAGENS[heroi].nome:'');
- $('btInimigo').textContent=[...new Map(BT.inimigos.map(e=>[e.tipo+'|'+e.especial,BT.inimigos.filter(x=>x.tipo===e.tipo&&x.especial===e.especial)])).values()]
+ $('btInimigo').textContent=[...new Map(BT.inimigos.map(e=>[e.tipo,BT.inimigos.filter(x=>x.tipo===e.tipo)])).values()]
    .map(g=>g[0].nome+(g.length>1?' ×'+g.length:'')+' '+
-     g.map(e=>Math.max(0,e.hp)+'/'+e.maxhp).join(' · ')+
-     ' ⚡'+g[0].especial+(g[0].resistenteBio?' 🧬½':'')).join(' | ');
+     g.map(e=>Math.max(0,e.hp)+'/'+e.maxhp).join(' · ')).join(' | ');
  $('btLog').textContent=BT.log.join(' ');
  const box=$('btBotoes');box.innerHTML='';box.scrollLeft=0; /* submenu em uma linha com rolagem lateral */
  const btn=(rotulo,sub,fn,disabled)=>{
    const b=document.createElement('button');
+   if(sub&&sub.length>42)b.classList.add('btLongo'); /* descrição longa (habilidade): botão largo, texto quebra sem cortar */
    const corte=rotulo.indexOf(' ');
    const icone=corte>0?rotulo.slice(0,corte):'•';
    const nome=corte>0?rotulo.slice(corte+1):rotulo;
@@ -4538,10 +4548,10 @@ function renderBatalhaMenu(){
      const ok=tipo==='kit'?(heroi===1||!marcado)&&hpAtivo(i)<maxHpHeroi(i):!caido;
      btn((caido?(marcado?'🩹 ':rotuloContagemCaido(i)+' '):'❤️ ')+PERSONAGENS[i].apelido+' · '+PERSONAGENS[i].classe,
        Math.max(0,Math.ceil(hpAtivo(i)))+'/'+maxHpHeroi(i)+
-       (caido?(marcado?' · kit aplicado · levanta no fim da luta'
-         :tipo==='kit'?(heroi===1?' · kit da Médica · levanta na hora (50%)':' · kit para a contagem · levanta no fim (40%)')
-         :contagemCaido(i)&&contagemCaido(i).critico?' · crítico · kit da Médica levanta 50%'
-         :' · contador '+(contagemCaido(i)?contagemCaido(i).restam:3)+' turno(s)'):''),
+       (caido?(marcado?' · levanta no fim da luta'
+         :tipo==='kit'?(heroi===1?' · levanta agora':' · levanta no fim da luta')
+         :contagemCaido(i)&&contagemCaido(i).critico?' · estado crítico'
+         :' · restam '+(contagemCaido(i)?contagemCaido(i).restam:3)+' turnos'):''),
        ()=>acaoHeroi(tipo,i),!ok);}
    btn('↩ Voltar','',()=>{BT.menu=tipo==='kit'?'itens':'acao';
      BT.sub=null;renderBatalhaMenu();});
@@ -4850,7 +4860,7 @@ function continuarNG(modo){
  $('final').style.display='none';modalAberto=null;
  trocarAmbiente('escadariaSuperior',0.55,0,-Math.PI/2);
  salvar(true);
- setMsg('▶ NG+'+G.cicloNG+' no modo '+MODOS[G.modo].nome+': tudo mantido, chefes e guardiões de volta. Boa luta!',7);
+ setMsg('▶ Nova jornada no modo '+MODOS[G.modo].nome+'. Boa sorte!',7);
  atualizarHUD();return true;}
 function encerrarFinal(){
  if(!finalEtapaFim){ /* Fim: tela de encerramento, sem apagar nada ainda */
@@ -14317,7 +14327,7 @@ function portaPermitida(p){
 function avisoPorta(p){
   if(avisoCd>0)return;avisoCd=6;
   const chefe=chefeAtual(),guardiao=guardiaoAtual();
-  if(chefe)setMsg('🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.',5);
+  if(chefe)setMsg('🔒 O monstro está bloqueando a passagem.',5);
   else if(guardiao)setMsg('🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.',5);
   else if(p.bloqueado)setMsg(p.bloqueado,5);
   else if(p.zeroG&&!controleZeroG())setMsg('🔒 A porta zero-G só abre com o traje. Toca no ícone Traje para vestir.',5);
@@ -14403,7 +14413,7 @@ function atualizarComporta(){
 }
 function acionarComporta(){
   const chefe=chefeAtual(),guardiao=guardiaoAtual();
-  if(chefe){setMsg('🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.',5);return;}
+  if(chefe){setMsg('🔒 O monstro está bloqueando a passagem.',5);return;}
   if(guardiao){setMsg('🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.',5);return;}
   const c=comportaDaSala();if(!c)return;
  if(typeof somAmbiente==='function')somAmbiente('comporta');
@@ -14691,8 +14701,8 @@ function atualizarInteragir(){
   const estadoBotao=abrirArmario?'abrir-armario-operario':ehCraft?'craft':'pronto';
   if(btn.dataset.estado!==estadoBotao){btn.dataset.estado=estadoBotao;
    btn.className='primary';
-   btn.textContent=abrirArmario?'🚪 Abrir armário':ehCraft?'🧤 Craft':'✋ Vasculhar';
-   btn.title=abrirArmario?'Abrir o armário pela frente':ehCraft?'Caixa de luvas — craft':'Vasculhar';
+   btn.textContent=abrirArmario?'🚪 Abrir armário':ehCraft?'🧤 Caixa de luvas':'✋ Vasculhar';
+   btn.title=abrirArmario?'Abrir o armário pela frente':ehCraft?'Caixa de luvas':'Vasculhar';
    btn.style.setProperty('--prog','0%');}}
 function desenharFeedbackVasculhar(now){
  if(!vasculhando)return;
@@ -15182,7 +15192,7 @@ function coletarBateriaZeroG(){
  if(Math.hypot(player.x-b.x,player.z-b.z)>=0.36)return false;
  G.bateriasZeroG[b.id]=true;G.inv.bateria=(G.inv.bateria||0)+1;
  G.lootVaziosSeguidos=0;
- setMsg('🔋 Você achou uma bateria. Use quando quiser para recarregar 50% do traje.',5);
+ setMsg('🔋 Você encontrou uma bateria!',5);
  atualizarHUD();salvar();return true;}
 
 /* ===== LOOT EXATO (Everson 27/12 15:48) =====
@@ -15339,8 +15349,7 @@ function concluirVasculhar(){
    else{G.pecaMotorSecundario=false;G.motorSecundarioReativado=true;
     achados.push(aplicarLoot('rifleAtirador',1));
     const antesO2=G.o2;if(!G.motorReligado)G.o2=Math.min(100,G.o2+8);
-    mensagemEspecial='⚙ Motor secundário religado! Um rifle caiu do compartimento'+
-     (G.o2>antesO2?' e você ganhou +'+Math.round(G.o2-antesO2)+' de oxigênio.':'.');}}}
+    mensagemEspecial='⚙ Motor religado! Você encontrou um rifle e recuperou oxigênio.';}}}
  /* religar pelo COMPUTADOR da mesa (brilha após o boss, igual ao
     armário do motor secundário): clicar/vasculhar religa, os 4
     raios voltam, O₂ começa a subir e a comporta libera */
@@ -15413,11 +15422,11 @@ function concluirVasculhar(){
  if(tipo!=='registro')somVasculhar(tipo==='ja'||tipo==='bloqueado'?'vazio':tipo); /* registro novo: papel em abrirRegistro */
  vibrarVasculhar(tipo==='achou'||tipo==='registro'?[28,45,28]:35);
  if(registroNovo){
-  setMsg(mensagemEspecial||(achados.length?achados.join(' · ')+' foi para a mochila 🎒 📖 Registro encontrado!':
+  setMsg(mensagemEspecial||(achados.length?'🎒 Você encontrou: '+achados.join(' · ')+' 📖 Novo registro encontrado!':
    '📖 Registro encontrado!'));
   atualizarInteragir();abrirRegistro(registro,true);return;}
  if(mensagemEspecial)setMsg(mensagemEspecial);
- else if(achados.length)setMsg(achados.join(' · ')+' foi para a mochila 🎒');
+ else if(achados.length)setMsg('🎒 Você encontrou: '+achados.join(' · '));
  else if(jaVasculhou)setMsg('↺ Você já procurou aqui. Nada novo.');
  else if(registro)setMsg('📖 Você já leu o registro daqui.');
  else setMsg('○ Você procurou... e não achou nada.');
@@ -15491,8 +15500,9 @@ function renderMochila(){
   if(!visiveis.includes(itemSel)&&!itemSel.startsWith('cartao'))
     itemSel=visiveis[0]||'cartao';
   $('invPers').textContent='Líder: '+PERSONAGENS[G.personagem].apelido+' ('+PERSONAGENS[G.personagem].classe+')'+
-    ' · tocando em '+nomeSel+' mostra só o equipado dele'+
     (ambienteAtual==='oficina'?' · 🔧 oficina':'');
+ const pctNivel=nivelAtual()>=10?100:Math.max(0,Math.min(100,Math.floor(100*(G.xp||0)/NIVEIS[nivelAtual()].xp)));
+ $('invNivel').innerHTML='<span>⭐ Nível '+nivelAtual()+'</span><span class="barra"><i style="width:'+pctNivel+'%"></i></span><span class="pct">'+pctNivel+'%</span>';
   $('invPersonagens').innerHTML=PERSONAGENS.map((pp,i)=>liderConhecido(i)?
     `<button class="chip${i===sel?' sel':''}" data-pers="${i}">${i===G.personagem?'🧭 ':''}${pp.apelido} ${Math.max(0,Math.ceil(hpAtivo(i)))}❤</button>`:'').join('');
   document.querySelectorAll('#invPersonagens .chip').forEach(b=>b.onclick=()=>{
@@ -15504,7 +15514,7 @@ function renderMochila(){
   const secundaria=armaSecundaria(sel);
   const linhaSlot=(tipo,rotulo)=>{
     if(tipo)return `<div class="linha"><div class="txt">${tipo==='machado'?'🪓':'🔫'} <b>${tipo==='machado'?'Machado de bombeiro':'Rifle'}</b> · ${rotulo}
-      <small>${tipo==='rifle'?(G.tirosRifle[idR]||0)+' tiros · ':''}equipado nele · desequipar devolve ao sobrando</small></div>
+      <small>${tipo==='rifle'?(G.tirosRifle[idR]||0)+' tiros · ':''}equipado</small></div>
       ${rotulo==='secundária'?`<button class="iconeArma" data-usar-arma="${tipo}" aria-label="Tornar primária" title="Tornar primária">⇄</button>`:''}
       <button data-desequipar-arma="${tipo}">Desequipar</button></div>`;
     const opcoes=rotulo==='primária'
@@ -15718,9 +15728,9 @@ const RECEITAS_CRAFT=[
 function pertoGlovebox(){return ambienteAtual==='laboratorios'&&
   Math.hypot(player.x-(-1.55),player.z-(-0.15))<1.20;}
 function podeCraft(r){
- if(r.id==='bio'&&(G.bioCargas||0)>=3)return 'Bio cheia (3/3)';
+ if(r.id==='bio'&&(G.bioCargas||0)>=3)return 'O Bio já está cheio';
  for(const [id,q] of Object.entries(r.custo))
-   if((G.inv[id]||0)<q)return 'faltam '+(q-(G.inv[id]||0))+' '+(id==='amostra'?'amostra(s)':'fibra(s)');
+   if((G.inv[id]||0)<q){const falta=q-(G.inv[id]||0);return 'Falta'+(falta>1?'m':'')+' '+falta+' '+(id==='amostra'?(falta>1?'amostras':'amostra'):(falta>1?'fibras':'fibra'));} 
  return null;}
 const CRAFT_INGREDIENTE={
  amostra:{icone:'🧪',nome:'Amostra alienígena',onde:'Cai das criaturas nas batalhas.'},
@@ -15738,7 +15748,7 @@ function renderCraft(){
   return '<div class="craftReceita"><div class="craftLinha">'+ings+'<span class="craftSinal">=</span>'+
    '<button class="craftRes" data-craft="'+r.id+'"'+(bloqueio&&!confirmando?' disabled':'')+'>'+r.icone+' '+r.nome+'</button></div>'+
    '<div class="craftInfo">'+(confirmando?'Toca de novo em '+r.nome+' para confirmar.':
-     (bloqueio?'🔒 '+bloqueio+'.':r.desc))+'</div></div>';}).join('')+
+     (bloqueio?bloqueio+'.':r.desc))+'</div></div>';}).join('')+
   (craftInfo?'<div class="craftInfo" id="craftIngInfo">'+craftInfo+'</div>':'');
  document.querySelectorAll('#craftGrid [data-ing]').forEach(b=>b.onclick=()=>{
   const id=b.dataset.ing,ing=CRAFT_INGREDIENTE[id];
@@ -15750,7 +15760,7 @@ function renderCraft(){
   craftConfirmando=null;fazerCraft(id);});}
 function fazerCraft(id){
  const r=RECEITAS_CRAFT.find(x=>x.id===id);if(!r)return false;
- const bloqueio=podeCraft(r);if(bloqueio){setMsg('🧤 Craft: '+bloqueio+'.',4);renderCraft();return false;}
+ const bloqueio=podeCraft(r);if(bloqueio){setMsg('🧤 '+bloqueio+'.',4);renderCraft();return false;}
  for(const [item,q] of Object.entries(r.custo))G.inv[item]-=q;
  if(id==='kit')G.inv.kit=(G.inv.kit||0)+1;
  else G.bioCargas=Math.min(3,(G.bioCargas||0)+1);
@@ -16624,7 +16634,7 @@ function frameInterno(now){
     // pickups
     pickups=pickups.filter(p=>{
       if(Math.hypot(player.x-p.x,player.z-p.z)<0.30){
-        G.inv[p.id]=(G.inv[p.id]||0)+1;setMsg(p.icon+' foi para a mochila 🎒');salvar();return false;}
+        G.inv[p.id]=(G.inv[p.id]||0)+1;setMsg('🎒 Você encontrou: '+p.icon);salvar();return false;}
       return true;});
     // criatura do modo Deus vagando e encostando
     if(criatura&&!criatura.xenoCongelado){
@@ -16672,7 +16682,7 @@ function frameInterno(now){
         else{const g=criatura.guardiao?GUARDIOES_CARTAO[criatura.guardiao]:null;
         const chefe=criatura.chefeId?CHEFES[criatura.chefeId]:null;
         setMsg(g?'🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.'
-          :chefe?'🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.'
+          :chefe?'🔒 O monstro está bloqueando a passagem.'
           :'Dá para fugir durante a luta, mas custa 5 de oxigênio.',5);
         atualizarHUD();}}
     }
@@ -16706,7 +16716,7 @@ function frameInterno(now){
               if(!G.cartoesDropados)G.cartoesDropados={};
               G.guardioesDerrotados[guardiao]=true;G.cartoesDropados[guardiao]=true;
               if(chefeId)premioChefe(chefeId);
-              setMsg('💳 Cartão '+guardiao+' caiu no chão. Procure o brilho.',6);}
+              setMsg('💳 O cartão '+guardiao+' caiu! Não deixe de pegá-lo.',6);}
             else if(chefeId)premioChefe(chefeId);
             else setMsg('Película derrotada!');}
           else if(batalhaAtiva&&!G.god.invencivel){ /* retaliação só dentro da batalha */
