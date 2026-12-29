@@ -426,7 +426,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <div id="hudTop">
  <div class="card" id="stats">
   <div class="row" id="oxygenRow"><span>🫧 O₂</span><b id="o2v">100</b></div>
-  <div id="partyHp" aria-label="Vida do trio"></div>
+  <div id="partyHp" aria-label="Vida da equipe"></div>
  </div>
  <div class="card" id="objective"><b id="objT">Dormitórios</b><span id="objS">Convés principal</span></div>
  <div id="hudRight">
@@ -3014,23 +3014,28 @@ G.xp=Math.max(0,G.xp||0);G.cicloNG=Math.max(0,G.cicloNG||0);
 G.nivel=nivelAtual();G.maxhp=maxHpHeroi(G.personagem);
 G.hp=Math.max(0,Math.min(G.maxhp,G.hp==null?G.maxhp:G.hp));
 /* ===== AUTOSAVE (27/12 11:31, pedido do Everson) =====
-   Regra: autosave automático SÓ antes da batalha e por tempo na
-   exploração (intervalo discreto de 30 s, registrado aqui e no
-   diário). NUNCA dentro da batalha nem no encerramento dela: a
-   contagem do timer PAUSA durante a batalha e RETOMA na exploração
-   de onde parou — vitória/fuga não disparam save; o resultado só
-   entra no save quando o timer de exploração completar depois.
-   Derrota volta ao estado pré-batalha (snapshot), sem save novo. */
+   Regra: o snapshot pré-batalha é gravado na EXPLORAÇÃO, no
+   gatilho da luta — antes do sorteio da emboscada e ao encostar
+   no chefe/guardião — nunca na preparação nem ao confirmar o
+   trio. Preparação/mochila da preparação não salvam: trocar
+   trio ou equipamento ali não muda o ponto de retorno. Derrota
+   volta pra esse ponto da exploração, com a contagem da
+   emboscada recomeçando, pra dar tempo de se reorganizar,
+   procurar kit e escolher outro caminho. Fora isso, autosave
+   por tempo na exploração; NUNCA dentro da batalha nem no
+   encerramento dela — vitória/fuga não disparam save, o timer
+   de exploração retoma e só ele grava depois. */
 const AUTOSAVE_EXPLORACAO_MS=15000; /* 15 s de exploração */
 const CHAVE_PRE_BATALHA='tour_prova_v1_pre_batalha';
 let batalhaAtiva=false,preBatalha=null,autosavePosBatalhaBloqueado=false;
+let preparacaoBatalhaAberta=false,snapshotGatilhoCapturado=false; /* preparação não salva; snapshot nasce no gatilho, na exploração */
 let autosaveAcumuladoMs=0; /* contagem pausável do timer de exploração */
 let reiniciandoJogo=false; /* reiniciar confirmado: nada grava save até recarregar (pagehide regravava o progresso apagado) */
 function salvar(forcar){
   if(reiniciandoJogo)return false; /* reinício em andamento: pagehide/visibilitychange/autosave não ressuscitam o save apagado */
   /* dentro da batalha e logo depois dela (até o timer de exploração
      completar) nenhum save grava — nem os salvar() de ação */
-  if(!forcar&&(batalhaAtiva||autosavePosBatalhaBloqueado))return false;
+  if(!forcar&&(batalhaAtiva||autosavePosBatalhaBloqueado||preparacaoBatalhaAberta))return false; /* preparação/mochila dela não salvam */
   try{ /* último save guarda também onde estava, pra O₂ zero e
           modal sem traje voltarem ao ponto salvo, não ao início */
     if(typeof ambienteAtual!=='undefined'&&AMBIENTES[ambienteAtual])
@@ -3057,7 +3062,7 @@ const TUTORIAIS={
  batalha:{titulo:'⚔ Batalha por turnos',
   texto:'Escolhe o que fazer e, se houver mais de um monstro, toca no que quer atingir. Dá para fugir de lutas comuns, mas isso custa 5 de oxigênio.'},
  batalhaPosicao:{titulo:'⚔ Primeira batalha 1/4: posição',
-  texto:'Toca num círculo no chão e escolhe quem vai ficar ali. Podem lutar até 3 pessoas, e o líder precisa ser uma delas.\nNo 🎒 você equipa a equipe antes da luta. Quando estiver tudo pronto, toca em ⚔ Confirmar. O jogo salva e a batalha começa.'},
+  texto:'Toca num círculo no chão e escolhe quem vai ficar ali. Você pode levar até 3 pessoas de pé; o líder pode ficar fora, se você preferir. Quem estiver desmaiado não entra na luta.\nNo 🎒 você equipa a equipe antes da luta. Quando estiver tudo pronto, toca em ⚔ Confirmar e a batalha começa. O jogo já foi salvo antes da batalha.'},
  batalhaEquipar:{titulo:'🎒 Primeira batalha 2/4: equipar',
   texto:'Na mochila, toca num personagem e equipa uma arma que esteja sobrando, como primária ou secundária. Os traços (---) mostram um espaço vazio.\nUm rifle sem tiros não impede o uso da secundária. Fecha a mochila para voltar aos círculos.'},
  batalhaAcao:{titulo:'⚔ Primeira batalha 3/4: ação',
@@ -3096,7 +3101,7 @@ function mostrarTutorial(id,forcar,sobreModal){
   $('tutorialTexto').textContent=TUTORIAIS[id].texto;
   $('tutorialOk').textContent=(id==='motorSecundarioModal'||id==='motorPrincipalModal')?'OK':'Entendi';
   $('tutorial').style.display='flex';
-  if(batalhaAtiva){ /* nunca salvar dentro da batalha: só marca no snapshot pré-batalha */
+  if(batalhaAtiva||preparacaoBatalhaAberta){ /* nunca salvar na preparação/batalha: só marca no snapshot da exploração */
     if(!reiniciandoJogo&&preBatalha&&preBatalha.G){preBatalha.G.tutoriaisVistos=
       {...(preBatalha.G.tutoriaisVistos||{}),[id]:true};
       try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}}}
@@ -3151,7 +3156,7 @@ function restaurarUltimoSave(motivo){
     player.x=0.55;player.z=0;player.yaw=-Math.PI/2;}
   player.speed=0;player.vx=0;player.vz=0;player.roll=0;
   cameraTarget.x=player.x;cameraTarget.z=player.z;
-  criatura=null;atkAnim=null;preBatalha=null;
+  criatura=null;atkAnim=null;preBatalha=null;preparacaoBatalhaAberta=false;snapshotGatilhoCapturado=false;
   try{localStorage.removeItem(CHAVE_PRE_BATALHA);}catch(e){}
   fecharModais();aplicarEquip();atualizarHUD();resetarEmboscada();
   setMsg(motivo,7);return true;}
@@ -3216,13 +3221,32 @@ function snapshotPreBatalha(){
     player:{x:player.x,z:player.z,yaw:player.yaw},
     criatura:criatura?{x:criatura.x,z:criatura.z,hp:criatura.hp,
       maxhp:criatura.maxhp||criatura.hp,chefe:!!criatura.chefe,chefeId:criatura.chefeId||null,guardiao:criatura.guardiao||null,tipo:criatura.tipo||'pelicula',dano:criatura.dano||4,escala:criatura.escala||1}:null};}
+function gravarSnapshotExploracaoPreBatalha(origem){
+  /* ponto de retorno = exploração no gatilho da luta: emboscada
+     grava ANTES de sortear/criar o monstro; chefe/guardião grava
+     ao encostar, antes de abrir a preparação. Monstro comum/
+     emboscada não entra no snapshot: na derrota ele some e a
+     contagem recomeça. Chefe/guardião continua na sala. */
+  if(reiniciandoJogo)return false;
+  G.ultimoSave={ambiente:ambienteAtual,x:player.x,z:player.z,yaw:player.yaw};
+  preBatalha=snapshotPreBatalha();
+  if(preBatalha.criatura&&!preBatalha.criatura.chefe&&!preBatalha.criatura.guardiao)
+    preBatalha.criatura=null;
+  preBatalha.origem=origem||'exploracao';
+  try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}
+  salvar(true); /* save principal também fica no ponto da exploração */
+  return true;}
+function limparSnapshotPreBatalha(){
+  preBatalha=null;snapshotGatilhoCapturado=false;
+  try{localStorage.removeItem(CHAVE_PRE_BATALHA);}catch(e){}}
 function grupoTemDanoBatalha(){
   garantirAtivos();
   return (G.inv.granada||0)>0||G.ativos.some(i=>hpAtivo(i)>0&&
     (temMachado(i)||tirosRifleHeroi(i)>0));}
 /* ===== ESCOLHA DO TRIO ANTES DA BATALHA (Everson 28/12) =====
    Toda batalha passa pela preparação: personagens conhecidos com
-   círculo pra marcar até 3 (líder sempre entra, fixo), equipar
+   círculo pra marcar até 3 de pé (líder não é obrigatório e
+   desmaiado não entra), equipar
    primária/secundária ali mesmo e confirmar pra lutar. Chefe/
    guardião é obrigatório (sem voltar, sem fuga); emboscada é
    preparação curta, também sem voltar — fugir é na luta, custa
@@ -3281,6 +3305,13 @@ function iniciarBatalha(){
    if(!mostrarTutorial('semArma'))
      setMsg('Você precisa de um machado, um rifle com tiros ou uma granada. O primeiro machado está na caixa brilhando no Corredor 1. Se tiver uma arma sobrando, equipa na mochila 🎒.',6);
    atualizarHUD();return false;}
+ /* snapshot na exploração, antes da preparação: emboscada já
+    gravou antes do sorteio; chefe/guardião/comum grava aqui, ao
+    encostar. Daqui pra frente, preparação não salva nada. */
+ if(!snapshotGatilhoCapturado)
+   gravarSnapshotExploracaoPreBatalha((criatura.chefe||criatura.guardiao)?'chefe':'comum');
+ snapshotGatilhoCapturado=false;
+ preparacaoBatalhaAberta=true;
  if(typeof cancelarFechamentoRegistro==='function')cancelarFechamentoRegistro();
  if(['registro','mochila','mapa','craft','config','historia'].includes(modalAberto)){
    for(const id of['registro','mochila','mapa','craft','config','historia'])$(id).style.display='none';
@@ -3289,11 +3320,11 @@ function iniciarBatalha(){
  garantirAtivos();
  preBatalhaTipo=(criatura.chefe||criatura.guardiao)?'chefe':criatura.emboscada?'emboscada':'comum';
  /* trio salvo já vem nas posições; completa com vazios até 3 círculos */
- preBatalhaSlots=[...G.ativos].slice(0,3);
+ const usadosPrep=new Set();
+ preBatalhaSlots=[...G.ativos].slice(0,3).map(i=>{
+  if(!liderConhecido(i)||hpAtivo(i)<=0||usadosPrep.has(i))return null;
+  usadosPrep.add(i);return i;});
  while(preBatalhaSlots.length<3)preBatalhaSlots.push(null);
- if(!preBatalhaSlots.includes(G.personagem)){
-   const vazio=preBatalhaSlots.indexOf(null);
-   if(vazio>=0)preBatalhaSlots[vazio]=G.personagem;else preBatalhaSlots[2]=G.personagem;}
  preBatalhaSlotAberto=null;preBatalhaAviso='';mochilaDaPreparacao=false;
  montarPreviewBatalha();
  modalAberto='preBatalha';document.body.classList.add('em-preparacao');
@@ -3347,17 +3378,18 @@ function renderNomesPreparacao(){
    const pp=PERSONAGENS[i],onde=preBatalhaSlots.indexOf(i);
    const hp=Math.max(0,Math.ceil(hpAtivo(i))),caido=hpAtivo(i)<=0;
    const prim=armaDoLider(i),sec=armaSecundaria(i);
-   const estado=onde===slot?pp.nome+' neste círculo.':onde>=0?pp.nome+' neste círculo. Toca para trocar.':'Toca para colocar.';
-   return `<button data-pb-pers="${i}" class="${onde===slot?'neste':''}">
+   const estado=caido?'Desmaiado. Usa um kit na mochila para levantar.':onde===slot?pp.nome+' neste círculo.':onde>=0?pp.nome+' neste círculo. Toca para trocar.':'Toca para colocar.';
+   return `<button data-pb-pers="${i}" class="${onde===slot?'neste':''}" ${caido?'disabled':''}>
     <b>${pp.apelido}${i===G.personagem?' 🧭':''}</b>
     <small>${pp.classe} · ${caido?'💀 caído':'❤ '+hp+'/'+maxHpHeroi(i)} · ${iconeArma(prim)}${sec?' · '+iconeArma(sec):''}</small>
     <small>${estado}</small></button>`;}).join('')+'</div>'+
   '<div class="pbRodape">'+
-  (atual!=null?`<button data-pb-remover="1" ${atual===G.personagem?'disabled':''}>${atual===G.personagem?'🧭 Líder fica no trio':'✖ Tirar do círculo'}</button>`:'')+
+  (atual!=null?`<button data-pb-remover="1">✖ Tirar do círculo</button>`:'')+
   '<button data-pb-fechar="1">Fechar</button></div>';
  box.querySelectorAll('[data-pb-pers]').forEach(b=>b.onclick=e=>{
   if(cliqueFantasmaPreparacao(e))return;
   const i=+b.dataset.pbPers,onde=preBatalhaSlots.indexOf(i);
+  if(hpAtivo(i)<=0)return; /* desmaiado não entra no círculo */
   if(onde===slot){preBatalhaSlotAberto=null;}
   else if(onde>=0){ /* trocar de posição (líder pode qualquer círculo) */
    preBatalhaSlots[onde]=preBatalhaSlots[slot];preBatalhaSlots[slot]=i;
@@ -3395,14 +3427,17 @@ function abrirMochilaPreparacao(){
  $('mochila').style.display='flex';renderMochila();}
 function voltarMochilaPreparacao(){
  $('mochila').style.display='none';mochilaDaPreparacao=false;
- /* se trocou o líder na mochila, ele entra no círculo do antigo */
- if(preBatalhaSlots&&!preBatalhaSlots.includes(G.personagem)){
-  const vazio=preBatalhaSlots.indexOf(null);
-  if(vazio>=0)preBatalhaSlots[vazio]=G.personagem;
-  else preBatalhaSlots[preBatalhaSlots.length-1]=G.personagem;}
+ /* trocar o líder na mochila não mexe nos círculos: líder de
+    exploração não é obrigatório na batalha. Só sai quem estiver
+    desmaiado, desconhecido ou repetido. */
+ if(preBatalhaSlots){const usadosVolta=new Set();
+  preBatalhaSlots=preBatalhaSlots.map(i=>{
+   if(i==null||!liderConhecido(i)||hpAtivo(i)<=0||usadosVolta.has(i))return null;
+   usadosVolta.add(i);return i;});}
  modalAberto='preBatalha';document.body.classList.add('em-preparacao');$('preBatalha').style.display='block';
  preBatalhaAviso='';renderPreparacaoBatalha();atualizarHUD();}
 function fecharPreparacaoBatalha(){
+ preparacaoBatalhaAberta=false;
  document.body.classList.remove('em-preparacao');
  $('preBatalha').style.display='none';
  const nomes=$('preBatalhaNomes');if(nomes){nomes.style.display='none';nomes.innerHTML='';}
@@ -3418,6 +3453,7 @@ function cancelarPreparacaoBatalha(){
    :'Confirme o trio para lutar.';
   renderPreparacaoBatalha();return false;}
  fecharPreparacaoBatalha();
+ limparSnapshotPreBatalha(); /* recuou pra exploração: sem retorno pendente */
  btGracaAte=performance.now()+3500; /* recuar sem reabrir na hora */
  salvar();atualizarHUD();atualizarInteragir();
  setMsg('↩ Você recuou.',4);
@@ -3425,8 +3461,11 @@ function cancelarPreparacaoBatalha(){
 function confirmarPreparacaoBatalha(){
  if(modalAberto!=='preBatalha'||!preBatalhaSlots||!criatura)return false;
  const sel=selPreparacao().filter((i,idx,a)=>liderConhecido(i)&&a.indexOf(i)===idx).slice(0,3);
- if(!sel.includes(G.personagem)){
-  preBatalhaAviso='🧭 O líder precisa lutar. Toca num círculo e coloca ele.';
+ if(!sel.length){
+  preBatalhaAviso='Coloca pelo menos uma pessoa de pé num círculo.';
+  renderPreparacaoBatalha();return false;}
+ if(sel.some(i=>hpAtivo(i)<=0)){
+  preBatalhaAviso='Quem estiver desmaiado não pode lutar. Tira essa pessoa do círculo ou usa um kit na mochila.';
   renderPreparacaoBatalha();return false;}
  if((criatura.chefe||criatura.guardiao)&&!selecaoTemDano(sel)){
   preBatalhaAviso='Ninguém está armado. Equipe uma arma pela mochila 🎒.';
@@ -3440,7 +3479,7 @@ function confirmarPreparacaoBatalha(){
   criatura.grupo=grupoEmboscada(criatura.tipo,qtd);}
  fecharPreparacaoBatalha();
  aplicarEquip();atualizarHUD();
- iniciarBatalhaConfirmada(); /* autosave pré-batalha grava o trio */
+ iniciarBatalhaConfirmada(); /* snapshot já gravado na exploração; confirmar não salva */
  if(eraEmboscada&&batalhaAtiva)
   setMsg('⚔ Emboscada!',5);
  return true;}
@@ -3466,16 +3505,13 @@ function iniciarBatalhaConfirmada(){
     modalAberto=null;}
   cancelarDestinoToque(); /* batalha cancela o destino do toque */
   if(BT&&BT.preparacao)BT=null;
+  preparacaoBatalhaAberta=false;
   batalhaAtiva=true;autosavePosBatalhaBloqueado=false;
   if(typeof reiniciarContagemEmboscadaNaBatalha==='function')
     reiniciarContagemEmboscadaNaBatalha(); /* sem emboscada empilhada */
-  preBatalha=snapshotPreBatalha();
-  /* autosave ANTES da batalha: grava o estado pré-batalha no save
-     principal e no snapshot de retorno da derrota */
-  if(!reiniciandoJogo)try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}
-  salvar(true);
-  const msgAtual=$('msg').textContent;
-  setMsg((msgAtual&&msgTimer>0?msgAtual+' · ':'')+'💾 Jogo salvo antes da batalha.',3);
+  /* snapshot NÃO é regravado aqui: ele nasceu na exploração, no
+     gatilho da luta, antes da preparação. Trio/equipamento
+     escolhidos na preparação não viram ponto de retorno. */
   iniciarTurnosBatalha(); /* tela de batalha do local, por turnos */}
 let mensagemCaidosFim='';
 function encerrarBatalha(motivo){
@@ -3488,8 +3524,9 @@ function encerrarBatalha(motivo){
 /* ===== REGRAS DE BATALHA (Everson 27/12) =====
    Chefes SEM FUGA: cultivo (prêmio Bio), Sala da Vida (embriões
    + kit), garagem (cartão vermelho) e Metamorfo final — porta e
-   comporta travam com mensagem clara. Trio ativo: 1 líder na tela,
-   caído entra desmaiado; 3 ativos caídos = game over no autosave
+   comporta travam com mensagem clara. Trio ativo: 1 líder na tela
+   na exploração, mas ele não é obrigatório nos círculos e
+   desmaiado não entra na batalha; 3 ativos caídos = game over no autosave
    pré-batalha. Médica ativa: Estabilizar levanta o caído NA HORA
    com 50% HP. Sem Médica ativa, caído só volta no fim da luta
    (kit socorro se houver) e a batalha segue com 2.
@@ -3504,9 +3541,8 @@ function garantirAtivos(){
  if(!Array.isArray(G.ativos))G.ativos=[];
  G.ativos=[...new Set(G.ativos.map(Number))]
   .filter(i=>PERSONAGENS[i]&&liderConhecido(i));
- /* líder sempre no trio, em QUALQUER posição do círculo que o
-    jogador escolheu antes da batalha (salvo) */
- if(!G.ativos.includes(G.personagem))G.ativos.unshift(G.personagem);
+ /* líder de exploração NÃO é obrigatório no trio de batalha:
+    G.ativos guarda só quem o jogador colocou nos círculos */
  if(!G.trioEscolhido) /* antes da 1ª escolha: completa com recrutados */
   for(const [i,flag] of ORDEM_RECRUTAS)
    if(G[flag]&&!G.ativos.includes(i)&&G.ativos.length<3)G.ativos.push(i);
@@ -3635,9 +3671,8 @@ function trocarLider(i){
  if(!liderConhecido(i)||i===G.personagem||hpAtivo(i)<=0)return false;
  garantirAtivos();
  const antigo=G.personagem;G.hpGrupo[antigo]=G.hp;
- if(!G.ativos.includes(i)){
-   const pos=G.ativos.indexOf(antigo);
-   if(G.ativos.length>=3&&pos>=0)G.ativos[pos]=i;else G.ativos.push(i);}
+ /* trocar o líder da exploração não coloca nem tira ninguém dos
+    círculos de batalha */
  G.personagem=i;G.maxhp=maxHpHeroi(i);G.hp=G.hpGrupo[i]!=null?Math.min(G.maxhp,G.hpGrupo[i]):G.maxhp;G.hpGrupo[i]=G.hp;
  aplicarEquip();atualizarHUD();salvar();
  setMsg(PERSONAGENS[i].nome+' assume a liderança.',4);
@@ -3668,14 +3703,15 @@ function danoNoLider(dano){
  G.hp=Math.max(0,G.hp-dano);garantirAtivos();G.hpGrupo[G.personagem]=G.hp;
  if(G.hp>0)return;
  const caido=G.personagem;
- const vivos=G.ativos.filter(i=>hpAtivo(i)>0);
- if(!vivos.length){ /* 3 ativos caídos = game over */
+ const vivos=PERSONAGENS.map((p,i)=>i)
+  .filter(i=>i!==caido&&liderConhecido(i)&&hpAtivo(i)>0);
+ if(!vivos.length){ /* ninguém conhecido de pé = game over */
   mostrarGameOver('Toda a equipe caiu.\nA nave segue à deriva, sem ninguém para pilotar.',
    ()=>{
     if(!restaurarPreBatalha()){G.hp=G.maxhp;G.hpGrupo[caido]=G.hp;
      aplicarAmbiente('dormitorio');player.x=0;player.z=0.4;
      setMsg('💀 Você acordou no dormitório, com a vida cheia.',6);}
-    else setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
+    else setMsg('💾 Você voltou para antes da batalha, na exploração. Dá tempo de se reorganizar.',6);
     atualizarHUD();});
   atualizarHUD();return;}
  const novoLider=vivos[0],novoHp=G.hpGrupo[novoLider]!=null?G.hpGrupo[novoLider]:G.maxhp;
@@ -3705,17 +3741,22 @@ function restaurarPreBatalha(){
   player.x=snap.player.x;player.z=snap.player.z;player.yaw=snap.player.yaw;
   player.speed=0;player.vx=0;player.vz=0;
   cameraTarget.x=player.x;cameraTarget.z=player.z;
-  criatura=snap.criatura?{...snap.criatura,chefeId:snap.criatura.chefeId||null,flash:0,tx:snap.criatura.x+0.6,tz:snap.criatura.z+0.2,atkCd:1.3}:null;
+  criatura=snap.criatura&&(snap.criatura.chefe||snap.criatura.guardiao)?{...snap.criatura,chefeId:snap.criatura.chefeId||null,flash:0,tx:snap.criatura.x+0.6,tz:snap.criatura.z+0.2,atkCd:1.3}:null; /* emboscada/comum não volta: exploração livre pra reorganizar */
   if(criatura&&!criaturaDesignadaNaSala(criatura,snap.ambiente))criatura=null; /* snapshot antigo não ressuscita monstro deslocado */
   fecharTurnosBatalha();
-  batalhaAtiva=false;autosavePosBatalhaBloqueado=true; /* restaurar não grava save novo */
+  batalhaAtiva=false;autosavePosBatalhaBloqueado=false;preparacaoBatalhaAberta=false; /* voltou pra exploração: salvar volta a valer (vasculhar kit, trocar equipe) */
   /* afasta do chefe e dá graça: encostar não reabre a batalha na hora */
   if(criatura){const dx=player.x-criatura.x,dz=player.z-criatura.z,d=Math.hypot(dx,dz)||1;
     player.x=Math.max(-HALF_X+0.3,Math.min(HALF_X-0.3,criatura.x+dx/d*1.35));
     player.z=Math.max(-HALF_Z+0.3,Math.min(HALF_Z-0.3,criatura.z+dz/d*1.35));}
   btGracaAte=performance.now()+3500;
-  aplicarEquip();atualizarHUD();
-  setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
+  /* contagem da emboscada recomeça do zero, com trégua: tempo de
+     se reorganizar, abrir caixa atrás de kit e trocar o caminho */
+  resetarEmboscada();EMBOSCADA.trégua=15;
+  emboscadaGracaAte=performance.now()+3000;
+  limparSnapshotPreBatalha(); /* retorno consumido; save principal assume daqui */
+  aplicarEquip();atualizarHUD();salvar(true);
+  setMsg('💾 Você voltou para antes da batalha, na exploração. Dá tempo de se reorganizar.',6);
   return true;}
 function autosaveExploracao(dt){
   /* timer só conta explorando: pausa na batalha (e em modal) e
@@ -3724,7 +3765,7 @@ function autosaveExploracao(dt){
   autosaveAcumuladoMs+=dt*1000;
   if(autosaveAcumuladoMs<AUTOSAVE_EXPLORACAO_MS)return;
   autosaveAcumuladoMs=0;
-  autosavePosBatalhaBloqueado=false;preBatalha=null;
+  autosavePosBatalhaBloqueado=false;preBatalha=null;snapshotGatilhoCapturado=false;
   try{localStorage.removeItem(CHAVE_PRE_BATALHA);}catch(e){}
   salvar(true);}
 /* ===== BATALHA POR TURNOS (Everson 27/12) =====
@@ -3766,8 +3807,13 @@ function qtdEmboscada(){
   garantirAtivos();const n=G.ativos.filter(i=>hpAtivo(i)>0).length;
   return n<=1?1:n===2?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2);}
 function dispararEmboscada(forcar){
+  if(batalhaAtiva||preparacaoBatalhaAberta)return false; /* já lutando/preparando: não regrava o ponto de retorno */
   if(!forcar&&(modalAberto||paginaOculta()||exploracaoOciosa()||
     performance.now()<emboscadaGracaAte))return false;
+  /* snapshot ANTES do sorteio: derrota volta pra exploração neste
+     ponto, sem monstro, com a contagem recomeçando */
+  gravarSnapshotExploracaoPreBatalha('emboscada');
+  snapshotGatilhoCapturado=true;
   const tipo=COMUM_DA_SALA[ambienteAtual]||'pelicula';
   const qtd=qtdEmboscada();
   criatura={x:clamp(player.x+0.9,-HALF_X+0.6,HALF_X-0.6),
@@ -3924,7 +3970,7 @@ function ganharXP(n){
  while(nivelAtual()<10&&G.xp>=NIVEIS[nivelAtual()].xp){
    G.xp-=NIVEIS[nivelAtual()].xp;G.nivel=nivelAtual()+1;
    garantirAtivos();
-   for(const i of G.ativos)if(hpAtivo(i)>0)setHpHeroi(i,hpAtivo(i)+5);
+   for(const i of new Set([G.personagem,...G.ativos]))if(hpAtivo(i)>0)setHpHeroi(i,hpAtivo(i)+5);
    subiu=' ⭐ Nível '+G.nivel+'! Toda a equipe ficou mais forte.';}
  if(nivelAtual()>=10)G.xp=0;
  return subiu;}
@@ -3956,7 +4002,7 @@ function iniciarTurnosBatalha(){
   log:[],anim:null,fila:[],sub:null,menu:'principal',escolhendoAlvo:null,defendendo:{},preso:null,floaters:[],efeitosCura:[],particulas:[],flashImpacto:null,tremor:null,hitStopAte:0,levantando:{},reanimarFim:{},posInimigos:[],posHerois:[],contagemCaido:{},
   comum:!criatura.chefe&&!criatura.guardiao,
   chefeId:criatura.chefeId||null,guardiao:criatura.guardiao||null};
- for(const i of BT.ordem)registrarCaido(i); /* entrou caído: contagem de 3 já vale */
+ for(const i of BT.ordem)registrarCaido(i); /* só entra de pé; quem cair na luta ganha a contagem */
  /* primeiro herói vivo abre a rodada */
  while(BT.turnoPos<BT.ordem.length&&hpAtivo(BT.ordem[BT.turnoPos])<=0)BT.turnoPos++;
  const nomes=[...new Set(inimigos.map(e=>e.nome))].join(' + ')+
@@ -4491,10 +4537,10 @@ function derrotaBatalha(){
   ()=>{
    if(!restaurarPreBatalha()){
      garantirAtivos();
-     for(const i of G.ativos)setHpHeroi(i,maxHpHeroi(i));
+     for(const i of new Set([G.personagem,...G.ativos]))setHpHeroi(i,maxHpHeroi(i));
      aplicarAmbiente('dormitorio');player.x=0;player.z=0.4;
      setMsg('💀 Você acordou no dormitório, com a vida cheia.',6);}
-   else setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
+   else setMsg('💾 Você voltou para antes da batalha, na exploração. Dá tempo de se reorganizar.',6);
    atualizarHUD();});
  atualizarHUD();}
 function renderBatalhaMenu(){
@@ -4855,7 +4901,7 @@ function continuarNG(modo){
  G.chefesDerrotados={};G.guardioesDerrotados={};G.cartoesDropados={};
  G.chefeGaragemDerrotado=false;
  garantirAtivos();
- for(const i of G.ativos)setHpHeroi(i,maxHpHeroi(i));
+ for(const i of new Set([G.personagem,...G.ativos]))setHpHeroi(i,maxHpHeroi(i));
  G.o2=100;criatura=null;fecharTurnosBatalha();
  $('final').style.display='none';modalAberto=null;
  trocarAmbiente('escadariaSuperior',0.55,0,-Math.PI/2);
@@ -6086,7 +6132,10 @@ function atualizarHUD(){
      o sistema existe (laser na mochila, cartão, traje vestido). */
   $('o2v').textContent=Math.max(0,G.o2).toFixed(1).replace('.',',');
   garantirAtivos();
-  $('partyHp').innerHTML=G.ativos.map(i=>'<div class="row"><span>'+
+  /* exploração mostra líder + trio escolhido; batalha mostra só
+     quem entrou nos círculos */
+  const listaVidaHud=(batalhaAtiva&&criatura)?G.ativos:[...new Set([G.personagem,...G.ativos])];
+  $('partyHp').innerHTML=listaVidaHud.map(i=>'<div class="row"><span>'+
     (hpAtivo(i)<=0?(typeof BT!=='undefined'&&BT?rotuloContagemCaido(i):'💀'):i===G.personagem?'❤️':'🤍')+' '+PERSONAGENS[i].apelido+
     (hpAtivo(i)<=0&&!(typeof BT!=='undefined'&&BT)?' (caído)':'')+'</span><b>'+Math.max(0,Math.ceil(hpAtivo(i)))+'/'+maxHpHeroi(i)+'</b></div>').join('');
   const emBatalhaHud=!!(batalhaAtiva&&criatura);
@@ -16837,7 +16886,7 @@ window.__proto={G,player,abrirModal,fecharModais,
   feedbackVasculhar:()=>({vasculhando:!!vasculhando,resultado:resultadoVasculhar?resultadoVasculhar.texto:null,...feedbackVasculhar}),
   controleZeroG,caixasDeriva,mapa:()=>({descobertos:{...(G.mapaDescobertos||{})},count:mapaDescobertosCount(),total:mapaTotal(),conves:mapaConves,salaSel:mapaSalaSel}),renderMapa,selecionarSalaMapa,comporta:()=>comportaPerto?comportaPerto.id:null,acionarComporta,
   reiniciarJogo,backupSave:{montar:montarBackupSave,validar:validarBackupSave,resumo:resumoBackupSave,exportar:exportarBackupSave},emboscada:()=>({...EMBOSCADA}),dispararEmboscada,atualizarEmboscada,oxigenio:{pausado:oxigenioPausado,atualizar:atualizarOxigenio},ocioso:{pausado:exploracaoOciosa,oculta:paginaOculta,registrar:registrarInteracaoJogador,limiteMs:PAUSA_OCIOSO_MS,ultima:()=>ultimaInteracaoJogador},registroModalMs:REGISTRO_MODAL_MS,restaurarUltimoSave,gameOverOxigenio,verificarBateriaZeroG,derivaSemTraje:()=>derivaSemTrajeT,modalSemTraje:()=>modalSemTrajePendente,autosave:()=>({batalhaAtiva,preBatalha:!!preBatalha,posBatalhaBloqueado:autosavePosBatalhaBloqueado,
-    acumuladoMs:Math.round(autosaveAcumuladoMs),intervaloMs:AUTOSAVE_EXPLORACAO_MS}),
+    acumuladoMs:Math.round(autosaveAcumuladoMs),intervaloMs:AUTOSAVE_EXPLORACAO_MS,preparacaoAberta:preparacaoBatalhaAberta,snapshotOrigem:preBatalha?preBatalha.origem||null:null}),
   iniciarBatalha,restaurarPreBatalha,encerrarBatalha,atacarBatalha,trocarLider,mostrarTutorial,fecharTutorial,mostrarGameOver,TUTORIAIS,
   intro:{abrir:abrirIntro,escolher:escolherModoInicial,impossivelLiberado},
   preparacaoBatalha:{confirmar:confirmarPreparacaoBatalha,cancelar:cancelarPreparacaoBatalha,
