@@ -332,6 +332,14 @@ body.em-batalha #stats .row span,body.em-batalha #stats .row b{white-space:nowra
 .audioCfg label b{color:var(--gold);font-variant-numeric:tabular-nums}
 .audioCfg input[type=range]{width:100%;height:36px;margin:0 0 6px;accent-color:#39d5e8}
 .audioCfg .audioNota{color:var(--mut);font-size:12px;line-height:1.4}
+.configBox{background:#071522;border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 12px}
+.configTitulo{font-weight:800;font-size:14px;margin:0 0 4px}
+.configNota{color:var(--mut);font-size:12px;line-height:1.4;margin:0 0 10px}
+.configBotoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.configBotoes button{width:100%}
+#configBackupStatus{min-height:18px;margin-top:8px;font-size:12px;line-height:1.4;color:#7dffb8}
+.resumoEdicao{margin:6px 0 0;padding-left:18px;line-height:1.55}
+.resumoEdicao li+li{margin-top:3px}
 #tutorial h2{color:#ffc107;font-size:18px;margin:0 0 10px}
 #tutorialTexto{color:#eee;font-size:14px;line-height:1.55;margin:0 0 18px;white-space:pre-line;text-align:left}
 #tutorialOk{width:100%;background:#1a3a1a;border-color:#4caf50;color:#7dffb8;font-weight:800}
@@ -515,14 +523,21 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <input type="range" id="volMusica" min="0" max="100" step="1" value="45">
 <div class="audioNota">Os volumes são separados e ficam salvos. "Efeitos" controla o motor, o ar da nave, as portas, as caixas e os cliques. A música muda na exploração, nas batalhas e nos chefes. O som começa no primeiro toque e pausa quando você sai da página.</div>
 </div>
-<div class="sub2" style="text-align:left;line-height:1.7">
-🔄 Reiniciar jogo: apaga seu progresso e começa do zero.<br><br>
-📜 <b>Créditos</b><br>
-<b>Um jogo de Darkevers</b><br>
-Concepção, direção e design: Darkevers<br>
-Gratuito, sem propagandas. Compartilhe mantendo os créditos.<br>
-© 2026 Darkevers · Feito com ajuda de IA.<br>
-Rumo a Titan · V1.0
+<div class="configBox" aria-label="Backup do save">
+<div class="configTitulo">💾 Backup do save</div>
+<div class="configNota">Exporta um arquivo com o seu progresso para guardar ou levar para outro aparelho. Importar substitui o progresso atual e pede confirmação antes.</div>
+<div class="configBotoes">
+<button id="configExportarSave">⬇ Exportar backup</button>
+<button id="configImportarSave">⬆ Importar backup</button>
+</div>
+<input id="configArquivoSave" type="file" accept=".json,application/json" hidden>
+<div id="configBackupConfirmar" style="display:none;margin-top:10px">
+<div class="sub2" id="configBackupResumo"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+<button id="configBackupSim" class="primary">S — importar</button>
+<button id="configBackupNao">N — cancelar</button>
+</div></div>
+<div id="configBackupStatus" role="status" aria-live="polite"></div>
 </div>
 <div id="configReiniciarBox">
 <button id="configReiniciar" class="primary" style="width:100%">🔄 Reiniciar jogo</button>
@@ -533,6 +548,28 @@ Rumo a Titan · V1.0
 <button id="configReiniciarSim" class="primary">S — reiniciar</button>
 <button id="configReiniciarNao">N — cancelar</button>
 </div></div>
+<div class="sub2" style="text-align:left;line-height:1.7;margin-top:14px">
+📜 <b>Créditos</b><br>
+<b>Um jogo de Darkevers</b><br>
+Concepção, direção e design: Darkevers<br>
+Gratuito, sem propagandas. Compartilhe mantendo os créditos.<br>
+© 2026 Darkevers · Feito com ajuda de IA.<br>
+Rumo a Titan · V1.1<br><br>
+📝 <b>Resumo da edição</b>
+<ul class="resumoEdicao">
+<li>Oxigênio cai mais rápido e as emboscadas acontecem com mais frequência.</li>
+<li>Traje no HUD: toca para equipar ou tirar, com as baterias à vista.</li>
+<li>Recrutar só de perto, pelo botão; a fala fica inteira na tela.</li>
+<li>Vasculhar voltou a entregar itens e registros nos móveis certos.</li>
+<li>Textos revisados em linguagem simples e direta.</li>
+<li>Registro relido no mapa ou no pergaminho fica aberto até fechar.</li>
+<li>Círculos da batalha, profundidade dos móveis e game over corrigidos.</li>
+<li>Reiniciar volta ao começo e deixa escolher a dificuldade.</li>
+<li>Backup do save para exportar e importar nas configurações.</li>
+<li>Oxigênio e emboscadas pausam após 30 segundos sem tocar e ao minimizar; voltam ao mexer.</li>
+<li>O líder comenta a primeira entrada em alguns lugares marcantes, sem pausar o jogo.</li>
+</ul>
+</div>
 </div></div>
 
 <div class="modal" id="mapa"><div class="sheet">
@@ -2850,7 +2887,7 @@ const G={hp:50,maxhp:50,o2:98.4,nivel:1,xp:0,modo:'normal',cicloNG:0,introVista:
   lootV3:true /* jogo novo já é v3; save antigo sem a flag migra abaixo */,lootFixoPegos:{},lootVaziosSeguidos:0,granadasAleatorias:0,
   bateriasZeroG:{criogenia:false,carga:false,motor:false}, /* 1 fixa antes de cada zero-G, salva */
   rifles:{atirador:false,piloto:false,cientista:false},tirosRifle:{atirador:0,piloto:0,cientista:0},riflePorPersonagem:{},
-  cartoes:{verde:false,amarelo:false,azul:false,vermelho:false},trajePego:false,trajeNovo:false,fluxoV2:true /* idem fluxo novo */,motorReligado:false,chefeGaragemDerrotado:false,engenheiroConhecido:false,pilotoConhecida:false,operarioConhecido:false,cientistaConhecido:false,medicaConhecida:false,chefesDerrotados:{},guardioesDerrotados:{},cartoesDropados:{},bio:false,bioCargas:3,tutoriaisVistos:{},embrioesProtegidos:false,ativos:[2],trioEscolhido:false,hpGrupo:{},mapaDescobertos:{},
+  cartoes:{verde:false,amarelo:false,azul:false,vermelho:false},trajePego:false,trajeNovo:false,fluxoV2:true /* idem fluxo novo */,motorReligado:false,chefeGaragemDerrotado:false,engenheiroConhecido:false,pilotoConhecida:false,operarioConhecido:false,cientistaConhecido:false,medicaConhecida:false,chefesDerrotados:{},guardioesDerrotados:{},cartoesDropados:{},bio:false,bioCargas:3,tutoriaisVistos:{},falasEntradaVistas:{},embrioesProtegidos:false,ativos:[2],trioEscolhido:false,hpGrupo:{},mapaDescobertos:{},
   god:{invencivel:false,velocidade:1,grade:false,porta:false}};
 /* RESET PRO INÍCIO (28/12, Everson vai tentar jogar): uma vez só,
    apaga save + snapshot pré-batalha e nasce Atirador na escadaria
@@ -2869,7 +2906,7 @@ try{const MARCA_RESET='2026-12-28-inicio-caido-hud';
   resetInicioFeito=true;}}catch(e){}
 try{const sv=JSON.parse(localStorage.getItem('tour_prova_v1')||'null');
   if(sv){Object.assign(G,sv,{inv:{...G.inv,...(sv.inv||{})},god:{...G.god,...(sv.god||{})},descobertas:{...(sv.descobertas||{})},historiaNaoVistos:{...(sv.historiaNaoVistos||{})},vasculhados:{...(sv.vasculhados||{})},
-    cartoes:{...G.cartoes,...(sv.cartoes||{})},tutoriaisVistos:{...(sv.tutoriaisVistos||{})},trajePego:!!sv.trajePego,motorReligado:!!sv.motorReligado,chefeGaragemDerrotado:!!sv.chefeGaragemDerrotado,mapaDescobertos:{...(sv.mapaDescobertos||{})}});
+    cartoes:{...G.cartoes,...(sv.cartoes||{})},tutoriaisVistos:{...(sv.tutoriaisVistos||{})},falasEntradaVistas:{...(sv.falasEntradaVistas||{})},trajePego:!!sv.trajePego,motorReligado:!!sv.motorReligado,chefeGaragemDerrotado:!!sv.chefeGaragemDerrotado,mapaDescobertos:{...(sv.mapaDescobertos||{})}});
    /* migração do fluxo novo sem quebrar save: descobertas, mochila e
       vasculhados ficam; cartões antigos não furam a história nova
       (verde dos oficiais vira azul, laranja vira amarelo, vermelho
@@ -2916,6 +2953,29 @@ if(G.tutoriaisVistos.primeiroMachado||(G.inv&&G.inv.machado>0)||
 if(G.mapaDescobertos&&(G.mapaDescobertos.carga||G.mapaDescobertos.criogenia||
   G.mapaDescobertos.motor))G.tutoriaisVistos.joystickZeroG=true; /* já esteve no zero-G */
 if(G.rifles&&Object.values(G.rifles).some(Boolean))G.tutoriaisVistos.rifle=true;
+/* falas do líder na primeira entrada (29/12): save antigo já
+   visitou a sala = a fala dela não dispara atrasada; sala ainda
+   não visitada mantém a fala pra quando entrar de verdade */
+if(!G.falasEntradaVistas)G.falasEntradaVistas={};
+{const md=G.mapaDescobertos||{};
+ for(const id of['salaComum','corredor','seguranca','vida','carga','antecamara'])
+  if(md[id])G.falasEntradaVistas[id]=true;
+ const jaAndou=Object.keys(md).some(id=>id!=='escadariaSuperior')||
+  Object.values(G.cartoes||{}).some(Boolean)||G.engenheiroConhecido||
+  G.pilotoConhecida||G.operarioConhecido||G.cientistaConhecido||
+  G.medicaConhecida||G.trajePego||G.motorReligado||
+  Object.keys(G.descobertas||{}).length>0;
+ if(G.introVista&&jaAndou)G.falasEntradaVistas.escadariaSuperior=true;
+ if(G.pilotoConhecida||(G.cartoes&&(G.cartoes.amarelo||G.cartoes.azul||G.cartoes.vermelho)))
+  G.falasEntradaVistas.salaComum=true;
+ if(G.operarioConhecido||G.cientistaConhecido||G.medicaConhecida||
+   (G.cartoes&&(G.cartoes.azul||G.cartoes.vermelho)))
+  G.falasEntradaVistas.corredor=true;
+ if(G.embrioesProtegidos||(G.chefesDerrotados&&G.chefesDerrotados.vida))
+  G.falasEntradaVistas.vida=true;
+ if(G.chefeGaragemDerrotado||(G.cartoes&&G.cartoes.vermelho)||G.motorReligado)
+  G.falasEntradaVistas.carga=true;
+ if(G.motorReligado)G.falasEntradaVistas.antecamara=true;}
 if(!MODOS[G.modo])G.modo='normal';
 /* Abertura só no começo de uma campanha nova/reiniciada. Save antigo
    já em andamento não volta pra escolha de dificuldade no meio. */
@@ -2964,7 +3024,7 @@ function salvar(forcar){
    caixa centrada, 💀 GAME OVER, causa, resumo e continuar. */
 const TUTORIAIS={
  oxigenio:{titulo:'🫧 Oxigênio da nave',
-  texto:'O oxigênio vai caindo enquanto você explora. Ele para de cair quando você abre o menu, a mochila, o mapa ou a história, e também durante as batalhas. Se chegar a zero, é game over. Ao religar o motor principal, o oxigênio volta a subir até 100% e não cai mais.'},
+  texto:'O oxigênio vai caindo enquanto você explora. Ele para de cair quando você abre o menu, a mochila, o mapa ou a história, e também durante as batalhas. Se ficar 30 segundos sem tocar, ou minimizar o jogo, ele também para; volta quando você mexer de novo. Se chegar a zero, é game over. Ao religar o motor principal, o oxigênio volta a subir até 100% e não cai mais.'},
  recrutar:{titulo:'👥 Novo companheiro',
   texto:'Agora essa pessoa pode lutar com você: é só colocar num círculo antes da batalha. Na mochila 🎒 você também pode escolher ela para liderar a exploração.'},
  rifle:{titulo:'🔫 Rifle na mochila',
@@ -3047,7 +3107,7 @@ function mostrarGameOver(causa,aoContinuar){
   try{navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate([120,60,200]);}catch(e){}
   return true;}
 /* ===== OXIGÊNIO / TRAJE ZERO-G (Everson 27/12 18:26) =====
-   O₂ da nave cai 1,00/min (dobro, 28/12); traje equipado com bateria reduz a
+   O₂ da nave cai 2,00/min (29/12); traje equipado com bateria reduz a
    queda em 1/3 (fator 2/3). O₂ zero = game over e reinicia do
    último save. Motor principal religado trava o O₂ em 100%.
    Bateria zerada no zero-G desequipa o traje, deriva sem
@@ -3087,14 +3147,32 @@ function gameOverOxigenio(){
    descobertas/mapa, mochila, glovebox/craft, batalha e qualquer menu
    — pensar estratégia ou deixar o celular aberto na luta não pune;
    a tela espera o jogador voltar. Motor religado trava em 100%. */
+/* Pausa por ausência (29/12): 30 s sem tocar na exploração congela
+   O₂ e emboscada; qualquer toque/clique/tecla/mexida volta na hora.
+   Minimizar (página oculta) pausa também, sem depender só do rAF
+   parar. Personagem a caminho do toque, vasculhando ou derivando
+   no zero-G conta como jogo em andamento, não como ausência. */
+const PAUSA_OCIOSO_MS=30000;
+let ultimaInteracaoJogador=performance.now();
+function registrarInteracaoJogador(){ultimaInteracaoJogador=performance.now();}
+for(const ev of['pointerdown','pointermove','touchstart','touchmove','mousedown','click','keydown','wheel'])
+ document.addEventListener(ev,registrarInteracaoJogador,{passive:true,capture:true});
+function paginaOculta(){return document.hidden||document.visibilityState==='hidden';}
+function exploracaoOciosa(){
+  if(modalAberto||batalhaAtiva||BT||modalSemTrajePendente)return false;
+  if(destinoToque||vasculhando)return false;
+  if(Math.hypot(player.vx||0,player.vz||0)>0.03||(player.speed||0)>0.03)return false;
+  return performance.now()-ultimaInteracaoJogador>=PAUSA_OCIOSO_MS;}
 function oxigenioPausado(){
-  return !!(modalAberto||batalhaAtiva||BT||modalSemTrajePendente);}
+  return !!(modalAberto||batalhaAtiva||BT||modalSemTrajePendente||
+    paginaOculta()||exploracaoOciosa());}
 function atualizarOxigenio(dt){
+  if(paginaOculta()||exploracaoOciosa())return true; /* ausência/minimizado: O₂ congelado */
   if(G.motorReligado){ /* religou: O₂ sobe visível até travar em 100% */
     if(G.o2<100)G.o2=Math.min(100,G.o2+dt*(12/60));
     return true;}
   if(oxigenioPausado())return true; /* pausa: história/menus/batalha */
-  G.o2=Math.max(0,G.o2-dt*(1.00/60)*((G.traje&&G.bateriaTraje>0)?(2/3):1));
+  G.o2=Math.max(0,G.o2-dt*(2.00/60)*((G.traje&&G.bateriaTraje>0)?(2/3):1));
   if(G.o2<=0){gameOverOxigenio();return false;}
   return true;}
 function verificarBateriaZeroG(dt){
@@ -3673,7 +3751,8 @@ function qtdEmboscada(){
   garantirAtivos();const n=G.ativos.filter(i=>hpAtivo(i)>0).length;
   return n<=1?1:n===2?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2);}
 function dispararEmboscada(forcar){
-  if(!forcar&&(modalAberto||performance.now()<emboscadaGracaAte))return false;
+  if(!forcar&&(modalAberto||paginaOculta()||exploracaoOciosa()||
+    performance.now()<emboscadaGracaAte))return false;
   const tipo=COMUM_DA_SALA[ambienteAtual]||'pelicula';
   const qtd=qtdEmboscada();
   criatura={x:clamp(player.x+0.9,-HALF_X+0.6,HALF_X-0.6),
@@ -3698,7 +3777,8 @@ function atualizarEmboscada(dt,distancia){
   /* glovebox/craft, mochila, descobertas/mapa, história e menus
      pausam a contagem da emboscada também — tempo, passos e trégua
      congelados, sem respawn vencendo com menu aberto */
-  if(modalAberto||modalSemTrajePendente||performance.now()<emboscadaGracaAte)return;
+  if(modalAberto||modalSemTrajePendente||paginaOculta()||exploracaoOciosa()||
+    performance.now()<emboscadaGracaAte)return; /* ausência/minimizado congela tempo, passos e trégua */
   if(EMBOSCADA.trégua>0)EMBOSCADA.trégua-=dt;
   if(criatura||vasculhando)return;
   if((G.inv.machado||0)<=0)return; /* antes do 1º machado, sem luta normal */
@@ -10524,9 +10604,64 @@ function desenharBalaoFalaRecrutamento(now){
   if(!B||BT||B.ambiente!==ambienteAtual)return;
   desenharBalaoFala(now,{indice:B.A.indice,nome:B.A.nome,fala:B.A.fala,
    x:B.x,z:B.z,inicio:B.inicio,ate:B.ate,rotulo:'toca pra fechar'});}
+/* Falas do líder na primeira entrada (29/12): balão curto sobre
+   quem lidera a exploração, SEM pausar nada — movimento, O₂ e
+   emboscada seguem, e o toque não fecha nem é roubado. Só 7
+   locais marcantes, uma vez por campanha (falasEntradaVistas).
+   Modal/batalha na frente: espera e mostra depois, ainda na
+   mesma sala; se sair antes de mostrar, tenta na próxima entrada. */
+const FALAS_ENTRADA_LIDER={
+ escadariaSuperior:'Minha cabeça dói... o que aconteceu?',
+ salaComum:'O espaço parece tão calmo daqui.',
+ corredor:'Tem sangue pra todo lado...',
+ seguranca:'Saquearam quase tudo daqui.',
+ vida:'Eles ainda estão aqui. Precisamos protegê-los.',
+ carga:'Sem gravidade de novo. Segurem firme.',
+ antecamara:'A radiação aqui é alta. Não podemos demorar.'};
+const BALAO_FALA_LIDER_MS=4600;
+let balaoFalaLider=null,falaLiderTimer=null;
+function garantirFalasEntradaVistas(){
+ if(G.falasEntradaVistas)return G.falasEntradaVistas;
+ G.falasEntradaVistas={}; /* save restaurado de versão antiga */
+ const md=G.mapaDescobertos||{};
+ for(const id of Object.keys(FALAS_ENTRADA_LIDER))
+  if(id!=='escadariaSuperior'&&md[id])G.falasEntradaVistas[id]=true;
+ return G.falasEntradaVistas;}
+function agendarFalaEntradaLider(id,delay){
+ if(!FALAS_ENTRADA_LIDER[id]||garantirFalasEntradaVistas()[id])return false;
+ const qsFala=new URLSearchParams(location.search);
+ if(qsFala.get('state')||qsFala.get('room'))return false; /* QA por URL não polui a tela */
+ clearTimeout(falaLiderTimer);
+ falaLiderTimer=setTimeout(()=>tentarFalaEntradaLider(id),
+  delay==null?650:delay);
+ return true;}
+function tentarFalaEntradaLider(id){
+ falaLiderTimer=null;
+ if(garantirFalasEntradaVistas()[id]||ambienteAtual!==id)return false;
+ if(modalAberto||batalhaAtiva||BT||balaoFalaRecrutamento||cenaFinal||vasculhando){
+  falaLiderTimer=setTimeout(()=>tentarFalaEntradaLider(id),600);return false;}
+ const indice=G.personagem,pers=PERSONAGENS[indice];
+ if(!pers)return false;
+ const agora=performance.now();
+ balaoFalaLider={id,indice,nome:pers.nome,fala:FALAS_ENTRADA_LIDER[id],
+  ambiente:id,inicio:agora,ate:agora+BALAO_FALA_LIDER_MS,ultimo:agora};
+ G.falasEntradaVistas[id]=true;salvar();
+ return true;}
+function desenharBalaoFalaLider(now){
+ const B=balaoFalaLider;if(!B)return;
+ if(B.ambiente!==ambienteAtual||BT||batalhaAtiva){balaoFalaLider=null;return;}
+ if(modalAberto||balaoFalaRecrutamento||cenaFinal){
+  const delta=Math.max(0,now-(B.ultimo||now));
+  B.inicio+=delta;B.ate+=delta;B.ultimo=now;return;} /* atrás de modal, o relógio da fala espera */
+ B.ultimo=now;
+ if(now>=B.ate){balaoFalaLider=null;return;}
+ B.indice=G.personagem;B.nome=PERSONAGENS[B.indice].nome; /* trocou o líder, a fala acompanha quem está na tela */
+ desenharBalaoFala(now,{indice:B.indice,nome:B.nome,fala:B.fala,
+  x:player.x,z:player.z,inicio:B.inicio,ate:B.ate,rotulo:'',
+  yExtra:naZeroG()?player.alt:0});}
 function desenharBalaoFala(now,B){
   const A=B,pers=PERSONAGENS[A.indice];
-  const cabeca=project(B.x,(pers.alturaM||1.8)+0.14,B.z);
+  const cabeca=project(B.x,(pers.alturaM||1.8)+0.14+(B.yExtra||0),B.z);
   const nome=(pers.apelido||A.nome)+' · '+A.nome;
   const maxTexto=Math.min(252,Math.max(150,W-64));
   ctx.save();
@@ -10542,7 +10677,7 @@ function desenharBalaoFala(now,B){
   ctx.font='600 15px system-ui';
   const larguraTexto=Math.max(...linhas.map(l=>ctx.measureText(l).width),larguraNome,92);
   const w=Math.min(W-24,Math.max(176,larguraTexto+28));
-  const h=14+13+5+linhas.length*19+15+10;
+  const h=14+13+5+linhas.length*19+(B.rotulo?15:1)+10;
   const cx=Math.max(w/2+8,Math.min(W-w/2-8,cabeca.x));
   let topo=cabeca.y-22-h;
   if(topo<10)topo=10;
@@ -14148,6 +14283,7 @@ function trocarAmbiente(id,x,z,yaw,origem){
   cameraTarget.z=clamp(z,-HALF_Z+0.7,HALF_Z-0.7);
   if(seguirToque)definirDestinoToque(player.x+Math.sin(yaw)*0.70,player.z+Math.cos(yaw)*0.70);
   setMsg(AMBIENTES[id].nome+((AMBIENTES[id].aliado&&ALIADOS_TOUR[id]&&!G[ALIADOS_TOUR[id].flag]&&!(id==='dormitorio'&&operarioEscondido()))?' · '+AMBIENTES[id].aliado+' aqui':''),3); /* nome só ao entrar; escondido sem spoiler */
+  agendarFalaEntradaLider(id); /* fala curta do líder, sem pausar o jogo */
   if(id==='motorSecundario'&&!G.motorSecundarioReativado&&!(G.rifles&&G.rifles.atirador))
     setTimeout(()=>{if(ambienteAtual==='motorSecundario')
       setMsg(G.pecaMotorSecundario?'⚙ Com a peça na mão, vasculhe o motor central para religar.'
@@ -15627,7 +15763,7 @@ function abrirCraft(){if(!pertoGlovebox()){setMsg('🧤 Chegue perto da caixa de
  if(!(G.tutoriaisVistos&&G.tutoriaisVistos.craft)){mostrarTutorial('craft');return true;}
  abrirModal('craft');return true;}
 function abrirModal(id){if(cenaFinal||modalAberto==='intro')return;if(modalAberto==='preBatalha'){if(id==='mochila')abrirMochilaPreparacao();return;}if(balaoFalaRecrutamento)return;if(vasculhando&&id!=='registro')return;cancelarDestinoToque();if(id!=='registro')cancelarFechamentoRegistro();modalAberto=id;entradaMag=0;for(const m of['mochila','historia','registro','mapa','craft','config'])$(m).style.display=m===id?'flex':'none';
-  if(id==='mochila')renderMochila();if(id==='historia'){G.historiaNaoVistos={};atualizarPergaminhoNovo();salvar();renderHistoria();}if(id==='mapa'){if(!mapaAbrirNaSala)for(const [cid,cv] of Object.entries(MAPA_CONVESES))if(cv.salas.some(x=>x.id===ambienteAtual))mapaConves=cid;mapaAbrirNaSala=false;renderMapa();}if(id==='craft')renderCraft();if(id==='config'){$('configConfirmar').style.display='none';$('configReiniciarBox').style.display='block';}}
+  if(id==='mochila')renderMochila();if(id==='historia'){G.historiaNaoVistos={};atualizarPergaminhoNovo();salvar();renderHistoria();}if(id==='mapa'){if(!mapaAbrirNaSala)for(const [cid,cv] of Object.entries(MAPA_CONVESES))if(cv.salas.some(x=>x.id===ambienteAtual))mapaConves=cid;mapaAbrirNaSala=false;renderMapa();}if(id==='craft')renderCraft();if(id==='config'){$('configConfirmar').style.display='none';$('configReiniciarBox').style.display='block';$('configBackupConfirmar').style.display='none';backupImportadoPendente=null;statusBackupSave('');}}
 function fecharModais(){if(cenaFinal)return;if(modalAberto==='tutorial'){fecharTutorial();return;}if(modalAberto==='intro')return; /* abertura só sai escolhendo o modo */if(modalAberto==='mochila'&&mochilaDaPreparacao){voltarMochilaPreparacao();return;}if(modalAberto==='preBatalha'){cancelarPreparacaoBatalha();return;}if(balaoFalaRecrutamento){concluirBalaoFalaRecrutamento();return;}const eraModal=modalAberto;cancelarFechamentoRegistro();modalAberto=null;if(eraModal&&eraModal!=='gameOver')emboscadaGracaAte=performance.now()+3000;tutorialAtual=null;for(const id of['mochila','historia','registro','mapa','craft','final','semTraje','config','tutorial','gameOver','preBatalha','intro'])$(id).style.display='none';atualizarInteragir();setTimeout(processarFilaTutoriais,60);}
 $('preBatalhaLutar').onclick=e=>{if(!cliqueFantasmaPreparacao(e))confirmarPreparacaoBatalha();};
 $('preBatalhaVoltar').onclick=e=>{if(!cliqueFantasmaPreparacao(e))cancelarPreparacaoBatalha();};
@@ -15696,6 +15832,83 @@ function reiniciarJogo(){
       localStorage.removeItem(CHAVE_PRE_BATALHA);}catch(e){}
   location.reload();} /* sem save: nasce Atirador na escadaria superior e abre o modal de dificuldade */
 $('configReiniciarSim').onclick=reiniciarJogo;
+/* ===== BACKUP DO SAVE (padrão Darkevers, 29/12) =====
+   Exportar baixa um arquivo com o progresso atual; importar valida
+   o arquivo, pede confirmação e só então substitui o save. A trava
+   reiniciandoJogo impede o salvamento de saída (pagehide) de gravar
+   o progresso atual por cima do importado durante o reload. */
+let backupImportadoPendente=null;
+function statusBackupSave(texto,erro){
+  const el=$('configBackupStatus');if(!el)return;
+  el.textContent=texto||'';el.style.color=erro?'#ff9aa5':'#7dffb8';}
+function montarBackupSave(){
+  const save=JSON.parse(JSON.stringify(G));
+  if(typeof ambienteAtual!=='undefined'&&AMBIENTES[ambienteAtual])
+    save.ultimoSave={ambiente:ambienteAtual,x:player.x,z:player.z,yaw:player.yaw};
+  let pre=null;try{pre=JSON.parse(localStorage.getItem(CHAVE_PRE_BATALHA)||'null');}catch(e){}
+  return {jogo:'Rumo a Titan',tipo:'backup-save',versaoBackup:1,versaoJogo:'V1.1',
+    exportadoEm:new Date().toISOString(),save:save,preBatalha:pre,
+    audio:{...VOL_AUDIO},impossivelLiberado:impossivelLiberado()};}
+function exportarBackupSave(){
+  try{
+    const blob=new Blob([JSON.stringify(montarBackupSave(),null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download='rumo-a-titan-save-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    statusBackupSave('Backup exportado. Guarda o arquivo para restaurar depois.');
+    return true;
+  }catch(e){statusBackupSave('Não deu para exportar o backup neste navegador.',true);return false;}}
+function validarBackupSave(dados){
+  if(!dados||typeof dados!=='object'||Array.isArray(dados))return null;
+  if(dados.jogo&&dados.jogo!=='Rumo a Titan')return null;
+  const save=dados.save;
+  if(!save||typeof save!=='object'||Array.isArray(save))return null;
+  const reconhecido=['personagem','conhecidos','inv','cartoes','descobertas','ultimoSave','modo','o2']
+    .some(k=>Object.prototype.hasOwnProperty.call(save,k));
+  return reconhecido?dados:null;}
+function resumoBackupSave(dados){
+  const s=dados.save,modo=(MODOS[s.modo]||MODOS.normal).nome;
+  const achados=s.descobertas&&typeof s.descobertas==='object'
+    ?Object.keys(s.descobertas).filter(k=>s.descobertas[k]).length:0;
+  const data=dados.exportadoEm?new Date(dados.exportadoEm):null;
+  const quando=data&&!isNaN(data)?' de '+data.toLocaleString('pt-BR'):'';
+  return 'Importar o backup'+quando+'? Modo '+modo+', '+achados+' de 53 registros. Isso substitui o progresso atual.';}
+function aplicarBackupImportado(){
+  if(!backupImportadoPendente)return false;
+  const dados=backupImportadoPendente;backupImportadoPendente=null;
+  reiniciandoJogo=true;preBatalha=null;
+  try{
+    localStorage.setItem('tour_prova_v1',JSON.stringify(dados.save));
+    if(Object.prototype.hasOwnProperty.call(dados,'preBatalha')){
+      if(dados.preBatalha&&typeof dados.preBatalha==='object')
+        localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(dados.preBatalha));
+      else localStorage.removeItem(CHAVE_PRE_BATALHA);}
+    if(dados.audio&&typeof dados.audio==='object')
+      localStorage.setItem(CHAVE_AUDIO,JSON.stringify(dados.audio));
+    if(dados.impossivelLiberado)localStorage.setItem(CHAVE_IMPOSSIVEL,'1');
+  }catch(e){reiniciandoJogo=false;
+    statusBackupSave('Não deu para importar o backup neste navegador.',true);return false;}
+  location.reload();return true;}
+$('configExportarSave').onclick=exportarBackupSave;
+$('configImportarSave').onclick=()=>$('configArquivoSave').click();
+$('configArquivoSave').onchange=async e=>{
+  const arquivo=e.target.files&&e.target.files[0];e.target.value='';
+  if(!arquivo)return;
+  try{
+    const dados=validarBackupSave(JSON.parse(await arquivo.text()));
+    if(!dados)throw new Error('backup invalido');
+    backupImportadoPendente=dados;
+    $('configBackupResumo').textContent=resumoBackupSave(dados);
+    $('configBackupConfirmar').style.display='block';
+    statusBackupSave('Backup lido. Confirma para substituir o progresso atual.');
+  }catch(err){backupImportadoPendente=null;
+    $('configBackupConfirmar').style.display='none';
+    statusBackupSave('Esse arquivo não é um backup válido do Rumo a Titan.',true);}};
+$('configBackupSim').onclick=aplicarBackupImportado;
+$('configBackupNao').onclick=()=>{backupImportadoPendente=null;
+  $('configBackupConfirmar').style.display='none';
+  statusBackupSave('Importação cancelada. Nada foi alterado.');};
 function abrirIntro(){
  if(G.introVista)return false;
  $('introImpossivel').style.display=impossivelLiberado()?'block':'none';
@@ -15709,6 +15922,7 @@ function escolherModoInicial(modo){
  setMsg(modo==='normal'?'▶ Normal: a travessia como ela é.':
   modo==='dificil'?'🔥 Difícil: os inimigos ficam 50% mais fortes e causam 50% mais dano.':
   '💀 Impossível: os inimigos ficam com o dobro da força e causam o dobro de dano.',5);
+ agendarFalaEntradaLider('escadariaSuperior',900); /* acorda sem saber o que houve */
  setTimeout(processarFilaTutoriais,60);return true;}
 $('introNormal').onclick=()=>escolherModoInicial('normal');
 $('introDificil').onclick=()=>escolherModoInicial('dificil');
@@ -16510,6 +16724,7 @@ function frameInterno(now){
   atualizarOperarioArmario(dt);
   conhecerAliadosTour();
   if(BT)desenharBatalha(now);else drawRoom(now,entidadesExploracao(dt));
+  desenharBalaoFalaLider(now);
   desenharBalaoFalaRecrutamento(now);
   desenharBalaoFalaFinal(now);
   desenharFlashRaio(now);raioFlash=Math.max(0,raioFlash-dt);
@@ -16550,6 +16765,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)salvar();})
 const qs=new URLSearchParams(location.search),estado=qs.get('state');
 if(!estado&&!qs.get('room')&&!G.introVista)abrirIntro();
 if(!estado&&!qs.get('room'))setTimeout(()=>mostrarTutorial('oxigenio'),400);
+if(!estado&&!qs.get('room')&&G.introVista&&ambienteAtual==='escadariaSuperior')
+ agendarFalaEntradaLider('escadariaSuperior',900); /* save recém-começado que ainda não ouviu a fala inicial */
 const salaQs=qs.get('room');
 if(salaQs&&AMBIENTES[salaQs]){trocarAmbiente(salaQs,0,0,2.35);
   if(salaQs.startsWith('corredor')){player.x=-2.2;player.z=0.35;player.yaw=1.57;}
@@ -16609,7 +16826,7 @@ window.__proto={G,player,abrirModal,fecharModais,
   containerPerto:()=>containerPerto?containerPerto.id:null,vasculhar:()=>vasculharContainer(containerPerto),craft:{perto:pertoGlovebox,abrir:abrirCraft,fazer:fazerCraft,receitas:RECEITAS_CRAFT},
   feedbackVasculhar:()=>({vasculhando:!!vasculhando,resultado:resultadoVasculhar?resultadoVasculhar.texto:null,...feedbackVasculhar}),
   controleZeroG,caixasDeriva,mapa:()=>({descobertos:{...(G.mapaDescobertos||{})},count:mapaDescobertosCount(),total:mapaTotal(),conves:mapaConves,salaSel:mapaSalaSel}),renderMapa,selecionarSalaMapa,comporta:()=>comportaPerto?comportaPerto.id:null,acionarComporta,
-  reiniciarJogo,emboscada:()=>({...EMBOSCADA}),dispararEmboscada,atualizarEmboscada,oxigenio:{pausado:oxigenioPausado,atualizar:atualizarOxigenio},registroModalMs:REGISTRO_MODAL_MS,restaurarUltimoSave,gameOverOxigenio,verificarBateriaZeroG,derivaSemTraje:()=>derivaSemTrajeT,modalSemTraje:()=>modalSemTrajePendente,autosave:()=>({batalhaAtiva,preBatalha:!!preBatalha,posBatalhaBloqueado:autosavePosBatalhaBloqueado,
+  reiniciarJogo,backupSave:{montar:montarBackupSave,validar:validarBackupSave,resumo:resumoBackupSave,exportar:exportarBackupSave},emboscada:()=>({...EMBOSCADA}),dispararEmboscada,atualizarEmboscada,oxigenio:{pausado:oxigenioPausado,atualizar:atualizarOxigenio},ocioso:{pausado:exploracaoOciosa,oculta:paginaOculta,registrar:registrarInteracaoJogador,limiteMs:PAUSA_OCIOSO_MS,ultima:()=>ultimaInteracaoJogador},registroModalMs:REGISTRO_MODAL_MS,restaurarUltimoSave,gameOverOxigenio,verificarBateriaZeroG,derivaSemTraje:()=>derivaSemTrajeT,modalSemTraje:()=>modalSemTrajePendente,autosave:()=>({batalhaAtiva,preBatalha:!!preBatalha,posBatalhaBloqueado:autosavePosBatalhaBloqueado,
     acumuladoMs:Math.round(autosaveAcumuladoMs),intervaloMs:AUTOSAVE_EXPLORACAO_MS}),
   iniciarBatalha,restaurarPreBatalha,encerrarBatalha,atacarBatalha,trocarLider,mostrarTutorial,fecharTutorial,mostrarGameOver,TUTORIAIS,
   intro:{abrir:abrirIntro,escolher:escolherModoInicial,impossivelLiberado},
@@ -16626,6 +16843,9 @@ window.__proto={G,player,abrirModal,fecharModais,
       restanteMs:Math.max(0,Math.round(balaoFalaRecrutamento.ate-performance.now())),
       modalAberto}:null,
     concluirBalaoFala:concluirBalaoFalaRecrutamento,
+    falasLider:{mapa:FALAS_ENTRADA_LIDER,agendar:agendarFalaEntradaLider,
+     atual:()=>balaoFalaLider?{...balaoFalaLider}:null,
+     vistas:()=>({...garantirFalasEntradaVistas()})},
     pose:(sala,agora)=>poseAtividadeAliado(ALIADOS_TOUR[sala],agora),
     operarioArmario:{config:OPERARIO_ARMARIO,estado:estadoOperarioArmario,
       escondido:operarioEscondido,frente:frenteArmarioOperario,
