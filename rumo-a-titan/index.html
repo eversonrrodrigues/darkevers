@@ -466,9 +466,9 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <p>As pessoas que permanecem na criogenia talvez ainda estejam lá. Precisamos garantir que os embriões cheguem em segurança ao destino. Deles depende o nascimento de uma nova era.</p>
 </div>
 <div id="introModos">
-<button id="introNormal"><b>▶ Normal</b><span>A travessia como ela é.</span></button>
-<button id="introDificil"><b>🔥 Difícil</b><span>Todos os inimigos com +50% de dano e stats.</span></button>
-<button id="introImpossivel" style="display:none"><b>💀 Impossível</b><span>Todos os inimigos com +100% de dano e stats.</span></button>
+<button id="introNormal"><b>▶ Normal:</b><span>a travessia como ela é.</span></button>
+<button id="introDificil"><b>🔥 Difícil:</b><span>os inimigos ficam 50% mais fortes e causam 50% mais dano.</span></button>
+<button id="introImpossivel" style="display:none"><b>💀 Impossível:</b><span>os inimigos ficam com o dobro da força e causam o dobro de dano.</span></button>
 </div>
 </div></div>
 
@@ -486,7 +486,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 </div></div>
 
 <div class="modal" id="final"><div class="sheet">
-<h2 id="finalTitulo">🏁 Rota pra Titã livre</h2>
+<h2 id="finalTitulo">🏁 O caminho para Titã está livre</h2>
 <div class="sub2" id="finalTexto"></div>
 <div style="display:grid;gap:8px">
 <button id="finalDificil" class="primary">🔥 Continuar no Difícil</button>
@@ -496,13 +496,13 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 </div></div></div>
 
 <div class="modal" id="semTraje"><div class="sheet">
-<h2>⚠ Você perdeu o controle sem o traje</h2>
-<div class="sub2">A bateria zerou, o traje desequipou e você derivou sem controle no zero-G por 5 segundos. Carregar o último save?</div>
+<h2>⚠ Você perdeu o controle</h2>
+<div class="sub2">A bateria acabou, o traje desequipou e você ficou 5 segundos à deriva. Quer carregar o último save?</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<button id="semTrajeSim" class="primary">S — carregar</button>
-<button id="semTrajeNao">N — continuar derivando</button>
+<button id="semTrajeSim" class="primary">S: carregar</button>
+<button id="semTrajeNao">N: continuar à deriva</button>
 </div>
-<div class="sub2" id="semTrajeNota">Sem bateria na mochila pra atravessar o zero-G, dá pra reiniciar o jogo nas configurações.</div>
+<div class="sub2" id="semTrajeNota">Sem bateria para atravessar o zero-G? Você pode reiniciar o jogo nas configurações.</div>
 <button id="semTrajeConfig" style="width:100%;margin-top:8px">⚙️ Configurações / reiniciar jogo</button>
 </div></div>
 
@@ -513,10 +513,10 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <input type="range" id="volEfeitos" min="0" max="100" step="1" value="80">
 <label for="volMusica"><span>🎵 Música</span><b id="volMusicaV">45%</b></label>
 <input type="range" id="volMusica" min="0" max="100" step="1" value="45">
-<div class="audioNota">Volumes separados e salvos. O chiado do motor, o ar da nave, portas, caixas e cliques ficam em Efeitos. A Música muda na exploração, na batalha e nos bosses. Tudo começa no primeiro toque e pausa ao ocultar/fechar a página.</div>
+<div class="audioNota">Os volumes são separados e ficam salvos. "Efeitos" controla o motor, o ar da nave, as portas, as caixas e os cliques. A música muda na exploração, nas batalhas e nos chefes. O som começa no primeiro toque e pausa quando você sai da página.</div>
 </div>
 <div class="sub2" style="text-align:left;line-height:1.7">
-🔄 Reiniciar jogo — apaga o save e volta ao ponto zero<br><br>
+🔄 Reiniciar jogo: apaga seu progresso e começa do zero.<br><br>
 📜 <b>Créditos</b><br>
 <b>Um jogo de Darkevers</b><br>
 Concepção, direção e design: Darkevers<br>
@@ -528,7 +528,7 @@ Rumo a Titan · V1.0
 <button id="configReiniciar" class="primary" style="width:100%">🔄 Reiniciar jogo</button>
 </div>
 <div id="configConfirmar" style="display:none">
-<div class="sub2"><b>Tem certeza?</b> O progresso, a mochila, os cartões e as descobertas serão apagados.</div>
+<div class="sub2">Tem certeza? Você vai perder o progresso, a mochila, os cartões e as descobertas.</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
 <button id="configReiniciarSim" class="primary">S — reiniciar</button>
 <button id="configReiniciarNao">N — cancelar</button>
@@ -2964,41 +2964,41 @@ function salvar(forcar){
    caixa centrada, 💀 GAME OVER, causa, resumo e continuar. */
 const TUTORIAIS={
  oxigenio:{titulo:'🫧 Oxigênio da nave',
-  texto:'O O₂ cai enquanto você explora. Menu, mochila, mapa, história e batalha pausam a queda. Se zerar, é game over — religar o motor principal faz o O₂ subir até travar em 100%.'},
- recrutar:{titulo:'👥 Companheiro recrutado',
-  texto:'Quem você recruta fica disponível pra colocar nos círculos antes de cada batalha. Na mochila 🎒 dá pra trocar o líder da exploração.'},
+  texto:'O oxigênio vai caindo enquanto você explora. Ele para de cair quando você abre o menu, a mochila, o mapa ou a história, e também durante as batalhas. Se chegar a zero, é game over. Ao religar o motor principal, o oxigênio volta a subir até 100% e não cai mais.'},
+ recrutar:{titulo:'👥 Novo companheiro',
+  texto:'Agora essa pessoa pode lutar com você: é só colocar num círculo antes da batalha. Na mochila 🎒 você também pode escolher ela para liderar a exploração.'},
  rifle:{titulo:'🔫 Rifle na mochila',
-  texto:'Equipa o rifle em quem você quiser na mochila 🎒. Na batalha, recarregar gasta o turno e cada pente soma +4 tiros.'},
+  texto:'Abre a mochila 🎒 e equipa o rifle em quem você quiser. Na batalha, recarregar gasta o turno e coloca mais 4 tiros.'},
  cartoes:{titulo:'🪪 Cartão de acesso',
-  texto:'Cada cor abre as portas da mesma cor. A ordem da nave é verde → amarelo → azul → vermelho.'},
+  texto:'Cada cartão abre as portas da mesma cor. Na nave, eles aparecem nesta ordem: verde, amarelo, azul e vermelho.'},
  trajeZeroG:{titulo:'🧑‍🚀 Traje e zero-G',
-  texto:'Toca no ícone Traje no HUD pra equipar na hora. Toca de novo no mesmo ícone pra desequipar. Vale pra todos.\n\nEmbaixo do ícone fica 🔋 e quantas baterias você tem: usa uma na mochila 🎒 pra recarregar o traje. Só com o traje equipado e carregado a porta zero-G abre; sem traje lá dentro, você deriva sem controle.'},
- craft:{titulo:'🧤 Craft na caixa de luvas',
-  texto:'Amostra de batalha vira Bio do Cientista; 2 amostras + 1 fibra viram kit socorro. Só aqui, sem abrir a câmara.'},
+  texto:'Toca no ícone Traje para equipar. Toca de novo para desequipar. O traje vale para a equipe toda.\n\nEmbaixo do ícone, o 🔋 mostra quantas baterias você tem. Para recarregar o traje, usa uma bateria na mochila 🎒.\n\nA porta zero-G só abre com o traje equipado e carregado. Lá dentro, sem o traje, você fica à deriva e perde o controle.'},
+ craft:{titulo:'🧤 Caixa de luvas',
+  texto:'Aqui você transforma o que sobrou das batalhas em coisas úteis. Uma amostra recarrega o Bio do Cientista. Duas amostras e uma fibra viram um kit socorro. Tudo é feito pelas luvas, sem abrir a câmara.'},
  batalha:{titulo:'⚔ Batalha por turnos',
-  texto:'Escolhe a ação e, com mais de um monstro, toca no alvo. Fugir só de luta comum e custa O₂ −5; chefe não tem fuga.'},
- batalhaPosicao:{titulo:'⚔ Primeira batalha · 1/4 — Posição',
-  texto:'Toca num círculo no chão e escolhe quem fica ali. O líder precisa entrar; o trio tem até 3.\n🎒 equipa antes da luta. ⚔ Confirmar salva o jogo e começa.'},
- batalhaEquipar:{titulo:'🎒 Primeira batalha · 2/4 — Equipar',
-  texto:'Na mochila, toca no personagem e equipa arma sobrando em primária ou secundária (--- = vazio).\nRifle sem tiros não bloqueia a secundária. Fecha a mochila pra voltar aos círculos.'},
- batalhaAcao:{titulo:'⚔ Primeira batalha · 3/4 — Ação',
-  texto:'Cada herói vivo age no seu turno. Em Ação: primária, secundária, Habilidade (com recarga), granada no alvo e vizinhos, e Recarregar.\nCom mais de um monstro, toca no alvo. Recarregar gasta o turno: pente +4 tiros, teto 12.'},
- batalhaSobreviver:{titulo:'🛡 Primeira batalha · 4/4 — Sobreviver',
-  texto:'Defender reduz 5% do dano tomado. Itens → kit médico: escolhe o aliado e cura 40%.\nFugir só de luta comum (O₂ −5); chefe não tem fuga.\n💀 Caído tem contador de 3 turnos: Médica usando kit no caído levanta na hora com 50%. Outro personagem com kit só para a contagem (some caveira/contador) e ele levanta no fim da luta com 40%.'},
+  texto:'Escolhe o que fazer e, se houver mais de um monstro, toca no que quer atingir. Dá para fugir de lutas comuns, mas isso custa 5 de oxigênio.'},
+ batalhaPosicao:{titulo:'⚔ Primeira batalha 1/4: posição',
+  texto:'Toca num círculo no chão e escolhe quem vai ficar ali. Podem lutar até 3 pessoas, e o líder precisa ser uma delas.\nNo 🎒 você equipa a equipe antes da luta. Quando estiver tudo pronto, toca em ⚔ Confirmar. O jogo salva e a batalha começa.'},
+ batalhaEquipar:{titulo:'🎒 Primeira batalha 2/4: equipar',
+  texto:'Na mochila, toca num personagem e equipa uma arma que esteja sobrando, como primária ou secundária. Os traços (---) mostram um espaço vazio.\nUm rifle sem tiros não impede o uso da secundária. Fecha a mochila para voltar aos círculos.'},
+ batalhaAcao:{titulo:'⚔ Primeira batalha 3/4: ação',
+  texto:'Cada herói de pé age no seu turno. Em Ação você pode usar a arma primária, a secundária, a Habilidade (que precisa de um tempo para voltar), a granada (atinge o alvo e quem está ao lado) ou Recarregar.\nSe houver mais de um monstro, toca no alvo. Recarregar gasta o turno e coloca 4 tiros. O rifle leva no máximo 12.'},
+ batalhaSobreviver:{titulo:'🛡 Primeira batalha 4/4: sobreviver',
+  texto:'Defender diminui em 5% o dano que você leva. Em Itens, usa o kit médico e escolhe um aliado para curar 40% da vida.\n\nQuem cai tem 3 turnos antes de não dar mais para ajudar na luta:\n• Se a Médica usar um kit, a pessoa levanta na hora com 50% da vida.\n• Se outra pessoa usar, a contagem para e o aliado levanta no fim da luta com 40%.\n\nFugir só de luta comum (O₂ −5); chefe não tem fuga.'},
  explorarInicial:{titulo:'🔎 Explore para sobreviver',
-  texto:'Explore caixas, armários e computadores para ter maior chance de sobrevivência.\n\nToca no chão pra andar até lá. Perto de um móvel, toca nele ou em Vasculhar: pode ter item, registro da história — ou nada.\n\nA caixa com a luz forte aqui no Corredor 1 guarda o primeiro machado. Pega ele antes do refeitório.'},
- joystickZeroG:{titulo:'🧑‍🚀 Zero-G — joystick',
-  texto:'Aqui não anda tocando no chão: usa o joystick. Empurra pra acelerar naquela direção; soltar não para — você continua derivando. Empurra pro lado contrário pra frear.\n\nSem gravidade o corpo pode girar e os controles invertem junto. 🧭 Dica: com a Piloto de líder ela estabiliza a orientação e fica sempre em pé — troca o líder na mochila 🎒.\n\nO traje consome bateria no zero-G. Sem bateria, você deriva sem controle.'},
+  texto:'Procure em caixas, armários e computadores. Quanto mais você encontrar, maiores as chances de sobreviver.\n\nToca no chão para andar até lá. Perto de um móvel, toca nele ou em Vasculhar. Pode ter um item, um registro da história ou nada.\n\nA caixa com a luz forte aqui no Corredor 1 guarda o primeiro machado. Pega antes de ir ao refeitório.'},
+ joystickZeroG:{titulo:'🧑‍🚀 Zero-G: joystick',
+  texto:'Aqui não adianta tocar no chão: use o joystick. Empurra para onde quer ir. Se soltar, você continua flutuando. Para frear, empurra para o lado contrário.\n\nSem gravidade, seu corpo pode girar e os controles se invertem junto. 🧭 Dica: com a Piloto na liderança, você fica sempre em pé. Dá para trocar o líder na mochila 🎒.\n\nO traje gasta bateria no zero-G. Se ela acabar, você fica à deriva.'},
  mapa:{titulo:'🗺️ Mapa da nave',
-  texto:'Sala que você já entrou aparece no mapa. Toca numa sala pra reler os registros dela.'},
- mochila:{titulo:'🎒 Mochila e equipamentos',
-  texto:'Toca num personagem pra ver o que ele tem equipado e trocar líder. Embaixo fica o que está sobrando na equipe: equipar tira do sobrando, desequipar devolve. Toca num item pra saber pra que serve e onde usar.'},
+  texto:'As salas que você já visitou aparecem aqui. Toca numa delas para reler os registros que encontrou.'},
+ mochila:{titulo:'🎒 Sua mochila',
+  texto:'Toca em alguém da equipe para ver o que essa pessoa tem equipado, ou para colocar ela na liderança.\nNa parte de baixo ficam os itens que ninguém equipou. Ao equipar um item em alguém, ele sai dessa lista. Ao desequipar, ele volta para lá.\nNão sabe para que serve alguma coisa? Toca no item que eu te conto.'},
  motorSecundarioModal:{titulo:'⚙ Motor secundário',
   texto:'o motor falhou precisávamos consertar mas ao tentar pegar a peça no armário o caos começou'},
  motorPrincipalModal:{titulo:'⚙ Motor principal',
   texto:'uma criatura entrou pelo ante câmara a radiação a forneceu ela sofreu mutação pra se adapta a gravidade zero precisamos arrancar os tentáculos que estão interrompendo o funcionamento do motor'},
  semArma:{titulo:'🪓 Sem arma, sem chefe',
-  texto:'Chefe não tem fuga, então a batalha não começa sem machado, rifle com tiros ou granada. O primeiro machado está na caixa brilhando no Corredor 1; arma sobrando equipa na mochila 🎒.'}};
+  texto:'Você precisa de um machado, um rifle com tiros ou uma granada. O primeiro machado está na caixa brilhando no Corredor 1. Se tiver uma arma sobrando, equipa na mochila 🎒.'}};
 let filaTutoriais=[],tutorialAtual=null,tutorialModalAnterior=null,gameOverContinuarFn=null;
 function mostrarTutorial(id,forcar,sobreModal){
   if(!TUTORIAIS[id])return false;
@@ -3080,8 +3080,8 @@ function gameOverOxigenio(){
   if(G.motorReligado)return false; /* religado: O₂ sobe, sem game over */
   if(modalAberto==='gameOver')return true;
   G.o2=0;atualizarHUD();
-  mostrarGameOver('O oxigênio da nave acabou.\nA tripulação não chegou a Titã.',
-    ()=>restaurarUltimoSave('💾 Reiniciou do último save. O₂ de volta — religa o motor pra travar em 100%.'));
+  mostrarGameOver('O oxigênio acabou.\nA tripulação não chegou a Titã.',
+    ()=>restaurarUltimoSave('💾 Você voltou ao último save e o oxigênio voltou. Religue o motor para ele ficar em 100%.'));
   return true;}
 /* O₂ só desce explorando/parado na sala (28/12): pausa na história,
    descobertas/mapa, mochila, glovebox/craft, batalha e qualquer menu
@@ -3113,7 +3113,7 @@ function verificarBateriaZeroG(dt){
     if(Math.hypot(player.vx,player.vz)<0.18){ /* deriva visível mesmo parado */
       player.vx+=Math.sin(player.yaw)*0.22;player.vz+=Math.cos(player.yaw)*0.22;}
     aplicarEquip();atualizarHUD();
-    setMsg('🪫 Bateria zerada: traje desequipado no zero-G. Derivando sem controle…',6);}}
+    setMsg('🪫 A bateria acabou! O traje desequipou e você está à deriva.',6);}}
 function snapshotPreBatalha(){
   return {G:JSON.parse(JSON.stringify(G)),ambiente:ambienteAtual,
     player:{x:player.x,z:player.z,yaw:player.yaw},
@@ -3133,6 +3133,26 @@ function grupoTemDanoBatalha(){
    que entra nas próximas até o jogador mudar. Modal pausa O₂,
    emboscada e movimento como os outros menus. */
 let preBatalhaSlots=null,preBatalhaSlotAberto=null,preBatalhaTipo=null,preBatalhaAviso='',mochilaDaPreparacao=false;
+/* Clique fantasma dos círculos (relato 29/12): o círculo abre a caixa
+   de nomes no pointerdown e a caixa nasce EMBAIXO do dedo, cobrindo os
+   círculos do meio e de baixo; ao soltar, o clique de compatibilidade
+   cai no botão que acabou de aparecer ali (personagem, Tirar ou
+   Fechar) e a janela fecha/coloca gente sozinha em <1 s. Não é toque
+   duplo do jogador: é o mesmo toque virando dois comandos. Correção:
+   abrir é idempotente (tocar de novo no mesmo círculo não fecha) e o
+   primeiro clique nascido no mesmo ponto do toque que abriu/fechou a
+   caixa é descartado. Fechar continua pelo botão Fechar ou tocando fora. */
+let preBatalhaCliqueFantasma=null;
+/* o fantasma nasce ao SOLTAR o dedo: a janela conta do pointerup,
+   então segurar o dedo antes de soltar não fura a proteção */
+document.addEventListener('pointerup',()=>{
+ if(preBatalhaCliqueFantasma&&preBatalhaCliqueFantasma.tUp==null)
+  preBatalhaCliqueFantasma.tUp=performance.now();},{capture:true});
+function cliqueFantasmaPreparacao(e){
+ if(!preBatalhaCliqueFantasma||!e||typeof e.clientX!=='number')return false;
+ const c=preBatalhaCliqueFantasma;preBatalhaCliqueFantasma=null;
+ return c.tUp!=null&&performance.now()-c.tUp<=700&&
+  Math.hypot(e.clientX-c.x,e.clientY-c.y)<=56;}
 function conhecidosBatalha(){return PERSONAGENS.map((p,i)=>i).filter(i=>liderConhecido(i));}
 function selecaoTemDano(sel){
  return (G.inv.granada||0)>0||sel.some(i=>hpAtivo(i)>0&&(temMachado(i)||tirosRifleHeroi(i)>0));}
@@ -3162,7 +3182,7 @@ function iniciarBatalha(){
    criatura.tz=clamp(player.z+(player.z<criatura.z?0.8:-0.8),-HALF_Z+0.7,HALF_Z-0.7);
    cancelarDestinoToque();
    if(!mostrarTutorial('semArma'))
-     setMsg('🪓 Sem arma não dá pra encarar chefe: pega o machado na caixa brilhando do Corredor 1 ou equipa arma sobrando na mochila 🎒.',6);
+     setMsg('Você precisa de um machado, um rifle com tiros ou uma granada. O primeiro machado está na caixa brilhando no Corredor 1. Se tiver uma arma sobrando, equipa na mochila 🎒.',6);
    atualizarHUD();return false;}
  if(typeof cancelarFechamentoRegistro==='function')cancelarFechamentoRegistro();
  if(['registro','mochila','mapa','craft','config','historia'].includes(modalAberto)){
@@ -3210,12 +3230,12 @@ function renderPreparacaoBatalha(){
  const chefe=preBatalhaTipo==='chefe',emb=preBatalhaTipo==='emboscada';
  $('preBatalhaTitulo').textContent=chefe?'👹 Preparar — chefe':emb?'⚔ Emboscada!':'⚔ Preparar batalha';
  $('preBatalhaSub').textContent=nomeInimigoPreparacao()+
-  ' · toca num círculo no chão e coloca quem luta ali.'+
-  (chefe?' Chefe não tem fuga.':emb?' Fugir é na luta e custa O₂ −5.':'');
+  ' · Toca num círculo no chão e escolhe quem vai lutar ali.'+
+  (emb?' Dá para fugir durante a luta, mas custa 5 de oxigênio.':'');
  const sel=selPreparacao();
  const aviso=$('preBatalhaAviso');
  aviso.textContent=preBatalhaAviso||
-  (sel.length?sel.map(i=>PERSONAGENS[i].apelido).join(' · ')+' ('+sel.length+'/3)':'Ninguém no círculo ainda.');
+  (sel.length?sel.map(i=>PERSONAGENS[i].apelido).join(' · ')+' ('+sel.length+'/3)':'Ninguém nos círculos ainda.');
  aviso.classList.toggle('erro',!!preBatalhaAviso);
  $('preBatalhaVoltar').style.display=preBatalhaTipo==='comum'?'':'none';
  $('preBatalhaLutar').textContent='⚔ Confirmar ('+sel.length+'/3)';
@@ -3232,7 +3252,7 @@ function renderNomesPreparacao(){
    const pp=PERSONAGENS[i],onde=preBatalhaSlots.indexOf(i);
    const hp=Math.max(0,Math.ceil(hpAtivo(i))),caido=hpAtivo(i)<=0;
    const prim=armaDoLider(i),sec=armaSecundaria(i);
-   const estado=onde===slot?'neste círculo':onde>=0?'círculo '+(onde+1)+' · toca pra trocar':'toca pra colocar';
+   const estado=onde===slot?pp.nome+' neste círculo.':onde>=0?pp.nome+' neste círculo. Toca para trocar.':'Toca para colocar.';
    return `<button data-pb-pers="${i}" class="${onde===slot?'neste':''}">
     <b>${pp.apelido}${i===G.personagem?' 🧭':''}</b>
     <small>${pp.classe} · ${caido?'💀 caído':'❤ '+hp+'/'+maxHpHeroi(i)} · ${iconeArma(prim)}${sec?' · '+iconeArma(sec):''}</small>
@@ -3240,7 +3260,8 @@ function renderNomesPreparacao(){
   '<div class="pbRodape">'+
   (atual!=null?`<button data-pb-remover="1" ${atual===G.personagem?'disabled':''}>${atual===G.personagem?'🧭 Líder fica no trio':'✖ Tirar do círculo'}</button>`:'')+
   '<button data-pb-fechar="1">Fechar</button></div>';
- box.querySelectorAll('[data-pb-pers]').forEach(b=>b.onclick=()=>{
+ box.querySelectorAll('[data-pb-pers]').forEach(b=>b.onclick=e=>{
+  if(cliqueFantasmaPreparacao(e))return;
   const i=+b.dataset.pbPers,onde=preBatalhaSlots.indexOf(i);
   if(onde===slot){preBatalhaSlotAberto=null;}
   else if(onde>=0){ /* trocar de posição (líder pode qualquer círculo) */
@@ -3249,9 +3270,11 @@ function renderNomesPreparacao(){
   else{preBatalhaSlots[slot]=i;preBatalhaSlotAberto=null;preBatalhaAviso='';}
   renderPreparacaoBatalha();});
  const rem=box.querySelector('[data-pb-remover]');
- if(rem)rem.onclick=()=>{preBatalhaSlots[slot]=null;preBatalhaSlotAberto=null;
+ if(rem)rem.onclick=e=>{if(cliqueFantasmaPreparacao(e))return;
+  preBatalhaSlots[slot]=null;preBatalhaSlotAberto=null;
   preBatalhaAviso='';renderPreparacaoBatalha();};
- box.querySelector('[data-pb-fechar]').onclick=()=>{
+ box.querySelector('[data-pb-fechar]').onclick=e=>{
+  if(cliqueFantasmaPreparacao(e))return;
   preBatalhaSlotAberto=null;renderPreparacaoBatalha();};}
 function tocarCirculoPreparacao(x,y){
  if(modalAberto!=='preBatalha'||!BT||!BT.preparacao||!BT.posCirculos)return false;
@@ -3260,9 +3283,13 @@ function tocarCirculoPreparacao(x,y){
   const d=Math.hypot((x-p.x)/62,(y-p.y)/40); /* alvo grande pro dedão */
   if(d<dist){dist=d;melhor=idx;}});
  if(melhor<0||dist>1.25){ /* tocar fora fecha a lista de nomes */
-  if(preBatalhaSlotAberto!=null){preBatalhaSlotAberto=null;renderPreparacaoBatalha();}
+  if(preBatalhaSlotAberto!=null){preBatalhaSlotAberto=null;
+   preBatalhaCliqueFantasma={x,y,tUp:null};
+   renderPreparacaoBatalha();}
   return false;}
- preBatalhaSlotAberto=preBatalhaSlotAberto===melhor?null:melhor;
+ /* idempotente: evento repetido no mesmo círculo mantém aberto */
+ preBatalhaSlotAberto=melhor;
+ preBatalhaCliqueFantasma={x,y,tUp:null};
  preBatalhaAviso='';renderPreparacaoBatalha();return true;}
 function abrirMochilaPreparacao(){
  if(modalAberto!=='preBatalha')return;
@@ -3292,22 +3319,22 @@ function cancelarPreparacaoBatalha(){
  if(modalAberto!=='preBatalha')return false;
  if(preBatalhaTipo!=='comum'){ /* chefe/emboscada: obrigatório */
   preBatalhaAviso=preBatalhaTipo==='chefe'
-   ?'Chefe não tem fuga: coloca o trio nos círculos e confirma.'
+   ?'Coloca o trio nos círculos e confirma.'
    :'Emboscada: confirma o trio pra lutar — fugir é na luta (O₂ −5).';
   renderPreparacaoBatalha();return false;}
  fecharPreparacaoBatalha();
  btGracaAte=performance.now()+3500; /* recuar sem reabrir na hora */
  salvar();atualizarHUD();atualizarInteragir();
- setMsg('↩ Recuou da luta. O trio salvo continua o mesmo.',4);
+ setMsg('↩ Você recuou. A equipe salva continua a mesma.',4);
  return true;}
 function confirmarPreparacaoBatalha(){
  if(modalAberto!=='preBatalha'||!preBatalhaSlots||!criatura)return false;
  const sel=selPreparacao().filter((i,idx,a)=>liderConhecido(i)&&a.indexOf(i)===idx).slice(0,3);
  if(!sel.includes(G.personagem)){
-  preBatalhaAviso='🧭 O líder precisa estar num círculo — toca num círculo e coloca ele.';
+  preBatalhaAviso='🧭 O líder precisa lutar. Toca num círculo e coloca ele.';
   renderPreparacaoBatalha();return false;}
  if((criatura.chefe||criatura.guardiao)&&!selecaoTemDano(sel)){
-  preBatalhaAviso='Sem ação de dano no trio: coloca quem tem arma ou equipa na mochila 🎒.';
+  preBatalhaAviso='Ninguém pode causar dano. Coloque quem tem arma ou equipe uma pela mochila 🎒.';
   renderPreparacaoBatalha();return false;}
  const eraEmboscada=!!criatura.emboscada;
  G.ativos=sel;G.trioEscolhido=true; /* posições escolhidas ficam salvas */
@@ -3320,7 +3347,7 @@ function confirmarPreparacaoBatalha(){
  aplicarEquip();atualizarHUD();
  iniciarBatalhaConfirmada(); /* autosave pré-batalha grava o trio */
  if(eraEmboscada&&batalhaAtiva)
-  setMsg('⚔ Emboscada! Fugir libera, mas o O₂ da nave cai 5 na correria. 💾 Autosave antes da batalha.',5);
+  setMsg('⚔ Emboscada! Dá para fugir, mas a correria custa 5 de oxigênio. 💾 Jogo salvo antes da batalha.',5);
  return true;}
 function iniciarBatalhaConfirmada(){
   if(batalhaAtiva||!criatura)return;
@@ -3334,7 +3361,7 @@ function iniciarBatalhaConfirmada(){
     criatura.tz=clamp(player.z+(player.z<criatura.z?0.8:-0.8),-HALF_Z+0.7,HALF_Z-0.7);
     cancelarDestinoToque();
     if(!mostrarTutorial('semArma'))
-      setMsg('🪓 Sem arma não dá pra encarar chefe: pega o machado na caixa brilhando do Corredor 1 ou equipa arma sobrando na mochila 🎒.',6);
+      setMsg('Você precisa de um machado, um rifle com tiros ou uma granada. O primeiro machado está na caixa brilhando no Corredor 1. Se tiver uma arma sobrando, equipa na mochila 🎒.',6);
     atualizarHUD();return false;}
   /* defesa em profundidade: nenhum caminho (encostar, guardião,
      Deus) abre batalha com leitura/menu por cima da cena */
@@ -3353,7 +3380,7 @@ function iniciarBatalhaConfirmada(){
   if(!reiniciandoJogo)try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}
   salvar(true);
   const msgAtual=$('msg').textContent;
-  setMsg((msgAtual&&msgTimer>0?msgAtual+' · ':'')+'💾 Autosave antes da batalha.',3);
+  setMsg((msgAtual&&msgTimer>0?msgAtual+' · ':'')+'💾 Jogo salvo antes da batalha.',3);
   iniciarTurnosBatalha(); /* tela de batalha do local, por turnos */}
 let mensagemCaidosFim='';
 function encerrarBatalha(motivo){
@@ -3518,7 +3545,7 @@ function trocarLider(i){
    if(G.ativos.length>=3&&pos>=0)G.ativos[pos]=i;else G.ativos.push(i);}
  G.personagem=i;G.maxhp=maxHpHeroi(i);G.hp=G.hpGrupo[i]!=null?Math.min(G.maxhp,G.hpGrupo[i]):G.maxhp;G.hpGrupo[i]=G.hp;
  aplicarEquip();atualizarHUD();salvar();
- setMsg('🧭 Líder da exploração: '+PERSONAGENS[i].nome+(G.traje?' · traje único continua equipado e vale pra todos.':'.'),4);
+ setMsg(PERSONAGENS[i].nome+' assume a liderança.',4);
  return true;}
 function caidoAtivo(){garantirAtivos();return G.ativos.find(i=>hpAtivo(i)<=0);}
 function medicaAtiva(){garantirAtivos();return G.ativos.includes(1)&&hpAtivo(1)>0;}
@@ -3536,10 +3563,10 @@ function caidosFimDaLuta(marcados){
   if(hpAtivo(i)>0)continue;
   const hp=Math.ceil(maxHpHeroi(i)*0.4); /* kit levanta no fim com 40% HP */
   if(marcados&&marcados[i]){setHpHeroi(i,hp);
-   msgs.push('🩹 Fim da luta: '+PERSONAGENS[i].nome+' levantou com '+hp+' ❤ (kit já aplicado).');}
+   msgs.push('🩹 Fim da luta: '+PERSONAGENS[i].nome+' levantou com '+hp+' ❤.');}
   else if(G.inv.kit>0){G.inv.kit--;setHpHeroi(i,hp);
-   msgs.push('🩹 Fim da luta: kit socorro levantou '+PERSONAGENS[i].nome+' com '+hp+' ❤.');}
-  else msgs.push('💤 '+PERSONAGENS[i].nome+' continua caído: usa kit nele na mochila pra reanimar com 40% HP.');}
+   msgs.push('🩹 Fim da luta: '+PERSONAGENS[i].nome+' levantou com '+hp+' ❤.');}
+  else msgs.push(PERSONAGENS[i].nome+' continua no chão. Usa um kit na mochila para reanimar com 40% da vida.');}
  atualizarHUD();
  return msgs.join(' ');}
 function danoNoLider(dano){
@@ -3548,12 +3575,12 @@ function danoNoLider(dano){
  const caido=G.personagem;
  const vivos=G.ativos.filter(i=>hpAtivo(i)>0);
  if(!vivos.length){ /* 3 ativos caídos = game over */
-  mostrarGameOver('Os 3 ativos caíram.\nNinguém restou de pé na nave.',
+  mostrarGameOver('Toda a equipe caiu.\nA nave segue à deriva, sem ninguém para pilotar.',
    ()=>{
     if(!restaurarPreBatalha()){G.hp=G.maxhp;G.hpGrupo[caido]=G.hp;
      aplicarAmbiente('dormitorio');player.x=0;player.z=0.4;
-     setMsg('💀 Acordou nos dormitórios.',6);}
-    else setMsg('💾 Voltou ao último ponto salvo, de antes da batalha.',6);
+     setMsg('💀 Você acordou no dormitório, com a vida cheia.',6);}
+    else setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
     atualizarHUD();});
   atualizarHUD();return;}
  const novoLider=vivos[0],novoHp=G.hpGrupo[novoLider]!=null?G.hpGrupo[novoLider]:G.maxhp;
@@ -3567,13 +3594,13 @@ function guardiaoAtual(){return batalhaAtiva&&criatura&&criatura.guardiao?GUARDI
 function premioChefe(id){
  if(!G.chefesDerrotados)G.chefesDerrotados={};G.chefesDerrotados[id]=true;
  if(id==='garagem'){G.chefeGaragemDerrotado=true;
-  setMsg('Chefe da garagem derrotado! Vasculha o centro da barricada: cartão vermelho.',6);}
+  setMsg('Chefe da garagem derrotado! Procure no centro da barricada: o cartão vermelho está lá.',6);}
  else if(id==='cultivo'){G.bio=true;G.inv.amostra++;
-  setMsg('🧬 Chefe do cultivo derrotado! Prêmio: Bio (+1 🧪 amostra) e 🔫 RIFLE do Cientista num container da sala.',6);}
+  setMsg('🧬 Chefe do cultivo derrotado! Você ganhou 1 amostra 🧪, e o rifle 🔫 do Cientista está num armazenamento da sala.',6);}
  else if(id==='vida'){G.embrioesProtegidos=true;
-  setMsg('👶 Chefe da Sala da Vida derrotado! Embriões protegidos — 🩹 2 kits fixos nos containers da sala.',6);}
- else if(id==='motor')setMsg('⚙ Derivante colossal derrotado! O computador da mesa está brilhando: vasculha ele pra religar o motor e liberar a comporta.',7);
- else if(id==='metamorfo')setMsg('👹 Xeno derrotado! Rota pra Titã livre.',6);
+  setMsg('👶 Embriões protegidos! Há 2 kits 🩹 nos armazenamentos da sala.',6);}
+ else if(id==='motor')setMsg('⚙ Derivante colossal derrotado! Vasculhe o computador que está brilhando na mesa para religar o motor e liberar a comporta.',7);
+ else if(id==='metamorfo')setMsg('👹 Xeno derrotado! O caminho para Titã está livre. A tripulação se reúne na janela da cabine.',6);
  atualizarHUD();}
 function restaurarPreBatalha(){
   if(!preBatalha)return false;
@@ -3595,7 +3622,7 @@ function restaurarPreBatalha(){
     player.z=Math.max(-HALF_Z+0.3,Math.min(HALF_Z-0.3,criatura.z+dz/d*1.35));}
   btGracaAte=performance.now()+3500;
   aplicarEquip();atualizarHUD();
-  setMsg('💀 Derrota: voltou ao último ponto salvo, de antes da batalha. Vida e mochila como estavam.',6);
+  setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
   return true;}
 function autosaveExploracao(dt){
   /* timer só conta explorando: pausa na batalha (e em modal) e
@@ -3659,8 +3686,7 @@ function dispararEmboscada(forcar){
   iniciarBatalha(); /* abre a preparação curta; a mensagem de
      fuga aparece ao confirmar, sem expirar atrás do modal */
   if(modalAberto!=='preBatalha')
-   setMsg('⚔ Emboscada! '+qtd+'x '+MONSTROS_COMUNS[tipo].nome+
-    ' — fugir libera, mas o O₂ da nave cai 5 na correria.',6);
+   setMsg('⚔ Emboscada! Dá para fugir, mas a correria custa 5 de oxigênio.',6);
   atualizarHUD();return true;}
 function reiniciarContagemEmboscadaNaBatalha(){
   /* tempo de respawn vencendo durante a batalha só reinicia a
@@ -3731,38 +3757,38 @@ const SALAS_ZERO_G_BATALHA=['criogenia','carga','motor'];
    nos demais a DEF é ignorada por inteiro. */
 const ESPECIAIS_CRIATURA={
  pelicula:{nome:'Cola viva',resistenteBio:false,
-  texto:'cola no alvo — fuga inacessível até cortar de machado'},
- vermeFiltro:{nome:'Arranco',resistenteBio:false,
-  texto:'rápido: morde quem está com menos HP'},
- nuvemCilios:{nome:'Enxame',resistenteBio:false,
-  texto:'os cílios cobrem todos: metade do golpe em cada um'},
+  texto:'Gruda o alvo. Para fugir, primeiro corte com o machado.'},
+ vermeFiltro:{nome:'Mordida rápida',resistenteBio:false,
+  texto:'Ataca quem está com menos vida.'},
+ nuvemCilios:{nome:'Nuvem de cílios',resistenteBio:false,
+  texto:'Atinge a equipe toda, com metade da força em cada um.'},
  ameba:{nome:'Pseudópode',resistenteBio:false,
-  texto:'agarra o alvo — fuga inacessível até cortar de machado'},
+  texto:'Agarra o alvo. Para fugir, primeiro corte com o machado.'},
  pastador:{nome:'Devorar algas',resistenteBio:true,
-  texto:'casco grosso resiste Bio; devora algas e o O₂ da nave cai 1'},
+  texto:'A casca grossa resiste ao Bio. Ao comer algas, tira 1 de oxigênio da nave.'},
  copepode:{nome:'Ácido da carapaça',resistenteBio:true,
-  texto:'carapaça resiste Bio; ácido soma +3 no golpe'},
+  texto:'A carapaça resiste ao Bio e o ácido soma 3 de dano.'},
  polvo:{nome:'Tentáculos',resistenteBio:false,
-  texto:'tentáculos em todos no golpe forte; Bio funciona inteira'},
- tardigrado:{nome:'Esmagar',resistenteBio:true,
-  texto:'criptobiose resiste Bio; esmaga todos no golpe forte'},
+  texto:'O golpe forte atinge todos. O Bio funciona por completo.'},
+ tardigrado:{nome:'Tardígrado',resistenteBio:true,
+  texto:'Encolhido, resiste ao Bio. O golpe forte esmaga a equipe toda.'},
  vermeTubulacao:{nome:'Emboscada do duto',resistenteBio:true,
-  texto:'pele do duto resiste Bio; sai do duto no mais saudável, ácido +3'},
+  texto:'A pele resiste ao Bio. Ataca quem está mais saudável, com 3 de ácido a mais.'},
  derivante:{nome:'Impulso zero-G',resistenteBio:true,
-  texto:'corpo do zero-G resiste Bio; gira, bate e agarra o alvo'},
- metamorfo:{nome:'Rearranjo',resistenteBio:true,
-  texto:'muda de forma e resiste Bio; golpe forte em todos, fase 2 mais furioso'}};
+  texto:'O corpo resiste ao Bio. Gira, bate e agarra o alvo.'},
+ metamorfo:{nome:'Metamorfo',resistenteBio:true,
+  texto:'Muda de forma e resiste ao Bio. O golpe forte atinge todos, e na fase 2 ele fica mais furioso.'}};
 function especialCriatura(tipo){return ESPECIAIS_CRIATURA[tipo]||
  {nome:'Golpe',resistenteBio:false,texto:''};}
 let BT=null; /* estado da batalha por turnos; null = exploração */
 let btGracaAte=0; /* após fuga/derrota, encostar não reabre na hora */
 const HABILIDADES={
- 0:{nome:'Granada ampliada',cd:3,desc:'granada +50% (24/15, DEF física reduz), gasta 1 granada'},
- 1:{nome:'Cura',cd:2,desc:'cura 40% HP de um aliado, sem kit'},
- 2:{nome:'Tiro certeiro',cd:3,desc:'rifle x1,8, gasta 2 tiros'},
- 3:{nome:'Analisar fraqueza',cd:3,desc:'grupo ignora DEF por 2 turnos (resistentes Bio: só metade) · gasta 1 Bio (máx. 3)'},
- 4:{nome:'Trajetória',cd:3,desc:'grupo toma −30% de dano por 2 turnos; no zero-G também anula o erro de voo'},
- 5:{nome:'Machado pesado',cd:2,desc:'machado x2'}};
+ 0:{nome:'Granada ampliada',cd:3,desc:'Granada 50% mais forte (24 ou 15 de dano; a defesa física reduz). Gasta 1 granada.'},
+ 1:{nome:'Cura',cd:2,desc:'Recupera 40% da vida de um aliado, sem gastar kit.'},
+ 2:{nome:'Tiro certeiro',cd:3,desc:'Tiro de rifle 1,8 vez mais forte. Gasta 2 tiros.'},
+ 3:{nome:'Analisar fraqueza',cd:3,desc:'Por 2 turnos, a equipe ignora a defesa dos inimigos (nos resistentes a Bio, só metade). Gasta 1 Bio (máximo 3).'},
+ 4:{nome:'Trajetória',cd:3,desc:'Por 2 turnos, a equipe leva 30% menos dano. No zero-G, também acaba com os erros de voo.'},
+ 5:{nome:'Machado pesado',cd:2,desc:'Golpe de machado em dobro.'}};
 function btLog(t){if(!BT)return;BT.log.push(t);BT.log=BT.log.slice(-2);}
 function btHeroiAtual(){return BT?BT.ordem[BT.turnoPos]:null;}
 function presoValido(){ /* Soltar só existe com aliado realmente preso/agarrado:
@@ -3786,8 +3812,8 @@ function registrarCaido(i){
  if(!BT||hpAtivo(i)>0||(BT.reanimarFim&&BT.reanimarFim[i]))return;
  if(!BT.contagemCaido)BT.contagemCaido={};
  if(!BT.contagemCaido[i]){BT.contagemCaido[i]={restam:3,desde:BT.rodada,critico:false};
-  btLog('💀 '+PERSONAGENS[i].nome+' caído: 3 turnos pra Médica usar kit e levantar com 50%'+
-   (BT.ordem.includes(1)&&hpAtivo(1)>0?'.':'; sem Médica ativa, só volta no fim da luta com kit.'));}}
+  btLog(PERSONAGENS[i].nome+' caiu. Restam 3 turnos para ajudar.'+
+   (BT.ordem.includes(1)&&hpAtivo(1)>0?'':' Sem a Médica de pé, quem caiu só volta no fim da luta, e com kit.'));}}
 function limparContagemCaido(i){if(BT&&BT.contagemCaido)delete BT.contagemCaido[i];}
 function rotuloContagemCaido(i){
  if(BT&&BT.reanimarFim&&BT.reanimarFim[i])return '🩹 fim'; /* kit aplicado: sem caveira/contador */
@@ -3845,7 +3871,7 @@ function iniciarTurnosBatalha(){
  btLog('⚔ '+nomes+' — '+(AMBIENTES[sala]?AMBIENTES[sala].nome:sala)+
    (G.modo!=='normal'?' · modo '+MODOS[G.modo].nome:'')+
    (trajeProtege?' · traje −3 dano (−10% bateria)':'')+
-   (BT.comum?'. Fugir: O₂ −5.':'. Sem fuga de chefe/guardião.'));
+   (BT.comum?'. Fugir: O₂ −5.':'.'));
  renderBatalhaMenu();atualizarHUD();
  if(typeof somBatalha==='function')somBatalha('urroMonstro',0.04); /* urro ao abrir o duelo */
  /* tutorial da 1ª batalha, passos 3–4 pausados antes do 1º turno */
@@ -3907,7 +3933,7 @@ function aplicarDanoInimigo(idx,dano,rotulo){
  /* Xeno 2 fases: 200 + 150 (metade de 400/300); ao cair pra
     segunda metade, telegrafia a fase 2 sem mudar stats */
  if(e.chefeId==='metamorfo'&&e.fase===1&&e.hp>0&&e.hp<=e.maxhp*(150/350)){
-   e.fase=2;e.tele=1;btLog('👹 Xeno fase 2: o corpo se rearranja, mais rápido e furioso.');}}
+   e.fase=2;e.tele=1;btLog('👹 Xeno, fase 2: o corpo dele se rearranja, mais rápido e furioso.');}}
 function erroZeroG(heroi){
  /* erro zero-G determinístico: sem voo firme, quem não é a
     Piloto ataca derivando (−2 de ataque) nas salas zero-G.
@@ -3948,12 +3974,12 @@ function btAnim(tipo,dur,impacto,aoImpacto,extra){
 function habilidadeBloqueio(heroi){
  if(heroi===1)return null; /* Médica: Cura/Estabilizar têm recarga própria; um não trava o outro */
  const cd=(BT.cds[heroi]||0)-BT.rodada;
- if(cd>0)return 'recarga '+cd+' turno(s)';
- if(heroi===0&&(G.inv.granada||0)<=0)return 'sem granada carregada';
+ if(cd>0)return HABILIDADES[heroi].nome+' ainda não está pronta.';
+ if(heroi===0&&(G.inv.granada||0)<=0)return 'Sem granada.';
  if(heroi===2&&(!rifleDoPersonagem(heroi)||tirosRifleHeroi(heroi)<2))
-   return 'rifle precisa de 2 tiros ('+tirosRifleHeroi(heroi)+')';
- if(heroi===3&&(G.bioCargas||0)<=0)return 'sem Bio — recarrega na caixa de luvas do laboratório (1 amostra)';
- if(heroi===5&&!temMachado(heroi))return 'sem machado equipado nele';
+   return 'O rifle precisa de 2 tiros.';
+ if(heroi===3&&(G.bioCargas||0)<=0)return 'Sem Bio. Recarregue na caixa de luvas do laboratório (1 amostra).';
+ if(heroi===5&&!temMachado(heroi))return PERSONAGENS[heroi].nome+' não tem machado equipado.';
  return null;}
 const ACOES_COM_ALVO=['machado','rifle','potente','granada','granadaAmpliada'];
 function acaoPrecisaAlvo(tipo,heroi){
@@ -3970,7 +3996,7 @@ function cancelarEscolhaAlvo(){
  if(!BT||!BT.escolhendoAlvo)return;
  BT.menu=BT.escolhendoAlvo.menuOrigem||'principal';
  BT.escolhendoAlvo=null;
- btLog('↩ Ação cancelada — escolha outra.');
+ btLog('↩ Ação cancelada. Escolha outra.');
  renderBatalhaMenu();}
 function btAliadoPadrao(tipo){ /* aliado sugerido: caído p/ estabilizar/kit, menor HP p/ cura */
  if(tipo==='kit'){
@@ -3992,71 +4018,68 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
  if(presoAtual&&presoAtual.heroi===heroi&&tipo!=='cortarPreso'){
    /* preso não ataca nem usa item/defende/foge: só Soltar */
    BT.menu='principal';BT.sub=null;BT.escolhendoAlvo=null;
-   btLog('🪢 '+PERSONAGENS[heroi].nome+' está '+(presoAtual.tipo==='cola'?'colado':'agarrado')+
-     ' — só pode tentar se soltar.');
+   btLog('Preso: só pode tentar se soltar. Com machado, corta; sem machado, perde a vez.');
    renderBatalhaMenu();return;}
  /* Ação escolhida (atirar, machado, qualquer ofensiva): primeiro
     destaca os monstros e espera o clique no alvo; Cancelar volta
     sem gastar turno nem recurso. Só executa com alvo confirmado. */
  if(!alvoConfirmado&&acaoPrecisaAlvo(tipo,heroi)){
    if(tipo==='habilidade'&&habilidadeBloqueio(heroi)){
-     btLog('✨ '+HABILIDADES[heroi].nome+': '+habilidadeBloqueio(heroi)+'.');
+     btLog(habilidadeBloqueio(heroi));
      renderBatalhaMenu();return;}
    if((tipo==='machado')&&!temMachado(heroi)){
-     btLog('Sem machado equipado em '+PERSONAGENS[heroi].nome+'.');renderBatalhaMenu();return;}
+     btLog(PERSONAGENS[heroi].nome+' não tem machado equipado.');renderBatalhaMenu();return;}
    if((tipo==='rifle'||tipo==='potente')&&
       (!rifleDoPersonagem(heroi)||tirosRifleHeroi(heroi)<(tipo==='potente'?2:1))){
-     btLog('🔫 Rifle sem tiros suficientes ('+tirosRifleHeroi(heroi)+'). Recarregar gasta o turno.');
+     btLog(tipo==='potente'?'O rifle precisa de 2 tiros.':'🔫 Faltam tiros no rifle. Recarregar gasta o turno.');
      renderBatalhaMenu();return;}
    if((tipo==='granada'||tipo==='granadaAmpliada')&&(G.inv.granada||0)<=0){
-     btLog('Sem granada carregada.');renderBatalhaMenu();return;}
+     btLog('Sem granada.');renderBatalhaMenu();return;}
    const vivos=BT.inimigos.map((e,idx)=>idx).filter(idx=>BT.inimigos[idx].hp>0);
    if(vivos.length===1){BT.alvo=vivos[0];} /* um inimigo só: sem etapa/seta de seleção, executa direto */
    else{
      if(!vivos.includes(BT.alvo))BT.alvo=vivos[0];
      BT.escolhendoAlvo={tipo,menuOrigem:BT.menu};
-     btLog('▼ '+nomeAcaoAlvo(tipo,heroi)+': toque no monstro alvo (ou Cancelar).');
+     btLog('▼ Toca no monstro que quer atacar.');
      renderBatalhaMenu();return;}}
  BT.escolhendoAlvo=null;
  const nome=PERSONAGENS[heroi].nome;
  const alvo=btAlvoAtual();
  const ignora=BT.rodada<=BT.ignoraDefAte;
  if(tipo==='fugir'){
-   if(!BT.comum){btLog('🚫 Sem fuga de chefe/guardião.');renderBatalhaMenu();return;}
-   if(presoValido()){btLog('🔒 Fuga inacessível: '+PERSONAGENS[BT.preso.heroi].nome+
-     ' está '+(BT.preso.tipo==='cola'?'colado':'agarrado')+' — corta com machado primeiro.');
+   if(!BT.comum){btLog('🚫 Não dá para fugir desta luta.');renderBatalhaMenu();return;}
+   if(presoValido()){btLog('🔒 Alguém está preso. Corte com o machado antes de fugir.');
      renderBatalhaMenu();return;}
    btAnim('fuga',820,0.55,null,{});atualizarHUD();return;}
  if(tipo==='cortarPreso'){
-   if(!presoValido()){btLog('Ninguém preso/agarrado — Soltar nem aparece sem preso, e não gasta turno.');renderBatalhaMenu();return;}
+   if(!presoValido()){btLog('Ninguém está preso, então não precisa soltar. O turno não foi gasto.');renderBatalhaMenu();return;}
    const preso=BT.preso;
    if(!temMachado(heroi)){
      if(preso.heroi===heroi){ /* sem machado não se solta: nada acontece e perde a vez */
        btAnim('defender',750,0.45,()=>{
-         btLog('🪢 '+nome+' tentou se soltar sem machado — não conseguiu e perdeu a vez.');
+         btLog(nome+' tentou se soltar sem machado, não conseguiu e perdeu a vez.');
          const pp=btPosHeroi(heroi);btFloat(pp.x,pp.y-120,'🪢 preso','#ffb3ba');},{});
        atualizarHUD();return;}
-     btLog('Sem machado equipado em '+nome+' pra cortar.');renderBatalhaMenu();return;}
+     btLog(nome+' não tem machado equipado.');renderBatalhaMenu();return;}
    G.armaPorPersonagem[heroi]='machado';
    btAnim('lunge',920,0.58,()=>{
      BT.preso=null;
-     btLog('🪓 '+nome+' cortou '+(preso.tipo==='cola'?'a cola':'o agarrão')+
-       (preso.heroi===heroi?' e se soltou. Fuga liberada.':' e soltou '+PERSONAGENS[preso.heroi].nome+'. Fuga liberada.'));
+     btLog(PERSONAGENS[preso.heroi].nome+' se soltou. Já dá para fugir.');
      const pp=btPosHeroi(preso.heroi);btFloat(pp.x,pp.y-120,'✂ solto','#7dffb8');},
      {armaTipo:'machado'});aplicarEquip();atualizarHUD();return;}
  if(tipo==='defender'){ /* postura de guarda: −5% no dano tomado
     na fase inimiga seguinte; expira no fim dela (btFimFaseInimigos) */
    BT.defendendo[heroi]=BT.rodada;
-   btLog('🛡 '+nome+' defendeu: −5% no dano tomado até a próxima fase inimiga passar.');
+   btLog(nome+' se defendeu: leva 5% menos dano até o próximo ataque inimigo.');
    btAnim('defender',750,0.45,null,{});atualizarHUD();return;}
  if(tipo==='kit'||tipo==='cura'||tipo==='estabilizar'){
-   if(alvoAliado==null){BT.sub=tipo;BT.alvoAliado=btAliadoPadrao(tipo);btLog('▼ Toque no aliado que vai receber '+(tipo==='cura'?'a cura':'o kit')+' (ou escolha abaixo).');renderBatalhaMenu();return;}
+   if(alvoAliado==null){BT.sub=tipo;BT.alvoAliado=btAliadoPadrao(tipo);btLog('▼ Toca no aliado que vai receber (ou escolhe abaixo).');renderBatalhaMenu();return;}
    BT.sub=null;
    if(tipo==='kit'){
      if((G.inv.kit||0)<=0){btLog('Sem kit médico.');renderBatalhaMenu();return;}
      if(hpAtivo(alvoAliado)<=0){
        if(BT.reanimarFim&&BT.reanimarFim[alvoAliado]&&heroi!==1){
-         btLog('🩹 '+PERSONAGENS[alvoAliado].nome+' já tem kit aplicado: levanta no fim da luta.');
+         btLog('Este aliado já recebeu um kit e vai levantar no fim da luta.');
          renderBatalhaMenu();return;}
        G.inv.kit--;
        if(heroi===1){ /* passiva da Médica: kit no caído levanta NA HORA com 50% */
@@ -4064,7 +4087,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
          setHpHeroi(alvoAliado,hp);limparContagemCaido(alvoAliado);
          if(BT.reanimarFim)delete BT.reanimarFim[alvoAliado];
          if(!BT.levantando)BT.levantando={};BT.levantando[alvoAliado]=performance.now();
-         btLog('🩺 Médica usou kit em '+PERSONAGENS[alvoAliado].nome+': levantou na hora com '+hp+'/'+maxHpHeroi(alvoAliado)+' ❤ e voltou pra luta.');
+         btLog('🩺 Médica cuidou de '+PERSONAGENS[alvoAliado].nome+', que voltou na hora com '+hp+' ❤.');
          btEfeitoCura(alvoAliado,'estabilizar');
          const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-150,'✚ LEVANTOU +'+hp,'#a8ffc9');
          btAnim('cura',900,0.55,null,{gesto:'kit',armaTipo:null});
@@ -4073,8 +4096,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
          if(!BT.reanimarFim)BT.reanimarFim={};
          BT.reanimarFim[alvoAliado]=true;
          limparContagemCaido(alvoAliado); /* caveira + contador somem; HP continua 0 até o fim */
-         btLog('🩹 '+nome+' aplicou kit em '+PERSONAGENS[alvoAliado].nome+
-           ': contagem parada, sem caveira — levanta no fim da luta com 40% HP. Kit com a Médica levanta na hora com 50%.');
+         btLog('Kit aplicado em '+PERSONAGENS[alvoAliado].nome+': a contagem parou e a pessoa levanta no fim da luta com 40% da vida.');
          btEfeitoCura(alvoAliado,'kit');
          const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'🩹 contagem parada','#a8ffc9');
          atualizarHUD();renderBatalhaMenu();},{gesto:'kit',armaTipo:null});
@@ -4084,12 +4106,12 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        const antes=hpAtivo(alvoAliado);
        setHpHeroi(alvoAliado,antes+Math.ceil(maxHpHeroi(alvoAliado)*0.4));
        const cura=Math.max(0,Math.ceil(hpAtivo(alvoAliado)-antes));
-       btLog('🩹 '+nome+' usou kit médico em '+PERSONAGENS[alvoAliado].nome+': +'+cura+' ❤ (40% HP, restam '+(G.inv.kit||0)+').');
+       btLog('🩹 '+PERSONAGENS[alvoAliado].nome+' voltou com 40% da vida. Restam '+(G.inv.kit||0)+' kits.');
        btEfeitoCura(alvoAliado,'kit');
        const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'✚ +'+cura,'#7dffb8');
        atualizarHUD();},{gesto:'kit',armaTipo:null});}
    else if(tipo==='cura'){
-     if(heroi!==1||(BT.cds[heroi]||0)>BT.rodada){btLog('Cura indisponível.');renderBatalhaMenu();return;}
+     if(heroi!==1||(BT.cds[heroi]||0)>BT.rodada){btLog('Cura indisponível agora.');renderBatalhaMenu();return;}
      BT.cds[heroi]=BT.rodada+HABILIDADES[1].cd;
      btAnim('cura',900,0.55,()=>{
        const antes=hpAtivo(alvoAliado);
@@ -4099,24 +4121,24 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        btEfeitoCura(alvoAliado,'cura');
        const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'✚ +'+cura,'#7dffb8');
        atualizarHUD();},{gesto:'cura',armaTipo:null});}
-   else{btLog('A Médica usa kit no caído pra levantar ele na hora.');renderBatalhaMenu();return;}
+   else{btLog('A Médica pode usar um kit para levantar esse aliado na hora.');renderBatalhaMenu();return;}
    atualizarHUD();return;}
  if(tipo==='recarregar'){ /* recarregar na batalha perde o turno */
    const id=rifleDoPersonagem(heroi);
-   if(!id){btLog('Sem rifle equipado pra recarregar.');renderBatalhaMenu();return;}
-   if((G.inv.pente||0)<=0){btLog('Sem pente pra recarregar.');renderBatalhaMenu();return;}
-   if((G.tirosRifle[id]||0)>=12){btLog('Rifle já está com 12 tiros.');renderBatalhaMenu();return;}
+   if(!id){btLog('Sem rifle equipado para recarregar.');renderBatalhaMenu();return;}
+   if((G.inv.pente||0)<=0){btLog('Sem pente para recarregar.');renderBatalhaMenu();return;}
+   if((G.tirosRifle[id]||0)>=12){btLog('O rifle já está cheio (12 tiros).');renderBatalhaMenu();return;}
    G.inv.pente--;const antes=G.tirosRifle[id]||0;
    G.tirosRifle[id]=Math.min(12,antes+4);G.armaPorPersonagem[heroi]='rifle';
    btAnim('cura',820,0.55,()=>{
-     btLog('🔄 '+nome+' recarregou: '+antes+' → '+G.tirosRifle[id]+' tiros (pente −1, turno gasto).');
+     btLog('+'+(G.tirosRifle[id]-antes)+' tiros. Você usou 1 pente e o turno.');
      const pp=btPosHeroi(heroi);btFloat(pp.x,pp.y-150,'🔄 '+G.tirosRifle[id],'#7deaff');
      atualizarHUD();},{gesto:'recarregar',armaTipo:'rifle'});
    aplicarEquip();atualizarHUD();return;}
  if(!alvo)return;
  if(tipo==='machado'){ /* sem machado carregado não há ataque
     corpo a corpo inventado: a opção nem aparece no menu Atacar */
-   if(!temMachado(heroi)){btLog('Sem machado equipado em '+nome+'.');renderBatalhaMenu();return;}
+   if(!temMachado(heroi)){btLog(nome+' não tem machado equipado.');renderBatalhaMenu();return;}
    G.armaPorPersonagem[heroi]='machado';
    const idx=BT.alvo;
    btAnim('lunge',920,0.58,()=>{
@@ -4125,7 +4147,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
  else if(tipo==='rifle'||tipo==='potente'){
    const custo=tipo==='potente'?2:1;
    if(!rifleDoPersonagem(heroi)||tirosRifleHeroi(heroi)<custo){
-     btLog('🔫 Rifle sem tiros suficientes ('+tirosRifleHeroi(heroi)+'). Recarregar gasta o turno.');
+     btLog(tipo==='potente'?'O rifle precisa de 2 tiros.':'🔫 Faltam tiros no rifle. Recarregar gasta o turno.');
      renderBatalhaMenu();return;}
    gastarTiros(heroi,custo);G.armaPorPersonagem[heroi]='rifle';
    /* tiro potente: rifle x1,5 gastando 2 (mecânica existente);
@@ -4136,9 +4158,9 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
      aplicarDanoInimigo(idx,dano,'🔫 '+nome+(tipo==='potente'?' tiro potente':''));},
      {armaTipo:'rifle',potente:tipo==='potente'});}
  else if(tipo==='granada'||tipo==='granadaAmpliada'){
-   if((G.inv.granada||0)<=0){btLog('Sem granada carregada.');renderBatalhaMenu();return;}
+   if((G.inv.granada||0)<=0){btLog('Sem granada.');renderBatalhaMenu();return;}
    if(tipo==='granadaAmpliada'){
-     if(heroi!==0||(BT.cds[heroi]||0)>BT.rodada){btLog('Granada ampliada indisponível/recarga.');renderBatalhaMenu();return;}
+     if(heroi!==0||(BT.cds[heroi]||0)>BT.rodada){btLog('Granada ampliada ainda não está pronta.');renderBatalhaMenu();return;}
      BT.cds[heroi]=BT.rodada+HABILIDADES[0].cd;}
    G.inv.granada--;
    const mult=tipo==='granadaAmpliada'?1.5:1;
@@ -4154,7 +4176,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
  else if(tipo==='habilidade'){
    const hab=HABILIDADES[heroi];
    const bloqueio=habilidadeBloqueio(heroi);
-   if(bloqueio){btLog('✨ '+hab.nome+': '+bloqueio+'.');renderBatalhaMenu();return;}
+   if(bloqueio){btLog(bloqueio);renderBatalhaMenu();return;}
    if(heroi===0){acaoHeroi('granadaAmpliada',null,true);return;}
    if(heroi===1){BT.sub='cura';BT.alvoAliado=btAliadoPadrao('cura');renderBatalhaMenu();return;}
    if(heroi===2){
@@ -4167,13 +4189,12 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
    else if(heroi===3){
      BT.cds[heroi]=BT.rodada+hab.cd;G.bioCargas=Math.max(0,(G.bioCargas||0)-1);
      btAnim('cura',900,0.5,()=>{BT.ignoraDefAte=BT.rodada+1;
-       btLog('🔬 Cientista analisou a fraqueza: grupo ignora DEF por 2 turnos — resistente Bio 🧬½ só perde metade da DEF. Bio '+(G.bioCargas||0)+'/3.');},
+       btLog('🔬 Fraqueza descoberta: a equipe ignora a defesa por 2 turnos (nos resistentes a Bio, só metade).');},
        {gesto:'analisar'});}
    else if(heroi===4){
      BT.cds[heroi]=BT.rodada+hab.cd;
      btAnim('cura',900,0.5,()=>{BT.vooFirmeAte=BT.rodada+2;BT.evasaoAte=BT.rodada+1;
-       btLog(BT.zeroG?'🧭 Piloto fez manobra evasiva: erro zero-G anulado e grupo toma −30% de dano por 2 turnos.'
-         :'🧭 Piloto fez manobra evasiva: grupo toma −30% de dano por 2 turnos.');},
+       btLog('🧭 Manobra evasiva: a equipe leva 30% menos dano por 2 turnos (no zero-G, sem erros de voo).');},
        {gesto:'voo'});}
    else if(heroi===5){ /* habilidade é sempre machado pesado; Soltar é opção própria, só com preso */
      BT.cds[heroi]=BT.rodada+hab.cd;G.armaPorPersonagem[heroi]='machado';
@@ -4188,6 +4209,7 @@ function btAvancarTurno(){
  if(!BT)return;
  BT.menu='principal';BT.sub=null;BT.escolhendoAlvo=null;
  if(!btInimigosVivos().length){vitoriaBatalha();return;}
+ if(!BT.ordem.some(h=>hpAtivo(h)>0)){derrotaBatalha();return;}
  BT.turnoPos++;
  while(BT.turnoPos<BT.ordem.length&&hpAtivo(BT.ordem[BT.turnoPos])<=0)BT.turnoPos++;
  if(BT.turnoPos<BT.ordem.length){renderBatalhaMenu();return;}
@@ -4220,17 +4242,21 @@ function danoHeroiBatalha(i,bruto,fonte,tipoInimigo,podeAgarrar){
    if(tipoPreso){BT.ultimoAgarrarRodada=BT.rodada;
      BT.preso={heroi:i,tipo:tipoPreso,inimigoTipo:tipoInimigo};
      const ppPreso=btPosHeroi(i);btFloat(ppPreso.x,ppPreso.y-150,'🪢 PRESO',btCorPreso(tipoInimigo).luz);
-     btLog('🪢 '+PERSONAGENS[i].nome+' ficou '+(tipoPreso==='cola'?'colado':'agarrado')+
-       '! No turno dele, só Soltar: com machado corta e libera; sem machado, perde a vez.');}}
+     btLog('Preso: só pode tentar se soltar. Com machado, corta; sem machado, perde a vez.');}}
  /* líder caiu: próximo vivo assume a liderança da exploração */
  if(i===G.personagem&&hpAtivo(i)<=0){
    const vivo=BT.ordem.find(h=>hpAtivo(h)>0);
    if(vivo!=null){G.personagem=vivo;G.maxhp=maxHpHeroi(vivo);G.hp=hpAtivo(vivo);aplicarEquip();}}
  atualizarHUD();return dano;}
 function btAcaoInimigo(idx){
- const e=BT.inimigos[idx];if(!e||e.hp<=0)return;
+ if(!BT)return;
  const vivos=BT.ordem.filter(h=>hpAtivo(h)>0);
- if(!vivos.length)return;
+ /* trio inteiro caído no meio da fila inimiga: os inimigos que
+    restam não têm quem atacar — é derrota/game over na hora.
+    Antes isto só retornava, a fila esvaziava sem passar pelo
+    btFimFaseInimigos e a batalha travava no "aguarde" pra sempre. */
+ if(!vivos.length){derrotaBatalha();return;}
+ const e=BT.inimigos[idx];if(!e||e.hp<=0)return;
  const forteTurno=e.chefeId&&e.forte&&BT.rodada%3===0;
  const especialTurno=BT.rodada%3===0; /* especial a cada 3 rodadas */
  e.tele=especialTurno?1:0;
@@ -4270,8 +4296,7 @@ function btAcaoInimigo(idx){
         (especialTurno?'⚡ ':'')+e.nome+(especialTurno?' '+esp.nome:forteTurno?' golpe forte':''),e.tipo,especialTurno);
       if(especialTurno&&e.tipo==='pastador'&&!G.motorReligado){
         G.o2=Math.max(0,G.o2-1);
-        btLog('🌿 Pastador devorou algas: O₂ da nave −1 ('+
-          G.o2.toFixed(1).replace('.',',')+').');}}}};}
+        btLog('🌿 O Pastador comeu algas: menos 1 de oxigênio.');}}}};}
 function btFimFaseInimigos(){
  if(!BT)return;
  if(!BT.ordem.some(h=>hpAtivo(h)>0)){derrotaBatalha();return;}
@@ -4279,9 +4304,9 @@ function btFimFaseInimigos(){
   if(!c||hpAtivo(i)>0||c.critico||c.desde>=BT.rodada)continue;
   c.restam--;
   if(c.restam<=0){c.restam=0;c.critico=true;
-   btLog('💀 '+PERSONAGENS[i].nome+' ficou crítico: não dá mais pra estabilizar nesta luta — só volta no fim, com kit socorro se houver.');
+   btLog(PERSONAGENS[i].nome+' ficou em estado crítico. Só volta no fim da luta, se houver kit.');
    const pp=btPosHeroi(i);btFloat(pp.x+30,pp.y-70,'💀 crítico','#ff8a9a');}
-  else btLog('💀 '+PERSONAGENS[i].nome+' caído: restam '+c.restam+' turno(s) pra estabilizar.');}
+  else btLog(PERSONAGENS[i].nome+' caiu. Restam '+c.restam+' turnos para ajudar.');}
  BT.defendendo={};BT.menu='principal';BT.sub=null; /* defesa expira ao passar a fase inimiga */
  BT.rodada++;BT.turnoPos=0;
  while(BT.turnoPos<BT.ordem.length&&hpAtivo(BT.ordem[BT.turnoPos])<=0)BT.turnoPos++;
@@ -4291,6 +4316,9 @@ function atualizarBatalha(now){
  if(!BT)return;
  if(!BT.preparacao&&!BT.anim&&!BT.fila.length&&!btInimigosVivos().length){
    vitoriaBatalha();return;} /* anti-trava: morto é vitória, mesmo se a animação foi interrompida */
+ if(!BT.preparacao&&!BT.anim&&BT.ordem.length&&
+    !BT.ordem.some(h=>hpAtivo(h)>0)&&btInimigosVivos().length){
+   derrotaBatalha();return;} /* anti-trava: trio caído é game over, mesmo com fila inimiga pendente */
  const dtF=BT.ultimoNow?Math.min(0.1,(now-BT.ultimoNow)/1000):1/60;BT.ultimoNow=now;
  BT.floaters=BT.floaters.filter(f=>(f.t-=dtF)>0);
  if(BT.efeitosCura)BT.efeitosCura=BT.efeitosCura.filter(f=>(f.t-=dtF)>0);
@@ -4342,10 +4370,11 @@ function vitoriaBatalha(){
    if(!G.guardioesDerrotados)G.guardioesDerrotados={};
    if(!G.cartoesDropados)G.cartoesDropados={};
    G.guardioesDerrotados[guardiao]=true;G.cartoesDropados[guardiao]=true;
-   if(chefeId)try{premioChefe(chefeId);}catch(e){}
-   setMsg('🏆 '+nomes+' derrotado!'+xpMsg+' 💳 Cartão '+guardiao+'.',6);}
- else if(chefeId){try{premioChefe(chefeId);}catch(e){}
-   if(chefeId!=='metamorfo')setMsg('🏆 '+nomes+' derrotado!'+xpMsg,6);}
+   let premioMsg='';
+   if(chefeId){try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}}
+   setMsg((premioMsg?premioMsg+' ':'🏆 '+nomes+' derrotado!')+xpMsg+' 💳 Cartão '+guardiao+' caiu no chão. Procure o brilho.',6);}
+ else if(chefeId){let premioMsg='';try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}
+   if(chefeId!=='metamorfo')setMsg((premioMsg||('🏆 '+nomes+' derrotado!'))+xpMsg,6);}
  else{ /* amostra: 30% de drop por batalha normal vencida */
    const dropAmostra=Math.random()<0.30;
    if(dropAmostra)G.inv.amostra+=1;
@@ -4363,19 +4392,19 @@ function fugaBatalha(){
  if(!G.motorReligado)G.o2=Math.max(0,G.o2-5); /* correria: O₂ da nave −5 instantâneo */
  atualizarHUD();
  if(G.o2<=0&&!G.motorReligado){gameOverOxigenio();return;}
- setMsg('🏃 Fugiu da batalha. Sem XP — e o O₂ da nave caiu 5 na correria ('+
-   G.o2.toFixed(1).replace('.',',')+').'+(mensagemCaidosFim?' '+mensagemCaidosFim:''),7);}
+ setMsg('🏃 Você fugiu. Sem experiência, e a correria custou 5 de oxigênio.'+(mensagemCaidosFim?' '+mensagemCaidosFim:''),7);}
 function derrotaBatalha(){
+ if(!BT)return; /* uma vez só: fecharTurnosBatalha zera o BT */
  if(typeof somBatalha==='function')somBatalha('derrota');
  fecharTurnosBatalha();
- mostrarGameOver('O trio caiu em batalha.\nA nave segue à deriva, sem ninguém pra pilotar.',
+ mostrarGameOver('Toda a equipe caiu.\nA nave segue à deriva, sem ninguém para pilotar.',
   ()=>{
    if(!restaurarPreBatalha()){
      garantirAtivos();
      for(const i of G.ativos)setHpHeroi(i,maxHpHeroi(i));
      aplicarAmbiente('dormitorio');player.x=0;player.z=0.4;
-     setMsg('💀 Acordou nos dormitórios, com a vida cheia.',6);}
-   else setMsg('💾 Voltou ao último ponto salvo, de antes da batalha. Vida e mochila como estavam.',6);
+     setMsg('💀 Você acordou no dormitório, com a vida cheia.',6);}
+   else setMsg('💾 Você voltou para antes da batalha, com a mesma vida e a mesma mochila.',6);
    atualizarHUD();});
  atualizarHUD();}
 function renderBatalhaMenu(){
@@ -4414,13 +4443,13 @@ function renderBatalhaMenu(){
    const comMachado=temMachado(heroi);
    btn('🪓 Soltar '+PERSONAGENS[heroi].apelido,
      comMachado?'🪢 cortar '+(presoTurno.tipo==='cola'?'a cola':'o agarrão')+' e se liberar'
-       :'🪢 sem machado · não se solta e perde a vez',
+       :'🪢 Preso e sem machado: não consegue se soltar e perde a vez.',
      ()=>acaoHeroi('cortarPreso'));
    return;}
  if(BT.escolhendoAlvo){ /* ação escolhida: só alvo + cancelar */
    const ea=BT.escolhendoAlvo;
-   btn('▼ Toque no monstro alvo',nomeAcaoAlvo(ea.tipo,heroi),()=>{},true);
-   btn('✖ Cancelar','sem gastar turno',cancelarEscolhaAlvo);
+   btn('▼ Toca no monstro que quer atacar',nomeAcaoAlvo(ea.tipo,heroi),()=>{},true);
+   btn('✖ Cancelar','Sem gastar turno.',cancelarEscolhaAlvo);
    return;}
  if(BT.sub){ /* escolher aliado alvo de kit/cura/estabilizar */
    const tipo=BT.sub;
@@ -4464,7 +4493,7 @@ function renderBatalhaMenu(){
        ()=>acaoHeroi('recarregar'),(G.inv.pente||0)<=0||tirosRifleHeroi(heroi)>=12);}
    if(temGranada)btn('💣 Granada','×'+(G.inv.granada||0)+' · 16/10 físico −DEF',()=>acaoHeroi('granada'));
    if(!primaria&&!temGranada)
-     btn('Sem arma carregada','equipa primária/secundária na mochila',()=>{},true);
+     btn('Sem arma carregada','Equipe uma pela mochila.',()=>{},true);
    voltar();return;}
  if(BT.menu==='itens'){
    btn('🩹 Kit médico','×'+(G.inv.kit||0)+' · cura 40% HP',
@@ -4621,7 +4650,7 @@ function iniciarCenaFinal(teste){
  modalAberto='cenaFinal';
  document.body.classList.add('em-cena-final'); /* HUD some na cena */
  $('final').style.display='none';
- setMsg('👹 Xeno derrotado! A tripulação se reúne na janela da cabine.',5);
+ setMsg('👹 Xeno derrotado! O caminho para Titã está livre. A tripulação se reúne na janela da cabine.',5);
  atualizarInteragir();atualizarHUD();
  return true;}
 function concluirCenaFinal(){
@@ -4718,12 +4747,10 @@ function abrirFinal(teste){
  if(!teste&&(G.modo==='dificil'||G.modo==='impossivel'))liberarImpossivel();
  finalTesteAtual=!!teste;finalEtapaFim=false;
  const atual=MODOS[G.modo]||MODOS.normal;
- $('finalTitulo').textContent='🏁 Rota pra Titã livre'+(teste?' (teste Deus)':'');
+ $('finalTitulo').textContent='🏁 O caminho para Titã está livre'+(teste?' (teste Deus)':'');
  $('finalTexto').textContent='Você terminou no modo '+atual.nome+
-   (G.cicloNG?' (ciclo NG+'+G.cicloNG+')':'')+
-   '. Continuar mantém TUDO que você tem: inventário, cartões, '+
-   'níveis, história e descobertas — o ciclo de chefes e '+
-   'guardiões repete, vira só luta e desafio. Ou encerra no Fim.';
+   '. Se continuar, fica com tudo: itens, cartões, níveis, história e descobertas. '+
+   'Os chefes e guardiões voltam para um novo desafio. Ou você pode encerrar aqui.';
  $('finalDificil').style.display='block';
  $('finalImpossivel').style.display=impossivelLiberado()?'block':'none';
  $('finalFim').style.display='block';
@@ -4749,8 +4776,7 @@ function encerrarFinal(){
  if(!finalEtapaFim){ /* Fim: tela de encerramento, sem apagar nada ainda */
   finalEtapaFim=true;
   $('finalTitulo').textContent='🏁 Fim';
-  $('finalTexto').innerHTML='A nave segue rumo a Titan, com a tripulação '+
-   'acordada, o motor religado e os embriões a salvo.<br><br>'+
+  $('finalTexto').innerHTML='A nave segue para Titã, com a tripulação acordada, o motor funcionando e os embriões a salvo.<br><br>'+
    '📜 <b>Um jogo de Darkevers</b><br>Concepção, direção e design: Darkevers<br>'+
    'Gratuito, sem propagandas. Compartilhe mantendo os créditos.<br>'+
    '© 2026 Darkevers · Feito com ajuda de IA.';
@@ -5865,19 +5891,19 @@ function desenharBatalha(now){
    if(alpha>0.01){ctx.fillStyle='rgba(2,6,14,'+alpha.toFixed(3)+')';
      ctx.fillRect(0,0,W,H);}}}
 const ITEMS=[
- {id:'rifle',icon:'🔫',nome:'Rifle',desc:'Arma de tiro pra batalha. Equipa na mochila; vem com 6 tiros.'},
- {id:'machado',icon:'🪓',nome:'Machado de bombeiro',desc:'Arma corpo a corpo pra batalha. Corta tentáculo e cola que prendem aliado.'},
- {id:'traje',icon:'🧑‍🚀',nome:'Traje espacial (único)',desc:'Toca no ícone Traje no HUD pra equipar ou tirar. Precisa dele carregado pra entrar no zero-G.'},
- {id:'bateria',icon:'🔋',nome:'Bateria do traje',desc:'Usa na mochila pra recarregar o traje.'},
- {id:'kit',icon:'🩹',nome:'Kit socorro',desc:'Usa na mochila ou na batalha pra curar um aliado.'},
- {id:'granada',icon:'💣',nome:'Granada',desc:'Usa na batalha: atinge o alvo e quem estiver ao lado.'},
- {id:'pente',icon:'🧰',nome:'Pente de rifle',desc:'Usa na mochila pra pôr mais tiros num rifle.'},
- {id:'amostra',icon:'🧪',nome:'Amostra alienígena',desc:'Material da caixa de luvas dos laboratórios: faz kit e recarrega o Bio.'},
- {id:'fibra',icon:'🌿',nome:'Fibra de cultivo',desc:'Material da caixa de luvas dos laboratórios: junto com amostras, faz kit.'},
- {id:'cartao',icon:'🟢',nome:'Cartão verde',desc:'Abre as portas verdes da nave.'},
- {id:'cartaoAmarelo',icon:'🟡',nome:'Cartão amarelo',desc:'Abre as portas amarelas da nave.'},
- {id:'cartaoAzul',icon:'🔵',nome:'Cartão azul',desc:'Abre as portas azuis da nave.'},
- {id:'cartaoVermelho',icon:'🔴',nome:'Cartão vermelho',desc:'Abre as portas vermelhas da nave.'}
+ {id:'rifle',icon:'🔫',nome:'Rifle',desc:'Atira de longe nas batalhas. Equipa pela mochila. Vem com 6 tiros.'},
+ {id:'machado',icon:'🪓',nome:'Machado de bombeiro',desc:'Para lutar de perto. Também corta os tentáculos e a cola que prendem um aliado.'},
+ {id:'traje',icon:'🧑‍🚀',nome:'Traje espacial (único)',desc:'Equipa ou desequipa pelo ícone Traje. Precisa estar carregado para entrar no zero-G.'},
+ {id:'bateria',icon:'🔋',nome:'Bateria do traje',desc:'Usa na mochila para recarregar o traje.'},
+ {id:'kit',icon:'🩹',nome:'Kit socorro',desc:'Cura um aliado, pela mochila ou na batalha.'},
+ {id:'granada',icon:'💣',nome:'Granada',desc:'Explode no alvo e atinge também quem está ao lado.'},
+ {id:'pente',icon:'🧰',nome:'Pente de rifle',desc:'Usa na mochila para colocar mais tiros num rifle.'},
+ {id:'amostra',icon:'🧪',nome:'Amostra alienígena',desc:'Use na caixa de luvas do laboratório para fazer kits ou recarregar o Bio.'},
+ {id:'fibra',icon:'🌿',nome:'Fibra de cultivo',desc:'Junte com amostras na caixa de luvas para fazer um kit.'},
+ {id:'cartao',icon:'🟢',nome:'Cartão verde',desc:'Abre as portas verdes.'},
+ {id:'cartaoAmarelo',icon:'🟡',nome:'Cartão amarelo',desc:'Abre as portas amarelas.'},
+ {id:'cartaoAzul',icon:'🔵',nome:'Cartão azul',desc:'Abre as portas azuis.'},
+ {id:'cartaoVermelho',icon:'🔴',nome:'Cartão vermelho',desc:'Abre as portas vermelhas.'}
 ];
 let modalAberto=null,itemSel='machado',criatura=null,metaScare=null,pickups=[],floaters=[];
 let efeitoCuraExploracaoAte=0; /* halo verde do kit usado na mochila */
@@ -5936,8 +5962,8 @@ function verificarRaioMotor(dt,ox,oz){
   floaters.push({x:sp.x,y:sp.y,texto:'⚡ −'+dano+' ❤',cor:'#ff6b6b',t:1.5});
   if(G.hp<=0){G.hp=G.maxhp;player.x=0;player.z=2.25;player.vx=0;player.vz=0;
     dentroRaioMotor=false;atualizarHUD();salvar();
-    setMsg('⚡ A descarga do motor te derrubou. Você desmaiou e acordou no Motor principal. Vida restaurada.',6);}
-  else setMsg('⚡ Você cruzou a descarga do motor: −'+dano+' ❤ (50% da vida máxima). Não cruza os raios!',5);
+    setMsg('⚡ A descarga derrubou você. Você acordou no Motor principal, com a vida recuperada.',6);}
+  else setMsg('⚡ Você passou pelos raios e perdeu '+dano+' ❤ (metade da vida). Fique longe deles!',5);
   return true;}
 function desenharFlashRaio(now){
   if(raioFlash<=0)return;
@@ -6020,15 +6046,16 @@ function qv(d,x,z,fn,tag){if(naTela(x,z))q(d,fn,tag,x,z);} /* culling: fora da c
    verdade (norte/oeste alinhado) o móvel cobre os pés; na lateral
    sul/leste ou na ponta, personagem inteiro na frente. */
 function profundidadeMovel(x,z,w,d){
-  const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2,base=x+z,ps=player.x+player.z;
-  const perto=player.x>x0-0.62&&player.x<x1+0.62&&player.z>z0-0.62&&player.z<z1+0.62;
-  if(!perto)return base;
-  /* atrás de verdade = norte/oeste da pegada, alinhado com ela: o móvel
-     cobre os pés e o personagem lê ATRÁS, não em cima/dentro dele.
-     Na lateral sul/leste ou na ponta, personagem inteiro na frente. */
-  const atras=(player.z<z0-0.02&&player.x>x0-0.10&&player.x<x1+0.10)||
-    (player.x<x0-0.02&&player.z>z0-0.10&&player.z<z1+0.10);
-  return atras?Math.max(base,ps+0.02):Math.min(base,ps-0.02);
+  /* Print 29/12 01:25 (cozinha): personagem ao norte do armário da
+     parede sul, mas deslocado pra ponta leste, lia EM CIMA do
+     armário. Causa: a regra antiga só reconhecia "atrás" alinhado
+     ao norte/oeste da pegada; na diagonal NE/SW caía em "frente" e
+     o personagem inteiro desenhava depois do móvel, com os pés
+     projetados sobre o topo. A decisão certa é a mesma das pilhas
+     flutuantes: pegada inteira, diagonal decidida pelo canto
+     (x1+z0 / x0+z1) contra os pés (x+z) — atrás do canto o móvel
+     cobre, na frente o personagem inteiro aparece. */
+  return profundidadeFlutuante(x,z,w,d);
 }
 
 /* profundidade das PILHAS e CAIXAS FLUTUANTES pelos pés/base (print
@@ -10699,7 +10726,7 @@ function iniciarSaidaOperario(){
   armarioOperarioAberto=true;
   player.yaw=Math.atan2(OPERARIO_ARMARIO.x-player.x,
     OPERARIO_ARMARIO.z-player.z);
-  player.speed=0;setMsg('🚪 O armário abre por dentro…',2.5);
+  player.speed=0;setMsg('🚪 O armário abre por dentro...',2.5);
   somVasculhar('inicio');vibrarVasculhar(18);atualizarInteragir();
   return true;}
 function estadoOperarioArmario(){
@@ -14123,15 +14150,15 @@ function trocarAmbiente(id,x,z,yaw,origem){
   setMsg(AMBIENTES[id].nome+((AMBIENTES[id].aliado&&ALIADOS_TOUR[id]&&!G[ALIADOS_TOUR[id].flag]&&!(id==='dormitorio'&&operarioEscondido()))?' · '+AMBIENTES[id].aliado+' aqui':''),3); /* nome só ao entrar; escondido sem spoiler */
   if(id==='motorSecundario'&&!G.motorSecundarioReativado&&!(G.rifles&&G.rifles.atirador))
     setTimeout(()=>{if(ambienteAtual==='motorSecundario')
-      setMsg(G.pecaMotorSecundario?'⚙ Peça na mão: vasculha o motor central com a luz verde pra reativar.'
-        :'💡 Uma luz pisca no motor central e outra na prateleira norte: falta uma peça pra reativar.',6);},350);
+      setMsg(G.pecaMotorSecundario?'⚙ Com a peça na mão, vasculhe o motor central para religar.'
+        :'💡 O motor central está parado: falta uma peça. A luz na prateleira norte mostra onde procurar.',6);},350);
   if(id==='motorSecundario'&&!G.motorSecundarioReativado)
     setTimeout(()=>{if(ambienteAtual==='motorSecundario'&&!BT)mostrarTutorial('motorSecundarioModal');},450);
   if(id==='motor'&&!G.motorReligado&&!(G.chefesDerrotados&&G.chefesDerrotados.motor))
     setTimeout(()=>{if(ambienteAtual==='motor'&&!BT)mostrarTutorial('motorPrincipalModal');},450);
   if(id==='dormitorio'&&operarioEscondido())
     setTimeout(()=>{if(ambienteAtual==='dormitorio'&&operarioEscondido()&&!modalAberto&&!BT)
-      setMsg('👂 Um baque abafado vem de um armário…',4);},1000);
+      setMsg('👂 Um baque abafado vem de um armário...',4);},1000);
   if(id==='corredorSuperior'&&anterior==='escadariaSuperior')
     setTimeout(()=>{if(ambienteAtual==='corredorSuperior'&&!BT)
       mostrarTutorial('explorarInicial');},350); /* porta escadaria inicial -> Corredor 1 */
@@ -14154,12 +14181,12 @@ function portaPermitida(p){
 function avisoPorta(p){
   if(avisoCd>0)return;avisoCd=6;
   const chefe=chefeAtual(),guardiao=guardiaoAtual();
-  if(chefe)setMsg('🚫 Sem fuga: '+chefe.nome+' guarda esta sala. Derrota ele pra sair — prêmio: '+chefe.premio+'.',5);
-  else if(guardiao)setMsg('🚫 Sem fuga: '+guardiao.nome+' guarda o cartão '+criatura.guardiao+'. Vence a batalha pra ele derrubar o cartão.',5);
+  if(chefe)setMsg('🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.',5);
+  else if(guardiao)setMsg('🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.',5);
   else if(p.bloqueado)setMsg(p.bloqueado,5);
-  else if(p.zeroG&&!controleZeroG())setMsg('🔒 Porta do zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);
-  else if(p.requerEngenheiro&&!G.engenheiroConhecido)setMsg('🔒 Sala comum a oeste: cartão verde ok — conhece/recruta o Engenheiro na cozinha em frente primeiro.',5);
-  else if(p.cartao)setMsg('🔒 Precisa do cartão '+p.cartao+' pra abrir esta porta.',5);
+  else if(p.zeroG&&!controleZeroG())setMsg('🔒 A porta zero-G só abre com o traje. Toca no ícone Traje para vestir.',5);
+  else if(p.requerEngenheiro&&!G.engenheiroConhecido)setMsg('🔒 Antes de entrar na sala comum, encontre o Engenheiro na cozinha em frente.',5);
+  else if(p.cartao)setMsg('🔒 Você precisa do cartão '+p.cartao+' para abrir esta porta.',5);
 }
 function atualizarPortas(dt){
   doorAmt+=(((G.god.porta)?1:0)-doorAmt)*Math.min(1,dt*4);
@@ -14240,48 +14267,48 @@ function atualizarComporta(){
 }
 function acionarComporta(){
   const chefe=chefeAtual(),guardiao=guardiaoAtual();
-  if(chefe){setMsg('🚫 Sem fuga: '+chefe.nome+' guarda esta sala. Derrota ele pra sair — prêmio: '+chefe.premio+'.',5);return;}
-  if(guardiao){setMsg('🚫 Sem fuga: '+guardiao.nome+' guarda o cartão '+criatura.guardiao+'. Vence a batalha pra ele derrubar o cartão.',5);return;}
+  if(chefe){setMsg('🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.',5);return;}
+  if(guardiao){setMsg('🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.',5);return;}
   const c=comportaDaSala();if(!c)return;
  if(typeof somAmbiente==='function')somAmbiente('comporta');
   try{if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(35);}catch(_){}
   if(c.id==='escadarias-subir'){
-    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta vermelha trancada: abre com o cartão vermelho. Sem ele não corta caminho pro superior.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta trancada. Só com o cartão vermelho você corta caminho para o convés superior.',5);avisoCd=6;return;}
     trocarAmbiente('escadariaSuperior',0,-1.25,0); /* nasce ao sul da comporta seguindo pra dentro (sul) */
     setMsg('Escadaria superior',3);atualizarComporta();return;}
   if(c.id==='escadaria-superior-descer'){
-    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta vermelha trancada: abre com o cartão vermelho. O caminho agora é pela porta livre: refeitório, cozinha, sala comum e banheiros.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta trancada. Por enquanto, siga pelo refeitório, cozinha, sala comum e banheiros.',5);avisoCd=6;return;}
     trocarAmbiente('escadarias',0,-1.25,0); /* desce seguindo pra dentro das escadarias da popa (sul) */
     setMsg('Escadarias da popa',3);atualizarComporta();return;}
   if(c.id==='motor-secundario-descer'){
-    if(!(G.cartoes&&G.cartoes.amarelo)){setMsg('🟡 Comporta do atalho fechada — abre com o cartão amarelo do banheiro masculino.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.amarelo)){setMsg('🟡 Atalho fechado. O cartão amarelo está no banheiro masculino do Corredor 2.',5);avisoCd=6;return;}
     trocarAmbiente('corredor',-1.75,1.02,Math.PI/2); /* nasce a leste da tampa seguindo pra leste (Corredor 3) */
     setMsg('Corredor 3',3);atualizarComporta();return;}
   if(c.id==='corredor-atalho-subir'){
-    if(!(G.cartoes&&G.cartoes.amarelo)){setMsg('🟡 Atalho do motor secundário fechado — abre com o cartão amarelo do banheiro masculino do Corredor 2.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.amarelo)){setMsg('🟡 Atalho fechado. O cartão amarelo está no banheiro masculino do Corredor 2.',5);avisoCd=6;return;}
     trocarAmbiente('motorSecundario',1.90,0,-Math.PI/2); /* nasce a leste da comporta seguindo pra dentro (oeste) */
     setMsg('Motor secundário',3);atualizarComporta();return;}
   if(c.id==='motor-subir'){
-    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔒 Comporta da cabine exige cartão vermelho.',5);avisoCd=6;return;}
-    if(!G.motorReligado){setMsg('🔒 Comporta fechada: religa o motor principal primeiro.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔒 A cabine exige o cartão vermelho.',5);avisoCd=6;return;}
+    if(!G.motorReligado){setMsg('🔒 Comporta fechada. Religue o motor principal primeiro.',5);avisoCd=6;return;}
     trocarAmbiente('cabine',2.85,0,-Math.PI/2);
-    setMsg('Cabine de comando — motor religado, rumo a Titã.',5);
+    setMsg('Motor religado. Rumo a Titã!',5);
     atualizarComporta();return;}
   if(c.id==='cabine-descer'){
-    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta do motor principal fechada — abre com o cartão vermelho após a garagem.',5);avisoCd=6;return;}
-    if(!G.motorReligado){setMsg('🔒 Comporta fechada: religa o motor principal primeiro.',5);avisoCd=6;return;}
-    if(!controleZeroG()){setMsg('🔒 Descida pro motor zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);avisoCd=6;return;}
+    if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Depois de passar pela garagem, abra com o cartão vermelho.',5);avisoCd=6;return;}
+    if(!G.motorReligado){setMsg('🔒 Comporta fechada. Religue o motor principal primeiro.',5);avisoCd=6;return;}
+    if(!controleZeroG()){setMsg('🔒 A porta zero-G só abre com o traje. Toca no ícone Traje para vestir.',5);avisoCd=6;return;}
     trocarAmbiente('motor',-1.55,1.75,Math.PI/2);
     player.vx=0.18;player.vz=0; /* nasce a leste da comporta oeste derivando pra dentro (leste) */
-    setMsg('Motor principal · zero-G — não cruza os raios das descargas.',5);
+    setMsg('Motor principal no zero-G: não encoste nos raios!',5);
     atualizarComporta();return;}
   if(!controleZeroG()){
     setMsg(c.id==='carga-subir'
-      ?'🔒 Escada não abre sem traje equipado — sem controle aqui dentro. Equipa o traje pra retomar e sair.'
-      :'🔒 Descida pra carga zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);avisoCd=6;return;}
+      ?'🔒 Sem o traje, você não controla o corpo lá dentro. Equipe o traje para seguir.'
+      :'🔒 A porta zero-G só abre com o traje. Toca no ícone Traje para vestir.',5);avisoCd=6;return;}
   if(c.id==='escadarias-descer'){
     trocarAmbiente('carga',2.80,0.75,-Math.PI/2);
-    setMsg('Carga · zero-G — empurre pra acelerar, solte pra frear. Caixa solta empurra.',5);
+    setMsg('Área de carga no zero-G: empurre para acelerar e para o lado contrário para frear. Cuidado com as caixas soltas.',5);
   }else if(c.id==='carga-subir'){
     trocarAmbiente('escadarias',0,1.25,Math.PI);
     setMsg('Escadarias da popa',3);
@@ -15019,7 +15046,7 @@ function coletarBateriaZeroG(){
  if(Math.hypot(player.x-b.x,player.z-b.z)>=0.36)return false;
  G.bateriasZeroG[b.id]=true;G.inv.bateria=(G.inv.bateria||0)+1;
  G.lootVaziosSeguidos=0;
- setMsg('🔋 Bateria fixa '+b.antes+' — foi pra mochila. Usa quando escolher: +50% no traje.',5);
+ setMsg('🔋 Você achou uma bateria. Use quando quiser para recarregar 50% do traje.',5);
  atualizarHUD();salvar();return true;}
 
 /* ===== LOOT EXATO (Everson 27/12 15:48) =====
@@ -15140,7 +15167,7 @@ function vasculharContainer(c){
  if(!c||vasculhando||modalAberto)return;
  if(ehArmarioOperario(c)){
   if(saidaOperario||retornoOperario)return;
-  if(!frenteArmarioOperario()){setMsg('🚪 Só pela frente do armário.',2.5);return;}
+  if(!frenteArmarioOperario()){setMsg('🚪 Só abre pela frente.',2.5);return;}
   if(operarioEscondido()){iniciarSaidaOperario();return;}}
  cancelarDestinoToque(); /* vasculhar cancela o destino do toque */
  feedbackVasculhar.cliques++;
@@ -15168,47 +15195,47 @@ function concluirVasculhar(){
   if(c.id==='motorSecundario:prateleira:1.85,-2.55'&&!G.pecaMotorSecundario){
    motorEspecial=true;G.pecaMotorSecundario=true;G.vasculhados[c.id]=true;
    achados.push('⚙ peça do motor secundário');
-   mensagemEspecial='⚙ Achou a peça do motor secundário! Leva até o motor central com a luz verde e vasculha pra reativar.';}
+   mensagemEspecial='⚙ Você achou a peça do motor secundário! Leve até o motor central, o da luz verde.';}
   else if(c.id==='motorSecundario:motorAuxiliar:-3.15,0'){
    motorEspecial=true;
    if(!G.pecaMotorSecundario)
-    mensagemEspecial='💡 Motor central desligado: falta uma peça. A luzinha na prateleira norte indica onde procurar.';
+    mensagemEspecial='💡 O motor central está parado: falta uma peça. A luz na prateleira norte mostra onde procurar.';
    else{G.pecaMotorSecundario=false;G.motorSecundarioReativado=true;
     achados.push(aplicarLoot('rifleAtirador',1));
     const antesO2=G.o2;if(!G.motorReligado)G.o2=Math.min(100,G.o2+8);
-    mensagemEspecial='⚙ Motor secundário reativado! Um rifle caiu do compartimento de manutenção'+
-     (G.o2>antesO2?' e o ar recirculado rendeu O₂ +'+(G.o2-antesO2).toFixed(1).replace('.',',')+'.':'.');}}}
+    mensagemEspecial='⚙ Motor secundário religado! Um rifle caiu do compartimento'+
+     (G.o2>antesO2?' e você ganhou +'+Math.round(G.o2-antesO2)+' de oxigênio.':'.');}}}
  /* religar pelo COMPUTADOR da mesa (brilha após o boss, igual ao
     armário do motor secundário): clicar/vasculhar religa, os 4
     raios voltam, O₂ começa a subir e a comporta libera */
  if(c.id==='motor:mesaComputador:3.28,2.05'&&!G.motorReligado){
   motorEspecial=true;
   if(!(G.chefesDerrotados&&G.chefesDerrotados.motor))
-   mensagemEspecial='💻 Computador do motor: os tentáculos da criatura estão interrompendo o funcionamento. Derrota ela primeiro.';
+   mensagemEspecial='💻 Os tentáculos da criatura travaram o motor. Derrote-a primeiro.';
   else if(G.cartoes&&G.cartoes.vermelho){G.motorReligado=true;
    achados.push('⚙ Motor principal religado');
-   mensagemEspecial='⚙ Motor principal religado! Os 4 raios voltaram e o oxigênio está subindo. Comporta vermelha pra cabine liberada.';}
-  else mensagemEspecial='🔒 Computador do motor exige cartão vermelho pra religar.';}
+   mensagemEspecial='⚙ Motor principal religado! O oxigênio está subindo e a comporta da cabine abriu.';}
+  else mensagemEspecial='🔒 O computador do motor pede o cartão vermelho.';}
  /* vasculhar o motor em si também religa (registro 50 vem junto);
     sem vermelho não religa e repetir depois funciona */
  if(c.tipo==='motorPrincipal'&&!G.motorReligado){
   if(!(G.chefesDerrotados&&G.chefesDerrotados.motor))
-   mensagemEspecial='👹 O Derivante colossal guarda o núcleo do motor — derrota ele pra religar.';
+   mensagemEspecial='👹 O Derivante colossal protege o núcleo. Derrote-o para religar o motor.';
   else if(G.cartoes&&G.cartoes.vermelho){G.motorReligado=true;
-   achados.push('⚙ Motor principal religado');mensagemEspecial='⚙ Motor principal religado! Os 4 raios voltaram e o oxigênio está subindo. Comporta vermelha pra cabine liberada.';}
-  else mensagemEspecial='🔒 Motor principal exige cartão vermelho pra religar.';}
+   achados.push('⚙ Motor principal religado');mensagemEspecial='⚙ Motor principal religado! O oxigênio está subindo e a comporta da cabine abriu.';}
+  else mensagemEspecial='🔒 O computador do motor pede o cartão vermelho.';}
  const obrGuardado=OBRIGATORIOS[c.id];
  if(obrGuardado&&!(G.cartoesDropados&&G.cartoesDropados[obrGuardado.nivel])&&!(G.cartoes&&G.cartoes[obrGuardado.nivel]))
-  mensagemEspecial='🔒 Cartão '+obrGuardado.nivel+' guardado pelo mini-chefe deste ambiente. Encosta nele, vence a batalha e ele derruba o cartão aqui.';
+  mensagemEspecial='🔒 O cartão '+obrGuardado.nivel+' está com o guardião desta sala. Encoste nele e vença a batalha.';
  if(c.tipo==='comportaCabine')
-  mensagemEspecial=!(G.cartoes&&G.cartoes.vermelho)?'🔒 Comporta da cabine exige cartão vermelho.'
-   :!G.motorReligado?'🔒 Comporta fechada: religa o motor principal primeiro.'
-   :'🪜 Comporta aberta — sobe pra cabine no botão da comporta.';
+  mensagemEspecial=!(G.cartoes&&G.cartoes.vermelho)?'🔒 A cabine exige o cartão vermelho.'
+   :!G.motorReligado?'🔒 Comporta fechada. Religue o motor principal primeiro.'
+   :'🪜 Comporta aberta. Use o botão para subir até a cabine.';
  if(obrigatorio){
   if(obrigatorio.tipo==='cartao'){G.cartoes[obrigatorio.nivel]=true;
    if(obrigatorio.nivel==='verde')G.inv.cartao=1;
    setTimeout(()=>mostrarTutorial('cartoes'),50);}
-  else{G.trajePego=true;G.trajeNovo=true;mensagemEspecial='🧑‍🚀 Traje único pego! Toca no ícone Traje no HUD pra equipar na hora — vale pra todos.';
+  else{G.trajePego=true;G.trajeNovo=true;mensagemEspecial='🧑‍🚀 Você pegou o traje! Toca no ícone Traje para equipar. Ele vale para a equipe toda.';
    setTimeout(()=>mostrarTutorial('trajeZeroG'),50);}
   achados.push(obrigatorio.icon+' '+obrigatorio.nome);G.lootVaziosSeguidos=0;}
  const fixoPendente=lootFixoDoContainer(c)&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id]);
@@ -15223,7 +15250,7 @@ function concluirVasculhar(){
    /* loot de chefe não se perde vasculhando antes: container
       continua fechado até derrotar o chefe da sala */
    lootBloqueadoChefe=true;
-   mensagemEspecial='🔒 O chefe desta sala guarda o que tem aqui. Derrota ele primeiro — o container continua fechado.';}
+   mensagemEspecial='🔒 O chefe está protegendo isto. Derrote-o primeiro.';}
   else{
    G.vasculhados[c.id]=true; /* cada caixa/armário abre uma vez, salvo */
    if(fixo&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id])){
@@ -15244,30 +15271,30 @@ function concluirVasculhar(){
   texto:rotulos[tipo][0],classe:rotulos[tipo][1],ate:performance.now()+1500};
  const fp=project(c.x,1.28,c.z);
  floaters.push({x:fp.x,y:fp.y,cor:tipo==='achou'||tipo==='registro'?'#7dffb8':'#cfe6f2',t:1.35,
-  texto:registroNovo?'📖 registro encontrado':achados.length?'✓ '+achados.join(' · '):
+  texto:registroNovo?'📖 Registro encontrado!':achados.length?'✓ '+achados.join(' · '):
    lootBloqueadoChefe?'🔒 chefe guarda':registro?'📖 registro já lido':
    jaVasculhou?'↺ já vasculhou':'○ nada aqui'});
  if(tipo!=='registro')somVasculhar(tipo==='ja'||tipo==='bloqueado'?'vazio':tipo); /* registro novo: papel em abrirRegistro */
  vibrarVasculhar(tipo==='achou'||tipo==='registro'?[28,45,28]:35);
  if(registroNovo){
-  setMsg(mensagemEspecial||(achados.length?'✓ Pegou '+achados.join(' · ')+' · 📖 registro encontrado':
-   '✓ Registro encontrado 📖'));
-  atualizarInteragir();abrirRegistro(registro);return;}
+  setMsg(mensagemEspecial||(achados.length?achados.join(' · ')+' foi para a mochila 🎒 📖 Registro encontrado!':
+   '📖 Registro encontrado!'));
+  atualizarInteragir();abrirRegistro(registro,true);return;}
  if(mensagemEspecial)setMsg(mensagemEspecial);
- else if(achados.length)setMsg('✓ Achou: '+achados.join(' · ')+' — foi pra mochila 🎒');
- else if(jaVasculhou)setMsg('↺ Já vasculhou aqui — nada novo.');
- else if(registro)setMsg('📖 Registro já lido aqui — texto fixo no local, sem loot neste container.');
- else setMsg('○ Vasculhou… nada aqui.');
+ else if(achados.length)setMsg(achados.join(' · ')+' foi para a mochila 🎒');
+ else if(jaVasculhou)setMsg('↺ Você já procurou aqui. Nada novo.');
+ else if(registro)setMsg('📖 Você já leu o registro daqui.');
+ else setMsg('○ Você procurou... e não achou nada.');
  atualizarInteragir();}
 let registroAtual=null,registroTimer=null;
-const REGISTRO_MODAL_MS=5000; /* modal da história some em 5 s */
+const REGISTRO_MODAL_MS=5000; /* só o registro achado vasculhando some em 5 s; reler no mapa/pergaminho fica até fechar */
 function cancelarFechamentoRegistro(){
   if(registroTimer){clearTimeout(registroTimer);registroTimer=null;}}
 function agendarFechamentoRegistro(){
   cancelarFechamentoRegistro();
   registroTimer=setTimeout(()=>{registroTimer=null;
     if(modalAberto==='registro')fecharModais();},REGISTRO_MODAL_MS);}
-function abrirRegistro(r){if(!r)return;
+function abrirRegistro(r,autoFechar=false){if(!r)return;
  registroAtual=r;
  if(!G.descobertas)G.descobertas={};
  const novo=!G.descobertas[r.id];G.descobertas[r.id]=true;
@@ -15279,7 +15306,7 @@ function abrirRegistro(r){if(!r)return;
   $('registroParte').textContent='Parte '+r.parte+' — '+parte.nome+' · registro '+r.id+' de '+HISTORIA.length+
     (novo?' · descoberto agora':'');
   $('registroTexto').textContent=r.texto;
- abrirModal('registro');agendarFechamentoRegistro();atualizarInteragir();}
+ abrirModal('registro');if(autoFechar)agendarFechamentoRegistro();else cancelarFechamentoRegistro();atualizarInteragir();}
 /* ===== mochila / inventário =====
    Organização (28/12): chips dos conhecidos -> só o equipado do
    personagem tocado; meio = sobrando real da equipe (equipar
@@ -15290,19 +15317,19 @@ function abrirRegistro(r){if(!r)return;
 let invPersonagemSel=null;
 const INV_SOBRANDO=['machado','rifle','granada','pente','kit','bateria','amostra','fibra'];
 const INV_DESC_CURTA={
- rifle:'Arma de tiro pra batalha. Equipa na mochila; vem com 6 tiros.',
- machado:'Arma corpo a corpo pra batalha. Corta tentáculo e cola que prendem aliado.',
- traje:'Toca no ícone Traje no HUD pra equipar ou tirar. Precisa dele carregado pra entrar no zero-G.',
- bateria:'Usa na mochila pra recarregar o traje.',
- kit:'Usa na mochila ou na batalha pra curar um aliado.',
- granada:'Usa na batalha: atinge o alvo e quem estiver ao lado.',
- pente:'Usa na mochila pra pôr mais tiros num rifle.',
- amostra:'Material da caixa de luvas dos laboratórios: faz kit e recarrega o Bio.',
- fibra:'Material da caixa de luvas dos laboratórios: junto com amostras, faz kit.',
- cartao:'Abre as portas verdes da nave.',
- cartaoAmarelo:'Abre as portas amarelas da nave.',
- cartaoAzul:'Abre as portas azuis da nave.',
- cartaoVermelho:'Abre as portas vermelhas da nave.'};
+ rifle:'Atira de longe nas batalhas. Equipa pela mochila. Vem com 6 tiros.',
+ machado:'Para lutar de perto. Também corta os tentáculos e a cola que prendem um aliado.',
+ traje:'Equipa ou desequipa pelo ícone Traje. Precisa estar carregado para entrar no zero-G.',
+ bateria:'Usa na mochila para recarregar o traje.',
+ kit:'Cura um aliado, pela mochila ou na batalha.',
+ granada:'Explode no alvo e atinge também quem está ao lado.',
+ pente:'Usa na mochila para colocar mais tiros num rifle.',
+ amostra:'Use na caixa de luvas do laboratório para fazer kits ou recarregar o Bio.',
+ fibra:'Junte com amostras na caixa de luvas para fazer um kit.',
+ cartao:'Abre as portas verdes.',
+ cartaoAmarelo:'Abre as portas amarelas.',
+ cartaoAzul:'Abre as portas azuis.',
+ cartaoVermelho:'Abre as portas vermelhas.'};
 function qtdItem(id){
   normalizarEquipamentos();
   if(id==='traje')return G.trajePego?1:0;
@@ -15361,26 +15388,26 @@ function renderMochila(){
     G.armaPorPersonagem[sel]=b.dataset.usarArma;aplicarEquip();renderMochila();});
   document.querySelectorAll('#invEquipado [data-desequipar-arma]').forEach(b=>b.onclick=()=>{
     if(b.dataset.desequiparArma==='machado')guardarMachadoDe(sel);else guardarRifleDe(sel);
-    setMsg('Devolvido ao sobrando da equipe.');aplicarEquip();renderMochila();});
+    setMsg((b.dataset.desequiparArma==='machado'?'Machado de bombeiro':'Rifle')+' desequipado.');aplicarEquip();renderMochila();});
   document.querySelectorAll('#invEquipado [data-equipar-arma]').forEach(b=>b.onclick=()=>{
     const tipo=b.dataset.equiparArma; /* ícone tocado = arma escolhida */
     if(tipo==='machado'){
       itemSel='machado';
       if(equiparMachadoEm(sel))
-        setMsg('🪓 Machado equipado em '+nomeSel+'. Sobrando: ×'+machadoSobrando()+'.');
-      else setMsg('Não há arma para equipar.',4);}
+        setMsg('Machado de bombeiro equipado em '+nomeSel+'.');
+      else setMsg('Não há arma sobrando.',4);}
     else if(tipo==='rifle'){
       itemSel='rifle';const rifleId=equiparRifleEm(sel);
       if(rifleId)
-        setMsg('🔫 Rifle equipado em '+nomeSel+' ('+(G.tirosRifle[rifleId]||0)+' tiros). Sobrando: ×'+rifleSobrando()+'.');
-      else setMsg('Não há arma para equipar.',4);}
+        setMsg('Rifle equipado em '+nomeSel+'.');
+      else setMsg('Não há arma sobrando.',4);}
     aplicarEquip();renderMochila();});
   $('invGrid').innerHTML=visiveis.length?visiveis.map(id=>{
     const it=ITEMS.find(x=>x.id===id),q=qtdItem(id);
     return `<button class="slot${itemSel===id?' sel':''}${q<=0?' zero':''}" data-item="${id}">
       <span class="ic">${it.icon}</span><span class="qt">×${q} sobrando</span>
       <span class="nm">${it.nome.replace(' de bombeiro','').replace(' do traje','').replace(' alienígena','').replace(' de cultivo','').replace(' de rifle','')}</span></button>`;}).join('')
-    :'<div class="vazio" style="color:var(--mut);font-size:13px">Nada sobrando ainda. O que você achar aparece aqui.</div>';
+    :'<div class="vazio" style="color:var(--mut);font-size:13px">Nada guardado ainda. O que você achar aparece aqui.</div>';
   const cartoes=[['cartao','🟢','Verde'],['cartaoAmarelo','🟡','Amarelo'],
     ['cartaoAzul','🔵','Azul'],['cartaoVermelho','🔴','Vermelho']];
   $('invAcesso').innerHTML=`
@@ -15395,15 +15422,15 @@ function renderMochila(){
   $('invDesc').textContent=INV_DESC_CURTA[it.id]||it.desc;
   const btn=$('invAcao');let rotulo='',ativo=true;
   if(it.id==='machado'){
-    rotulo=temM?'Desequipar machado de '+nomeSel+' (volta pro sobrando)'
+    rotulo=temM?'Desequipar machado de '+nomeSel
       :machadoSobrando()>0?'Equipar machado em '+nomeSel
-      :'Sem machado sobrando (×0) — não equipa';
+      :'Você não tem machado sobrando.';
     ativo=temM||machadoSobrando()>0;}
   else if(it.id==='rifle'){
     const candidato=rifleParaEquipar(sel);
-    rotulo=idR?'Desequipar rifle de '+nomeSel+' ('+(G.tirosRifle[idR]||0)+' tiros · volta pro sobrando)'
+    rotulo=idR?'Desequipar rifle de '+nomeSel
       :candidato?'Equipar rifle em '+nomeSel+' ('+(G.tirosRifle[candidato]||0)+' tiros)'
-      :'Sem rifle sobrando (×0) — não equipa';
+      :'Você não tem rifle sobrando.';
     ativo=!!idR||!!candidato;}
   else if(it.id==='bateria'){rotulo='Usar bateria no traje +50%';
     ativo=(G.inv.bateria||0)>0&&G.trajePego&&G.bateriaTraje<100;}
@@ -15426,19 +15453,19 @@ $('invAcao').onclick=()=>{
   const nomeSel=PERSONAGENS[sel].nome;
   if(id==='machado'){
     if(temMachado(sel)){guardarMachadoDe(sel);
-      setMsg('🪓 Machado de '+nomeSel+' devolvido ao sobrando (×'+machadoSobrando()+').');}
+      setMsg('Machado de bombeiro desequipado.');}
     else if(equiparMachadoEm(sel))
-      setMsg('🪓 Machado equipado em '+nomeSel+'. Sobrando: ×'+machadoSobrando()+'.');
-    else setMsg('Sem machado sobrando: zero não equipa.');}
+      setMsg('Machado de bombeiro equipado em '+nomeSel+'.');
+    else setMsg('Você não tem machado sobrando.');}
   else if(id==='rifle'){
     if(rifleDoPersonagem(sel)){guardarRifleDe(sel);
-      setMsg('🔫 Rifle de '+nomeSel+' devolvido ao sobrando (×'+rifleSobrando()+').');}
+      setMsg('Rifle desequipado.');}
     else{const rifleId=equiparRifleEm(sel);
-      setMsg(rifleId?'🔫 Rifle equipado em '+nomeSel+' ('+(G.tirosRifle[rifleId]||0)+' tiros). Sobrando: ×'+rifleSobrando()+'.'
-        :'Sem rifle sobrando: zero não equipa.');}}
+      setMsg(rifleId?'Rifle equipado em '+nomeSel+'.'
+        :'Você não tem rifle sobrando.');}}
   else if(id==='bateria'&&(G.inv.bateria||0)>0&&G.trajePego){
     G.inv.bateria--;G.bateriaTraje=Math.min(100,G.bateriaTraje+50);
-    setMsg('🔋 Bateria usada: traje em '+Math.round(G.bateriaTraje)+'%.');}
+    setMsg('🔋 Bateria usada. Traje em '+Math.round(G.bateriaTraje)+'%.');}
   else if(id==='kit'&&(G.inv.kit||0)>0&&hpAtivo(sel)<maxHpHeroi(sel)){
     const estavaCaido=hpAtivo(sel)<=0;
     G.inv.kit--;
@@ -15447,8 +15474,7 @@ $('invAcao').onclick=()=>{
     efeitoCuraExploracaoAte=performance.now()+1400;
     const sp=project(player.x,1.05,player.z);
     floaters.push({x:sp.x,y:sp.y,texto:(estavaCaido?'✚ REANIMOU ':'✚ +')+Math.ceil(maxHpHeroi(sel)*0.4)+' ❤',cor:'#7dffb8',t:1.5});
-    setMsg(estavaCaido?'🩹 Kit reanimou '+nomeSel+': voltou com ❤ '+Math.ceil(hpAtivo(sel))+'/'+maxHpHeroi(sel)+' (40%). Restam ×'+G.inv.kit+'.'
-      :'🩹 Kit usado em '+nomeSel+': ❤ '+Math.ceil(hpAtivo(sel))+'/'+maxHpHeroi(sel)+'. Restam ×'+G.inv.kit+'.');}
+    setMsg('🩹 '+nomeSel+' voltou com 40% da vida. Restam '+G.inv.kit+' kits.');}
   else if(id==='pente'&&(G.inv.pente||0)>0){
     const doSel=rifleDoPersonagem(sel);
     const candidatos=[...(doSel?[doSel]:[]),
@@ -15457,7 +15483,7 @@ $('invAcao').onclick=()=>{
       .sort((a,b)=>(a===doSel?-1:b===doSel?1:(G.tirosRifle[a]||0)-(G.tirosRifle[b]||0)));
     const dono=candidatos[0];
     if(dono){G.inv.pente--;G.tirosRifle[dono]=Math.min(12,(G.tirosRifle[dono]||0)+4);
-      setMsg('🧰 Pente usado: rifle com '+G.tirosRifle[dono]+' tiros.');}}
+      setMsg('🧰 Pente usado. O rifle agora tem '+G.tirosRifle[dono]+' tiros.');}}
   aplicarEquip();renderMochila();
 };
 /* ===== modo Deus: criar e ver o resultado na hora ===== */
@@ -15524,9 +15550,9 @@ function alternarTrajeHud(){
  if(!G.trajePego||modalAberto||batalhaAtiva||cenaFinal)return false;
  G.trajeNovo=false;G.traje=!G.traje; /* único: líder equipa = todos; tira = todos */
  if(G.traje)setMsg(G.bateriaTraje>0
-   ?(naZeroG()?'🧑‍🚀 Traje equipado: controle zero-G retomado pra todos.':'🧑‍🚀 Traje equipado, vale pra todos. Porta zero-G abre.')
-   :'🪫 Traje equipado, mas sem carga: usa uma bateria na mochila 🎒.',5);
- else setMsg(naZeroG()?'⚠ Traje tirado no zero-G: sem controle, deriva girando. Toca no ícone Traje pra vestir de novo.'
+   ?(naZeroG()?'🧑‍🚀 Traje equipado. Você recuperou o controle.':'🧑‍🚀 Traje equipado. A porta zero-G já abre.')
+   :'🪫 O traje está sem carga. Use uma bateria na mochila 🎒.',5);
+ else setMsg(naZeroG()?'⚠ Você tirou o traje no zero-G e está à deriva. Toca no ícone para vestir de novo.'
    :'🧑‍🚀 Traje tirado. Carga salva em '+Math.round(G.bateriaTraje)+'%.',5);
  aplicarEquip();salvar();atualizarHUD();return true;}
 function atualizarPergaminhoNovo(){const b=$('btnHistoria');if(!b)return;
@@ -15551,8 +15577,8 @@ function renderHistoria(){
    Receitas: kit = 2 amostras + 1 fibra; Bio = 1 amostra -> +1 carga,
    limite 3. Nada aqui entra na roleta de loot nem marca vasculhado. */
 const RECEITAS_CRAFT=[
- {id:'kit',icone:'🩹',nome:'Kit socorro',custo:{amostra:2,fibra:1},desc:'Cura 40% do HP de um aliado.'},
- {id:'bio',icone:'🧪',nome:'Recarregar Bio',custo:{amostra:1},desc:'+1 carga de Bio do Cientista (limite 3).'}];
+ {id:'kit',icone:'🩹',nome:'Kit socorro',custo:{amostra:2,fibra:1},desc:'Cura 40% da vida de um aliado.'},
+ {id:'bio',icone:'🧪',nome:'Recarregar Bio',custo:{amostra:1},desc:'Dá mais 1 carga de Bio ao Cientista (até 3).'}];
 function pertoGlovebox(){return ambienteAtual==='laboratorios'&&
   Math.hypot(player.x-(-1.55),player.z-(-0.15))<1.20;}
 function podeCraft(r){
@@ -15575,7 +15601,7 @@ function renderCraft(){
   const confirmando=craftConfirmando===r.id;
   return '<div class="craftReceita"><div class="craftLinha">'+ings+'<span class="craftSinal">=</span>'+
    '<button class="craftRes" data-craft="'+r.id+'"'+(bloqueio&&!confirmando?' disabled':'')+'>'+r.icone+' '+r.nome+'</button></div>'+
-   '<div class="craftInfo">'+(confirmando?'Confirmar? Toca de novo em '+r.nome+' pra fazer.':
+   '<div class="craftInfo">'+(confirmando?'Toca de novo em '+r.nome+' para confirmar.':
      (bloqueio?'🔒 '+bloqueio+'.':r.desc))+'</div></div>';}).join('')+
   (craftInfo?'<div class="craftInfo" id="craftIngInfo">'+craftInfo+'</div>':'');
  document.querySelectorAll('#craftGrid [data-ing]').forEach(b=>b.onclick=()=>{
@@ -15593,19 +15619,19 @@ function fazerCraft(id){
  if(id==='kit')G.inv.kit=(G.inv.kit||0)+1;
  else G.bioCargas=Math.min(3,(G.bioCargas||0)+1);
  salvar();atualizarHUD();renderCraft();
- setMsg(id==='kit'?'🩹 Kit socorro preparado na caixa de luvas.':'🧪 Bio recarregada: '+G.bioCargas+'/3.',4);
+ setMsg(id==='kit'?'🩹 Kit socorro pronto!':'🧪 Bio recarregada!',4);
  try{navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate(25);}catch(e){}
  return true;}
-function abrirCraft(){if(!pertoGlovebox()){setMsg('🧤 Chega perto da caixa de luvas do laboratório pra usar o craft.',4);return false;}
+function abrirCraft(){if(!pertoGlovebox()){setMsg('🧤 Chegue perto da caixa de luvas do laboratório.',4);return false;}
  player.yaw=Math.atan2(-1.55-player.x,-0.15-player.z);player.speed=0;
  if(!(G.tutoriaisVistos&&G.tutoriaisVistos.craft)){mostrarTutorial('craft');return true;}
  abrirModal('craft');return true;}
 function abrirModal(id){if(cenaFinal||modalAberto==='intro')return;if(modalAberto==='preBatalha'){if(id==='mochila')abrirMochilaPreparacao();return;}if(balaoFalaRecrutamento)return;if(vasculhando&&id!=='registro')return;cancelarDestinoToque();if(id!=='registro')cancelarFechamentoRegistro();modalAberto=id;entradaMag=0;for(const m of['mochila','historia','registro','mapa','craft','config'])$(m).style.display=m===id?'flex':'none';
   if(id==='mochila')renderMochila();if(id==='historia'){G.historiaNaoVistos={};atualizarPergaminhoNovo();salvar();renderHistoria();}if(id==='mapa'){if(!mapaAbrirNaSala)for(const [cid,cv] of Object.entries(MAPA_CONVESES))if(cv.salas.some(x=>x.id===ambienteAtual))mapaConves=cid;mapaAbrirNaSala=false;renderMapa();}if(id==='craft')renderCraft();if(id==='config'){$('configConfirmar').style.display='none';$('configReiniciarBox').style.display='block';}}
 function fecharModais(){if(cenaFinal)return;if(modalAberto==='tutorial'){fecharTutorial();return;}if(modalAberto==='intro')return; /* abertura só sai escolhendo o modo */if(modalAberto==='mochila'&&mochilaDaPreparacao){voltarMochilaPreparacao();return;}if(modalAberto==='preBatalha'){cancelarPreparacaoBatalha();return;}if(balaoFalaRecrutamento){concluirBalaoFalaRecrutamento();return;}const eraModal=modalAberto;cancelarFechamentoRegistro();modalAberto=null;if(eraModal&&eraModal!=='gameOver')emboscadaGracaAte=performance.now()+3000;tutorialAtual=null;for(const id of['mochila','historia','registro','mapa','craft','final','semTraje','config','tutorial','gameOver','preBatalha','intro'])$(id).style.display='none';atualizarInteragir();setTimeout(processarFilaTutoriais,60);}
-$('preBatalhaLutar').onclick=()=>confirmarPreparacaoBatalha();
-$('preBatalhaVoltar').onclick=()=>cancelarPreparacaoBatalha();
-$('preBatalhaMochila').onclick=()=>abrirMochilaPreparacao();
+$('preBatalhaLutar').onclick=e=>{if(!cliqueFantasmaPreparacao(e))confirmarPreparacaoBatalha();};
+$('preBatalhaVoltar').onclick=e=>{if(!cliqueFantasmaPreparacao(e))cancelarPreparacaoBatalha();};
+$('preBatalhaMochila').onclick=e=>{if(!cliqueFantasmaPreparacao(e))abrirMochilaPreparacao();};
 $('btnMapa').onclick=()=>{abrirModal('mapa');mostrarTutorial('mapa',false,true);};
 $('btnMochila').onclick=()=>{abrirModal('mochila');mostrarTutorial('mochila',false,true);};
 $('btnInteragir').addEventListener('pointerdown',()=>$('btnInteragir').classList.add('pressionado'));
@@ -15632,7 +15658,7 @@ function atacarBatalha(modo){
   else{const h=btHeroiAtual();
     if(h!=null&&rifleDoPersonagem(h)&&tirosRifleHeroi(h)>0)acaoHeroi('rifle');
     else if(h!=null&&temMachado(h))acaoHeroi('machado');
-    else{btLog('Sem arma carregada: machado, rifle ou granada primeiro.');renderBatalhaMenu();}}}
+    else{btLog('Sem arma carregada. Equipe uma pela mochila.');renderBatalhaMenu();}}}
 $('btnAtk').onclick=()=>atacarBatalha('normal');
 $('btnAtkForte').onclick=()=>atacarBatalha('forte');
 $('btnGranada').onclick=()=>atacarBatalha('granada');
@@ -15644,8 +15670,8 @@ $('semTrajeSim').onclick=()=>{modalSemTrajePendente=false;
   restaurarUltimoSave('💾 Último save carregado — controle retomado de onde estava salvo.');};
 $('semTrajeNao').onclick=()=>{modalSemTrajePendente=false;fecharModais();
   setMsg((G.inv.bateria||0)>0
-    ?'🌌 Continuando à deriva sem traje: usa uma bateria 🎒 e toca no ícone Traje no HUD pra retomar o controle.'
-    :'🌌 Sem bateria pra atravessar o zero-G: carrega o último save ou reinicia nas ⚙️ configurações.',7);};
+    ?'🌌 À deriva e sem traje: use uma bateria 🎒 e toca no ícone Traje.'
+    :'🌌 Sem bateria para atravessar: carregue o último save ou reinicie nas configurações ⚙️.',7);};
 $('semTrajeConfig').onclick=()=>{modalSemTrajePendente=false;$('semTraje').style.display='none';abrirModal('config');};
 $('volEfeitos').oninput=e=>{VOL_AUDIO.efeitos=+e.target.value/100;garantirAudio();aplicarVolumesAudio();};
 $('volEfeitos').onchange=()=>somBatalha('cura'); /* prévia curta do volume de efeitos */
@@ -15680,9 +15706,9 @@ function escolherModoInicial(modo){
  $('intro').style.display='none';modalAberto=null;
  emboscadaGracaAte=performance.now()+3000;
  salvar(true);atualizarHUD();
- setMsg(modo==='normal'?'▶ Modo Normal — a nave ia bem. Até deixar de ir.':
-  modo==='dificil'?'🔥 Modo Difícil — inimigos com +50% de dano e stats.':
-  '💀 Modo Impossível — inimigos com +100% de dano e stats.',5);
+ setMsg(modo==='normal'?'▶ Normal: a travessia como ela é.':
+  modo==='dificil'?'🔥 Difícil: os inimigos ficam 50% mais fortes e causam 50% mais dano.':
+  '💀 Impossível: os inimigos ficam com o dobro da força e causam o dobro de dano.',5);
  setTimeout(processarFilaTutoriais,60);return true;}
 $('introNormal').onclick=()=>escolherModoInicial('normal');
 $('introDificil').onclick=()=>escolherModoInicial('dificil');
@@ -15700,7 +15726,7 @@ cv.addEventListener('pointerdown',e=>{
      cliqueObjetoId=e.pointerId;
      if(frenteArmarioOperario()){cancelarDestinoToque();iniciarSaidaOperario();}
      else{definirDestinoToque(OPERARIO_ARMARIO.x,OPERARIO_ARMARIO.frenteZ-0.12);
-      setMsg('🚪 Algo se mexeu no armário — chega pela frente dele.',3.5);}
+      setMsg('🚪 Algo se mexeu no armário. Chegue pela frente.',3.5);}
      return;}}
    /* tocar na caixa de luvas central do laboratório abre o craft;
       longe dela, avisa pra chegar perto (visual intacto) */
@@ -15712,7 +15738,7 @@ cv.addEventListener('pointerdown',e=>{
    return;}
   const r=cv.getBoundingClientRect();
   const x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
-  if(BT.preparacao){tocarCirculoPreparacao(x,y);return;}
+  if(BT.preparacao){e.preventDefault();tocarCirculoPreparacao(x,y);return;}
   if(BT.sub&&!BT.anim&&!BT.fila.length){ /* cura/item: tocar no aliado seleciona e usa */
     let melhorAliado=null,distAliado=1e9;
     (BT.posHerois||[]).forEach(ph=>{const d=Math.hypot(x-ph.x,y-(ph.y-80));
@@ -15720,7 +15746,7 @@ cv.addEventListener('pointerdown',e=>{
     if(melhorAliado!=null&&distAliado<95){
       const tipo=BT.sub,caido=hpAtivo(melhorAliado)<=0;
       if(tipo==='cura'&&caido){
-        btLog('Aliado caído: usa kit — com a Médica levanta na hora com 50% HP.');
+        btLog('A Médica pode usar um kit para levantar esse aliado na hora.');
         renderBatalhaMenu();return;}
       BT.alvoAliado=melhorAliado;acaoHeroi(tipo,melhorAliado);return;}
     return;}
@@ -16214,8 +16240,8 @@ function atualizarDestinoToque(dt){
           novo.push({x:D.porta.x,z:D.porta.z,porta:true},
                     {x:D.porta.x+dir[0]*0.30,z:D.porta.z+dir[1]*0.30,porta:true});}
         D.caminho=novo;D.indice=0;}
-      else{cancelarDestinoToque();setMsg('🚶 Caminho bloqueado — toca em outro ponto do chão.',2.5);}
-    }else{cancelarDestinoToque();setMsg('🚶 Caminho bloqueado — toca em outro ponto do chão.',2.5);}
+      else{cancelarDestinoToque();setMsg('🚶 Não dá para chegar até lá.',2.5);}
+    }else{cancelarDestinoToque();setMsg('🚶 Caminho bloqueado. Toca em outro ponto do chão.',2.5);}
   }
   return true;
 }
@@ -16295,7 +16321,7 @@ function frameInterno(now){
       const comControle=controleZeroG();
       avisoTrajeCd-=dt;
       if(!comControle&&mag>0.08&&avisoTrajeCd<=0){
-        setMsg('⚠ Sem traje no zero-G: sem controle, deriva na inércia. Toca no ícone Traje no HUD pra equipar.',4);
+        setMsg('⚠ Sem traje no zero-G você só flutua. Toca no ícone Traje para equipar.',4);
         avisoTrajeCd=6;}
       let ax=0,az=0;
       if(comControle&&mag>0.08&&!atkAnim&&!vasculhando){player.jaEmpurrou=true;
@@ -16384,7 +16410,7 @@ function frameInterno(now){
     // pickups
     pickups=pickups.filter(p=>{
       if(Math.hypot(player.x-p.x,player.z-p.z)<0.30){
-        G.inv[p.id]=(G.inv[p.id]||0)+1;setMsg('Pegou '+p.icon+' — foi pra mochila 🎒');salvar();return false;}
+        G.inv[p.id]=(G.inv[p.id]||0)+1;setMsg(p.icon+' foi para a mochila 🎒');salvar();return false;}
       return true;});
     // criatura do modo Deus vagando e encostando
     if(criatura&&!criatura.xenoCongelado){
@@ -16431,9 +16457,9 @@ function frameInterno(now){
         if(modalAberto==='preBatalha'){atualizarHUD();}
         else{const g=criatura.guardiao?GUARDIOES_CARTAO[criatura.guardiao]:null;
         const chefe=criatura.chefeId?CHEFES[criatura.chefeId]:null;
-        setMsg(g?'⚔ Batalha: '+g.nome+' guarda o cartão '+criatura.guardiao+'. Sem fuga — vence pra ele derrubar o cartão no local.'
-          :chefe?'⚔ Batalha: '+chefe.nome+'. Sem fuga de chefe.'
-          :'⚔ Batalha comum: fugir é opção.',5);
+        setMsg(g?'🔒 O cartão '+criatura.guardiao+' está com o guardião desta sala. Encoste nele e vença a batalha.'
+          :chefe?'🚫 Este inimigo guarda a sala. Derrote-o para sair e ganhar '+chefe.premio+'.'
+          :'Dá para fugir durante a luta, mas custa 5 de oxigênio.',5);
         atualizarHUD();}}
     }
     if(metaScare&&!metaScare.congelado){
@@ -16466,7 +16492,7 @@ function frameInterno(now){
               if(!G.cartoesDropados)G.cartoesDropados={};
               G.guardioesDerrotados[guardiao]=true;G.cartoesDropados[guardiao]=true;
               if(chefeId)premioChefe(chefeId);
-              setMsg('💳 Mini-chefe derrotado: cartão '+guardiao+' derrubado no local — brilho leve marca onde vasculhar.',6);}
+              setMsg('💳 Cartão '+guardiao+' caiu no chão. Procure o brilho.',6);}
             else if(chefeId)premioChefe(chefeId);
             else setMsg('Película derrotada!');}
           else if(batalhaAtiva&&!G.god.invencivel){ /* retaliação só dentro da batalha */
@@ -16573,7 +16599,7 @@ if(estado==='xenoBatalha'){const trio=GOD_ACOES.find(a=>a[0].includes('Trio de t
 if(estado==='final'){aplicarAmbiente('cabine');player.x=2.6;player.z=0;player.yaw=-Math.PI/2;iniciarCenaFinal(true);}
 if(estado==='tutorial'){G.tutoriaisVistos={};mostrarTutorial(qs.get('tut')||'oxigenio',true);}
 if(estado==='toque'){definirDestinoToque(-1.8,1.25);} /* QA marcador/caminho do toque */
-if(estado==='gameover'){mostrarGameOver('O trio caiu em batalha.\nA nave segue à deriva, sem ninguém pra pilotar.',()=>setMsg('💾 Voltou ao último ponto salvo, de antes da batalha.',6));}
+if(estado==='gameover'){mostrarGameOver('Toda a equipe caiu.\nA nave segue à deriva, sem ninguém para pilotar.',()=>setMsg('💾 Voltou ao último ponto salvo, de antes da batalha.',6));}
 requestAnimationFrame(frame);
 window.__proto={G,player,abrirModal,fecharModais,
   spawnPelicula:()=>GOD_ACOES[0][1](),atacar:()=>$('btnAtk').click(),
