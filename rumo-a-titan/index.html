@@ -108,7 +108,7 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
 .slot .ic{font-size:20px;line-height:1.05}.slot .qt{font:800 11px monospace;color:var(--gold)}
 .slot .nm{font-size:10px;line-height:1.15;text-align:center;color:#cfe6f2}
 .slot .tag{font-size:9px;font-weight:800;color:var(--gr);text-transform:uppercase}
-#invAcesso{display:grid;grid-template-columns:1.25fr 1fr;gap:6px}
+#invAcesso{display:grid;grid-template-columns:1fr;gap:6px}
 #invAcesso .slot{height:64px}
 #invCartoes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #invCartoes .slot{height:64px}
@@ -296,11 +296,26 @@ body.em-batalha #stats .row span,body.em-batalha #stats .row b{white-space:nowra
  background:rgba(7,20,33,.82);border:1px solid rgba(125,234,255,.32);
  box-shadow:0 6px 18px #0009;backdrop-filter:blur(5px);font-size:11.5px;color:var(--mut);line-height:1.15}
 #accessCardsV{font-size:12px;letter-spacing:2px}
-#suitHud{pointer-events:auto;align-self:flex-end;background:rgba(7,20,33,.78);
- border:1px solid rgba(125,234,255,.28);border-radius:999px;padding:5px 9px;
- font-size:11.5px;color:var(--mut);box-shadow:0 5px 14px #0008;backdrop-filter:blur(5px);
- font-variant-numeric:tabular-nums;white-space:nowrap;gap:6px}
-#suitHud b{color:var(--gold)}
+#suitHud{pointer-events:auto;align-self:flex-end;position:relative;overflow:hidden;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ min-width:76px;min-height:48px;padding:4px 9px;border-radius:16px;cursor:pointer;
+ background:rgba(7,20,33,.82);border:1px solid rgba(125,234,255,.32);color:var(--mut);
+ box-shadow:0 6px 18px #0009;backdrop-filter:blur(5px);font-size:11.5px;line-height:1.15;
+ font-variant-numeric:tabular-nums;white-space:nowrap;touch-action:manipulation}
+#suitHud .suitNome{font-weight:800;color:#dff6ff}
+#suitHud b{color:var(--gold);font-size:12px}
+#suitHud.eq{border-color:#57e6a9;color:#b9ffd9}
+#suitHud.eq .suitNome{color:#7dffb8}
+#suitHud:active{transform:translateY(1px) scale(.97);filter:brightness(1.25)}
+/* traje recém-ganho: linha de luz girando no contorno, igual ao
+   pergaminho com registro novo, até tocar no ícone do traje */
+#suitHud.novo{animation:pergaminhoPulso 1.6s ease-in-out infinite}
+#suitHud.novo::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2.5px;
+ background:conic-gradient(from var(--giroPergaminho,0deg),transparent 0 52%,#ffd98a 70%,#fff6d8 82%,transparent 96%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;animation:pergaminhoGiro 1.6s linear infinite;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#suitHud.novo,#suitHud.novo::before{animation:none}}
 @media(max-width:640px){#objective{display:block;max-width:96px;padding:6px 7px}#objective b{font-size:11.5px}#objS{display:none}
  #stats{width:142px;flex:0 0 142px;font-size:11.5px}#hudTop{gap:5px;padding-left:8px;padding-right:8px}
  #objective{flex:1 1 auto;min-width:0}
@@ -359,6 +374,7 @@ body.em-batalha #stats .row span,body.em-batalha #stats .row b{white-space:nowra
 /* ===== preparação: 3 círculos no chão nas posições da formação ===== */
 body.em-preparacao #hudTop,body.em-preparacao #msg,body.em-preparacao #joy,body.em-preparacao #btnInteragir,body.em-preparacao #btnComporta{display:none!important}
 body.em-cena-final #hud{display:none!important} /* cena final: sem HUD, só cabine + balão */
+body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-recrutamento #btnInteragir{display:none!important} /* fala do recrutamento inteira, sem HUD por cima */
 #preBatalha{background:transparent;z-index:11;pointer-events:none;align-items:stretch;justify-content:stretch}
 #preBatalhaTopo{position:absolute;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
  width:min(94vw,520px);text-align:center;background:rgba(4,14,24,.82);border:1px solid rgba(125,234,255,.35);
@@ -409,7 +425,7 @@ body.em-cena-final #hud{display:none!important} /* cena final: sem HUD, só cabi
    <button id="btnConfig" title="Configurações">⚙️</button>
   </div>
  </div>
- <div class="row" id="suitHud" style="display:none"><span>🧑‍🚀 Traje</span><b id="suitHudV">🔋100%</b></div>
+ <button type="button" id="suitHud" style="display:none" title="Traje — toca pra equipar ou tirar" aria-label="Traje, toca pra equipar ou tirar"><span class="suitNome">🧑‍🚀 Traje</span><b id="suitHudV">🔋 0</b></button>
  <div id="resources">
   <div class="row ammo" id="ammoLaser" style="display:none"><span id="rifleLabel">🔫 Rifle</span><span><b id="laserMag">0</b><span id="laserResWrap"> · pentes <b id="laserRes">0</b></span></span></div>
  </div></div>
@@ -2834,7 +2850,7 @@ const G={hp:50,maxhp:50,o2:98.4,nivel:1,xp:0,modo:'normal',cicloNG:0,introVista:
   lootV3:true /* jogo novo já é v3; save antigo sem a flag migra abaixo */,lootFixoPegos:{},lootVaziosSeguidos:0,granadasAleatorias:0,
   bateriasZeroG:{criogenia:false,carga:false,motor:false}, /* 1 fixa antes de cada zero-G, salva */
   rifles:{atirador:false,piloto:false,cientista:false},tirosRifle:{atirador:0,piloto:0,cientista:0},riflePorPersonagem:{},
-  cartoes:{verde:false,amarelo:false,azul:false,vermelho:false},trajePego:false,fluxoV2:true /* idem fluxo novo */,motorReligado:false,chefeGaragemDerrotado:false,engenheiroConhecido:false,pilotoConhecida:false,operarioConhecido:false,cientistaConhecido:false,medicaConhecida:false,chefesDerrotados:{},guardioesDerrotados:{},cartoesDropados:{},bio:false,bioCargas:3,tutoriaisVistos:{},embrioesProtegidos:false,ativos:[2],trioEscolhido:false,hpGrupo:{},mapaDescobertos:{},
+  cartoes:{verde:false,amarelo:false,azul:false,vermelho:false},trajePego:false,trajeNovo:false,fluxoV2:true /* idem fluxo novo */,motorReligado:false,chefeGaragemDerrotado:false,engenheiroConhecido:false,pilotoConhecida:false,operarioConhecido:false,cientistaConhecido:false,medicaConhecida:false,chefesDerrotados:{},guardioesDerrotados:{},cartoesDropados:{},bio:false,bioCargas:3,tutoriaisVistos:{},embrioesProtegidos:false,ativos:[2],trioEscolhido:false,hpGrupo:{},mapaDescobertos:{},
   god:{invencivel:false,velocidade:1,grade:false,porta:false}};
 /* RESET PRO INÍCIO (28/12, Everson vai tentar jogar): uma vez só,
    apaga save + snapshot pré-batalha e nasce Atirador na escadaria
@@ -2893,7 +2909,7 @@ if(G.engenheiroConhecido||G.pilotoConhecida||G.operarioConhecido||G.cientistaCon
 if(G.tutoriaisVistos.batalha){ /* já lutou antes do tutorial em passos: não repetir */
   G.tutoriaisVistos.batalhaPosicao=true;G.tutoriaisVistos.batalhaEquipar=true;
   G.tutoriaisVistos.batalhaAcao=true;G.tutoriaisVistos.batalhaSobreviver=true;}
-if(G.trajePego)G.tutoriaisVistos.trajeZeroG=true;
+if(G.trajePego){G.tutoriaisVistos.trajeZeroG=true;if(G.trajeNovo===undefined)G.trajeNovo=true;}
 if(G.tutoriaisVistos.primeiroMachado||(G.inv&&G.inv.machado>0)||
   (G.lootFixoPegos&&G.lootFixoPegos['corredorSuperior:caixa:3.28,-1.05']))
   G.tutoriaisVistos.explorarInicial=true; /* já passou do Corredor 1 */
@@ -2930,7 +2946,9 @@ const AUTOSAVE_EXPLORACAO_MS=15000; /* 15 s de exploração */
 const CHAVE_PRE_BATALHA='tour_prova_v1_pre_batalha';
 let batalhaAtiva=false,preBatalha=null,autosavePosBatalhaBloqueado=false;
 let autosaveAcumuladoMs=0; /* contagem pausável do timer de exploração */
+let reiniciandoJogo=false; /* reiniciar confirmado: nada grava save até recarregar (pagehide regravava o progresso apagado) */
 function salvar(forcar){
+  if(reiniciandoJogo)return false; /* reinício em andamento: pagehide/visibilitychange/autosave não ressuscitam o save apagado */
   /* dentro da batalha e logo depois dela (até o timer de exploração
      completar) nenhum save grava — nem os salvar() de ação */
   if(!forcar&&(batalhaAtiva||autosavePosBatalhaBloqueado))return false;
@@ -2954,7 +2972,7 @@ const TUTORIAIS={
  cartoes:{titulo:'🪪 Cartão de acesso',
   texto:'Cada cor abre as portas da mesma cor. A ordem da nave é verde → amarelo → azul → vermelho.'},
  trajeZeroG:{titulo:'🧑‍🚀 Traje e zero-G',
-  texto:'Equipa o traje no líder na mochila 🎒: vale pra todos e só com ele carregado a porta zero-G abre. Sem traje lá dentro, você deriva sem controle.'},
+  texto:'Toca no ícone Traje no HUD pra equipar na hora. Toca de novo no mesmo ícone pra desequipar. Vale pra todos.\n\nEmbaixo do ícone fica 🔋 e quantas baterias você tem: usa uma na mochila 🎒 pra recarregar o traje. Só com o traje equipado e carregado a porta zero-G abre; sem traje lá dentro, você deriva sem controle.'},
  craft:{titulo:'🧤 Craft na caixa de luvas',
   texto:'Amostra de batalha vira Bio do Cientista; 2 amostras + 1 fibra viram kit socorro. Só aqui, sem abrir a câmara.'},
  batalha:{titulo:'⚔ Batalha por turnos',
@@ -3000,7 +3018,7 @@ function mostrarTutorial(id,forcar,sobreModal){
   $('tutorialOk').textContent=(id==='motorSecundarioModal'||id==='motorPrincipalModal')?'OK':'Entendi';
   $('tutorial').style.display='flex';
   if(batalhaAtiva){ /* nunca salvar dentro da batalha: só marca no snapshot pré-batalha */
-    if(preBatalha&&preBatalha.G){preBatalha.G.tutoriaisVistos=
+    if(!reiniciandoJogo&&preBatalha&&preBatalha.G){preBatalha.G.tutoriaisVistos=
       {...(preBatalha.G.tutoriaisVistos||{}),[id]:true};
       try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}}}
   else salvar(true);
@@ -3332,7 +3350,7 @@ function iniciarBatalhaConfirmada(){
   preBatalha=snapshotPreBatalha();
   /* autosave ANTES da batalha: grava o estado pré-batalha no save
      principal e no snapshot de retorno da derrota */
-  try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}
+  if(!reiniciandoJogo)try{localStorage.setItem(CHAVE_PRE_BATALHA,JSON.stringify(preBatalha));}catch(e){}
   salvar(true);
   const msgAtual=$('msg').textContent;
   setMsg((msgAtual&&msgTimer>0?msgAtual+' · ':'')+'💾 Autosave antes da batalha.',3);
@@ -3582,7 +3600,7 @@ function restaurarPreBatalha(){
 function autosaveExploracao(dt){
   /* timer só conta explorando: pausa na batalha (e em modal) e
      retoma depois, sem colidir com o meio/fim da luta */
-  if(batalhaAtiva||modalAberto)return; /* guardião/chefe presente na exploração não bloqueia autosave */
+  if(reiniciandoJogo||batalhaAtiva||modalAberto)return; /* guardião/chefe presente na exploração não bloqueia autosave */
   autosaveAcumuladoMs+=dt*1000;
   if(autosaveAcumuladoMs<AUTOSAVE_EXPLORACAO_MS)return;
   autosaveAcumuladoMs=0;
@@ -5849,7 +5867,7 @@ function desenharBatalha(now){
 const ITEMS=[
  {id:'rifle',icon:'🔫',nome:'Rifle',desc:'Arma de tiro pra batalha. Equipa na mochila; vem com 6 tiros.'},
  {id:'machado',icon:'🪓',nome:'Machado de bombeiro',desc:'Arma corpo a corpo pra batalha. Corta tentáculo e cola que prendem aliado.'},
- {id:'traje',icon:'🧑‍🚀',nome:'Traje espacial (único)',desc:'Equipa na mochila. Precisa dele carregado pra entrar no zero-G.'},
+ {id:'traje',icon:'🧑‍🚀',nome:'Traje espacial (único)',desc:'Toca no ícone Traje no HUD pra equipar ou tirar. Precisa dele carregado pra entrar no zero-G.'},
  {id:'bateria',icon:'🔋',nome:'Bateria do traje',desc:'Usa na mochila pra recarregar o traje.'},
  {id:'kit',icon:'🩹',nome:'Kit socorro',desc:'Usa na mochila ou na batalha pra curar um aliado.'},
  {id:'granada',icon:'💣',nome:'Granada',desc:'Usa na batalha: atinge o alvo e quem estiver ao lado.'},
@@ -5968,8 +5986,13 @@ function atualizarHUD(){
   $('accessCards').style.display=cartoes.length?'flex':'none';
   if(cartoes.length)$('accessCardsV').innerHTML=cartoes.map(c=>
     '<span style="color:'+c[2]+'" title="Cartão '+c[0]+'">'+c[1]+'</span>').join('');
-  $('suitHud').style.display=G.traje?'flex':'none';
-  if(G.traje)$('suitHudV').textContent=(G.bateriaTraje>0?'🔋':'🪫')+Math.round(G.bateriaTraje)+'%';
+  const suitBtn=$('suitHud');
+  suitBtn.style.display=G.trajePego?'flex':'none';
+  suitBtn.classList.toggle('eq',!!G.traje);
+  suitBtn.classList.toggle('novo',!!(G.trajePego&&G.trajeNovo));
+  suitBtn.setAttribute('aria-pressed',G.traje?'true':'false');
+  suitBtn.title=G.traje?'Traje equipado — toca pra tirar':'Traje — toca pra equipar';
+  if(G.trajePego)$('suitHudV').textContent='🔋 '+(G.inv.bateria||0)+' · '+Math.round(G.bateriaTraje)+'%';
   if(typeof AMBIENTES!=='undefined'&&AMBIENTES[ambienteAtual]){
     $('objT').textContent=AMBIENTES[ambienteAtual].nome;
     $('objS').textContent=(AMBIENTES[ambienteAtual].conves||'Convés principal')+((AMBIENTES[ambienteAtual].aliado&&ALIADOS_TOUR[ambienteAtual]&&!G[ALIADOS_TOUR[ambienteAtual].flag]&&!(ambienteAtual==='dormitorio'&&operarioEscondido()))?' · '+AMBIENTES[ambienteAtual].aliado+' aqui':'');} /* Operário escondido não vira spoiler no HUD */
@@ -10451,12 +10474,14 @@ function iniciarBalaoFalaRecrutamento(A,x=A.x,z=A.z){
   balaoFalaRecrutamento={A,x,z,ambiente:ambienteAtual,inicio:agora,
     ate:agora+BALAO_FALA_RECRUTAMENTO_MS,primeiro:nenhumAliadoConhecido()};
   modalAberto='falaRecrutamento';
+  document.body.classList.add('em-fala-recrutamento');
   atualizarInteragir();
   return true;}
 function concluirBalaoFalaRecrutamento(){
   if(!balaoFalaRecrutamento)return false;
   const {A,primeiro}=balaoFalaRecrutamento;
   balaoFalaRecrutamento=null;
+  document.body.classList.remove('em-fala-recrutamento');
   if(modalAberto==='falaRecrutamento')modalAberto=null;
   emboscadaGracaAte=performance.now()+3000; /* respiro: nada de emboscada colada na fala */
   if(!G[A.flag]){
@@ -10766,10 +10791,11 @@ function aliadoRecrutavelPerto(){
   return Math.hypot(player.x-A.x,player.z-A.z)<=1.65?A:null;}
 function recrutarAliadoTour(A=aliadoRecrutavelPerto()){
   if(!A||G[A.flag]||balaoFalaRecrutamento)return false;
+  if(Math.hypot(player.x-A.x,player.z-A.z)>1.65)return false; /* só de perto, pelo botão da mãozinha */
   /* balão de fala sobre o personagem; o recrutamento fecha
      quando ele some (9 s de leitura ou toque pra fechar) */
   return iniciarBalaoFalaRecrutamento(A);}
-function conhecerAliadosTour(){/* recrutamento explícito: botão ou toque no personagem, sem proximidade silenciosa */}
+function conhecerAliadosTour(){/* recrutamento explícito: só de perto, pelo botão da mãozinha, sem clique no personagem */}
 
 
 function parede_dormitorio(){
@@ -14131,7 +14157,7 @@ function avisoPorta(p){
   if(chefe)setMsg('🚫 Sem fuga: '+chefe.nome+' guarda esta sala. Derrota ele pra sair — prêmio: '+chefe.premio+'.',5);
   else if(guardiao)setMsg('🚫 Sem fuga: '+guardiao.nome+' guarda o cartão '+criatura.guardiao+'. Vence a batalha pra ele derrubar o cartão.',5);
   else if(p.bloqueado)setMsg(p.bloqueado,5);
-  else if(p.zeroG&&!controleZeroG())setMsg('🔒 Porta do zero-G não abre sem traje equipado. Veste o traje na mochila 🎒.',5);
+  else if(p.zeroG&&!controleZeroG())setMsg('🔒 Porta do zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);
   else if(p.requerEngenheiro&&!G.engenheiroConhecido)setMsg('🔒 Sala comum a oeste: cartão verde ok — conhece/recruta o Engenheiro na cozinha em frente primeiro.',5);
   else if(p.cartao)setMsg('🔒 Precisa do cartão '+p.cartao+' pra abrir esta porta.',5);
 }
@@ -14244,7 +14270,7 @@ function acionarComporta(){
   if(c.id==='cabine-descer'){
     if(!(G.cartoes&&G.cartoes.vermelho)){setMsg('🔴 Comporta do motor principal fechada — abre com o cartão vermelho após a garagem.',5);avisoCd=6;return;}
     if(!G.motorReligado){setMsg('🔒 Comporta fechada: religa o motor principal primeiro.',5);avisoCd=6;return;}
-    if(!controleZeroG()){setMsg('🔒 Descida pro motor zero-G não abre sem traje equipado. Veste o traje na mochila 🎒.',5);avisoCd=6;return;}
+    if(!controleZeroG()){setMsg('🔒 Descida pro motor zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);avisoCd=6;return;}
     trocarAmbiente('motor',-1.55,1.75,Math.PI/2);
     player.vx=0.18;player.vz=0; /* nasce a leste da comporta oeste derivando pra dentro (leste) */
     setMsg('Motor principal · zero-G — não cruza os raios das descargas.',5);
@@ -14252,7 +14278,7 @@ function acionarComporta(){
   if(!controleZeroG()){
     setMsg(c.id==='carga-subir'
       ?'🔒 Escada não abre sem traje equipado — sem controle aqui dentro. Equipa o traje pra retomar e sair.'
-      :'🔒 Descida pra carga zero-G não abre sem traje equipado. Veste o traje na mochila 🎒.',5);avisoCd=6;return;}
+      :'🔒 Descida pra carga zero-G não abre sem traje equipado. Toca no ícone Traje no HUD pra vestir.',5);avisoCd=6;return;}
   if(c.id==='escadarias-descer'){
     trocarAmbiente('carga',2.80,0.75,-Math.PI/2);
     setMsg('Carga · zero-G — empurre pra acelerar, solte pra frear. Caixa solta empurra.',5);
@@ -14373,9 +14399,9 @@ function drawRoom(now,entities){
    separadas); 12 restantes no superior. Sem nomear móvel, sem
    sinalizar comum; não lido bloqueado sem spoiler. */
 const HISTORIA_PARTES=[{"n": 1, "nome": "Já estavam dentro", "desc": "As criaturas já estavam dentro."}, {"n": 2, "nome": "Vieram do laboratório", "desc": "O rastro leva ao cultivo, e a culpa cai nos cientistas."}, {"n": 3, "nome": "Uns contra os outros", "desc": "A tripulação se volta contra ela mesma."}, {"n": 4, "nome": "A verdade no ar", "desc": "Radiação, microrganismos das algas e o ar caindo."}, {"n": 5, "nome": "Mortes e negação", "desc": "Mortes, e quem ainda não acredita."}, {"n": 6, "nome": "O futuro na Sala da Vida", "desc": "Os embriões que todos querem proteger."}, {"n": 7, "nome": "O coração da nave", "desc": "O motor, a cabine e o caminho para Titã."}];
-const HISTORIA=[{"id": 1, "parte": 1, "titulo": "💻 Dormitórios — alerta, 03:17", "texto": "03:17. Detectamos movimento dentro dos alojamentos. Nenhuma porta externa foi aberta. Não sabemos como entraram, mas uma coisa está clara: quando percebemos a presença deles, já estavam dentro da nave.", "sala": "dormitorio", "x": -1.55, "z": 3.43, "mapaSala": "dormitorio"}, {"id": 2, "parte": 1, "titulo": "📝 Bilhete no beliche", "texto": "Não consegui dormir. Ouvi alguma coisa arranhando o corredor. Fiquei imóvel, tentando não fazer barulho. O som parou quando prendi a respiração. Não sei se foi coincidência.", "sala": "dormitorio", "x": 1.62, "z": -3.38, "mapaSala": "dormitorio"}, {"id": 3, "parte": 1, "titulo": "💻 Oficiais — ordem interna", "texto": "Fechem as portas dos dormitórios e confiram pessoalmente quem ainda está vivo. Não abram para qualquer um. Se ouvirem alguém chamando pelo nome, tenham certeza de quem está do outro lado.", "sala": "oficiais", "x": -2.25, "z": 2.13, "mapaSala": "oficiais"}, {"id": 4, "parte": 1, "titulo": "📝 Oficiais — recado a lápis", "texto": "O cartão azul está no armário do vestiário do nosso banheiro, atrás das toalhas. Deixei ali porque não é seguro manter isso sobre a mesa. Não contem a ninguém.", "sala": "oficiais", "x": 2.95, "z": -3.42, "mapaSala": "oficiais"}, {"id": 5, "parte": 1, "titulo": "💻 Criogenia — protocolo quebrado", "texto": "Encontramos três câmaras vazias e outras duas ainda mornas. Alguém passou entre as pessoas que deveriam estar dormindo, mas nenhum sensor registrou a abertura das câmaras. Precisamos descobrir o que aconteceu.", "sala": "criogenia", "x": -3.43, "z": 1.85, "mapaSala": "criogenia"}, {"id": 6, "parte": 1, "titulo": "📝 Criogenia — anotação no vidro", "texto": "Havia condensação do lado de dentro da câmara. Parecia que alguma coisa tinha respirado ali. O pior é pensar que estava olhando para nós enquanto dormíamos.", "sala": "criogenia", "x": 3.42, "z": -1.85, "mapaSala": "criogenia"}, {"id": 7, "parte": 2, "titulo": "💻 Laboratórios — primeira suspeita", "texto": "Os primeiros sinais das criaturas foram encontrados neste setor. Alguns já estão acusando os cientistas, mas não tirem conclusões antes de conferir as datas dos registros. A origem pode ser diferente do que estão imaginando.", "sala": "laboratorios", "x": -2.45, "z": 3.43, "mapaSala": "laboratorios"}, {"id": 8, "parte": 2, "titulo": "📝 Laboratórios — bilhete rasgado", "texto": "Não foi um experimento. Procurem os registros da radiação espacial. Tentamos avisar sobre as alterações nos microrganismos, mas disseram que estávamos exagerando. Agora ninguém quer ouvir explicações.", "sala": "laboratorios", "x": 2.65, "z": 2.85, "mapaSala": "laboratorios"}, {"id": 9, "parte": 2, "titulo": "💻 Cultivo — origem do rastro", "texto": "Encontramos quitina nos tanques e uma película viva nos filtros. Os rastros começam no sistema de cultivo que produzia o oxigênio. As criaturas não nasceram de um experimento, mas tudo indica que vieram das alterações ocorridas ali.", "sala": "cultivo", "x": -3.43, "z": -2.95, "mapaSala": "cultivo"}, {"id": 10, "parte": 2, "titulo": "📝 Cultivo — anotação de turno", "texto": "Encontrei uma fibra que brilha no escuro. Ela se separa em filamentos e queima quando tentamos removê-la. Os microrganismos mudaram depois do incidente. Não faço ideia do que podem fazer dentro de um organismo humano.", "sala": "cultivo", "x": -3.0, "z": 3.15, "mapaSala": "cultivo"}, {"id": 11, "parte": 3, "titulo": "💻 Energia — quadro de carga", "texto": "Vários setores foram isolados à força. Cada grupo tenta proteger o próprio espaço, mas desligar a energia de um setor também pode deixar alguém preso do outro lado. Estamos começando a lutar uns contra os outros.", "sala": "energia", "x": 0.65, "z": 0.25, "mapaSala": "energia"}, {"id": 12, "parte": 3, "titulo": "📝 Energia — recado no console", "texto": "Ainda temos células de reserva. Se as luzes apagarem, não saiam correndo no escuro. Pelo que observamos, essas coisas conseguem localizar melhor quem faz barulho.", "sala": "energia", "x": 3.42, "z": -1.85, "mapaSala": "energia"}, {"id": 13, "parte": 3, "titulo": "📝 Médico — anotação apressada", "texto": "Os kits prontos estão quase acabando. O restante precisa ser preparado com amostras, fibras e material da bancada. Não desperdicem suprimentos. Ainda podemos precisar deles para salvar alguém.", "sala": "medico", "x": -1.55, "z": -3.42, "mapaSala": "medico"}, {"id": 14, "parte": 3, "titulo": "💻 Segurança — câmeras, trecho 4", "texto": "As imagens mostram as criaturas primeiro. Depois vêm os gritos. Os disparos só começam mais tarde. Estão culpando os cientistas, mas as gravações deixam claro que eles não começaram o ataque.", "sala": "seguranca", "x": 0, "z": 0.55, "mapaSala": "seguranca"}, {"id": 15, "parte": 3, "titulo": "📝 Segurança — bilhete no armário", "texto": "Levaram quase tudo do armário, mas deixaram o machado de incêndio. Ele consegue cortar os tentáculos, mesmo quando ficam grudados na superfície. Não confiem no laser para tudo. É o machado que tem funcionado.", "sala": "seguranca", "x": -2.18, "z": -3.42, "mapaSala": "seguranca"}, {"id": 16, "parte": 3, "titulo": "💻 Armas — inventário", "texto": "A nave tinha apenas um equipamento laser disponível para uso geral. As outras armas foram distribuídas sem controle, e agora ninguém sabe exatamente com quem estão. A falta de organização virou mais um problema.", "sala": "armas", "x": -1.15, "z": 0.85, "mapaSala": "armas"}, {"id": 17, "parte": 3, "titulo": "📝 Armas — anotação no suporte vazio", "texto": "Quem pegou as armas, devolva o que puder. Hoje você pode estar do lado de quem atira. Amanhã pode ser você atrás de uma porta, esperando que alguém decida se ainda é humano.", "sala": "armas", "x": 3.42, "z": -0.35, "mapaSala": "armas"}, {"id": 18, "parte": 4, "titulo": "💻 Laboratórios — a verdade, enfim", "texto": "A explosão cósmica provocou um aumento temporário da radiação espacial. Os microrganismos presentes nos cultivos de algas foram atingidos e sofreram alterações rápidas. Não houve experimento humano. As criaturas surgiram dessas mudanças.", "sala": "laboratorios", "x": 1.65, "z": 0.35, "mapaSala": "laboratorios"}, {"id": 19, "parte": 4, "titulo": "💻 Cultivo — pulmão ferido", "texto": "As algas produzem o oxigênio que mantém todos vivos, mas dependem dos microrganismos para se desenvolver. Agora os cultivos estão adoecendo. Se continuarem assim, a produção de oxigênio vai cair cada vez mais.", "sala": "cultivo", "x": -3.6, "z": 0, "mapaSala": "cultivo"}, {"id": 20, "parte": 4, "titulo": "📝 Médico — prontuário resumido", "texto": "Muitos morreram nos ataques das criaturas. Outros foram atingidos por disparos feitos por pessoas da própria tripulação. Também houve casos de infecção, agravados pelo estado dos cultivos. O pânico terminou o que os ataques começaram.", "sala": "medico", "x": -2.45, "z": 3.43, "mapaSala": "medico"}, {"id": 21, "parte": 5, "titulo": "💻 Cápsulas — instrução de emergência", "texto": "Antes de entrar nas cápsulas, vistam os trajes. A saída coloca vocês em zero-G. Mas há outra decisão: o que fazer com os embriões da Sala da Vida? Fugir e salvar apenas a própria vida não garante que a missão continue.", "sala": "capsulas", "x": -2.45, "z": 3.43, "mapaSala": "capsulas"}, {"id": 22, "parte": 5, "titulo": "📝 Cápsulas — anotação no suporte", "texto": "Vesti o traje e comecei a chorar dentro do capacete. Fiquei ali por um tempo, sem conseguir me mexer. Depois passou. Se você está lendo isto, vista o seu e continue.", "sala": "capsulas", "x": 3.42, "z": 1.65, "mapaSala": "capsulas"}, {"id": 23, "parte": 5, "titulo": "💻 Banheiro masculino — aviso no painel", "texto": "O sistema de água e o de ar fazem parte de um circuito fechado. O que acontece nos cultivos pode afetar mais do que imaginamos. O cartão amarelo está na pia.", "sala": "banheiroM", "x": -0.95, "z": -3.3, "mapaSala": "banheiroM"}, {"id": 24, "parte": 5, "titulo": "📝 Banheiro masculino — bilhete molhado", "texto": "A água é reciclada, assim como o ar. Se perceber alguma coisa diferente na água, não beba antes de verificar. E avise alguém. Não dá para continuar ignorando os sinais.", "sala": "banheiroM", "x": 2.76, "z": -2.775, "mapaSala": "banheiroM"}, {"id": 25, "parte": 5, "titulo": "💻 Sala comum — quadro de avisos", "texto": "“Não acreditem nos cientistas.”\n\nAlguém escreveu logo abaixo:\n\n“Eles mostraram os registros da radiação. Nós é que não quisemos ouvir.”", "sala": "salaComum", "x": -3.6, "z": 2.9, "mapaSala": "salaComum"}, {"id": 26, "parte": 5, "titulo": "📝 Sala comum — anotação na mesa", "texto": "A festa de chegada a Titã continua marcada. Não cancelem. Sei que parece absurdo pensar nisso agora, mas precisamos ter alguma coisa pela qual continuar.", "sala": "salaComum", "x": -2.55, "z": -1.55, "mapaSala": "salaComum"}, {"id": 27, "parte": 5, "titulo": "📝 Cozinha — lista riscada", "texto": "As rações estão sendo contadas. Alguns nomes foram riscados da lista. Guardem o que puderem, inclusive os alimentos que ainda podem ser usados para recuperar alguém. Não desperdicem nada.", "sala": "cozinha", "x": 0.2, "z": -3.38, "mapaSala": "cozinha"}, {"id": 28, "parte": 5, "titulo": "📝 Cozinha — recado na despensa", "texto": "Deixem uma parte guardada para quem ainda vai acordar. Eles vão despertar com fome, sem saber o que aconteceu aqui. Pelo menos podemos deixar alguma coisa para receber essas pessoas.", "sala": "cozinha", "x": 3.45, "z": 2.85, "mapaSala": "cozinha"}, {"id": 29, "parte": 5, "titulo": "📝 Refeitório — anotação na mesa do fundo", "texto": "A bandeja de quem não voltou continua na mesa do fundo. Ninguém teve coragem de retirar. O cartão verde está embaixo do guardanapo.", "sala": "refeitorio", "x": -0.55, "z": -1.1, "mapaSala": "refeitorio"}, {"id": 30, "parte": 5, "titulo": "📝 Refeitório — bilhete na prateleira", "texto": "Já não comemos juntos. Cada um pega sua bandeja e vai para algum canto. Continuamos culpando os cientistas, mas isso não vai trazer ninguém de volta.", "sala": "refeitorio", "x": 3.45, "z": -0.55, "mapaSala": "refeitorio"}, {"id": 31, "parte": 6, "titulo": "💻 Sala da Vida — manifesto", "texto": "Esta sala guarda os embriões humanos que serão desenvolvidos em Titã. Eles representam a continuidade da humanidade. Mesmo quando tudo desmoronou e começamos a brigar entre nós, havia uma coisa em que todos concordavam: ninguém toca nesta sala.", "sala": "vida", "x": -2.45, "z": 3.43, "mapaSala": "vida"}, {"id": 32, "parte": 6, "titulo": "📝 Sala da Vida — anotação no tubo", "texto": "Não usem granadas aqui. Cada cápsula guarda uma criança que ainda nem teve a chance de existir. Protejam esta sala como protegeriam alguém da própria família.", "sala": "vida", "x": -3.42, "z": 2.15, "mapaSala": "vida"}, {"id": 33, "parte": 6, "titulo": "📝 Sala da Vida — recado na parede", "texto": "Se nós não conseguirmos chegar a Titã, eles ainda podem chegar. É nisso que tento pensar quando o desespero aparece. Talvez ainda exista um futuro, mesmo que não seja para nós.", "sala": "vida", "x": 2.75, "z": -3.6, "mapaSala": "vida"}, {"id": 34, "parte": 7, "titulo": "💻 Escadarias — mapa rápido", "texto": "A popa conecta os três conveses. Por aqui é possível descer em direção ao motor. É obrigatório usar traje para seguir por esse caminho. Sem ele, não tentem.", "sala": "escadarias", "x": -1.55, "z": -1.15, "mapaSala": "escadarias"}, {"id": 35, "parte": 7, "titulo": "📝 Escadarias — anotação no corrimão", "texto": "A popa é uma passagem, não um esconderijo. Quem descer para o porão terá de voltar por aqui ou encontrar o caminho pelos dutos dos mecânicos. Não fiquem parados neste lugar.", "sala": "escadarias", "x": -1.28, "z": 1.15, "mapaSala": "escadarias"}, {"id": 36, "parte": 7, "titulo": "💻 Carga — manifesto", "texto": "A carga foi preparada para transporte em zero-G. Encontramos ninhos entre as caixas e ovos sobre as pilhas. As criaturas também aprenderam a se deslocar e caçar nesse ambiente. Só entrem usando traje.", "sala": "carga", "x": -3.28, "z": 2.3, "mapaSala": "carga"}, {"id": 37, "parte": 7, "titulo": "📝 Carga — anotação na caixa", "texto": "Há marcas de quitina nas caixas. Elas estão consumindo parte do que guardamos para a viagem e se escondendo entre a carga flutuante. Não sabemos quantas estão aqui.", "sala": "carga", "x": -2.4, "z": 1.5, "mapaSala": "carga"}, {"id": 38, "parte": 7, "titulo": "💻 Oficina — ordem de serviço", "texto": "A equipe tentou reparar a contenção enquanto as criaturas atacavam as portas. Ainda é possível preparar kits e munição usando as amostras e as fibras disponíveis na bancada. O trabalho precisa continuar.", "sala": "oficina", "x": 2.55, "z": -3.43, "mapaSala": "oficina"}, {"id": 39, "parte": 7, "titulo": "📝 Oficina — recado no armário", "texto": "Peças em bom estado ainda podem virar kits, células de energia ou servir para consertos. Estávamos trabalhando enquanto ouvíamos tiros do outro lado da parede. Ninguém sabia se conseguiríamos terminar.", "sala": "oficina", "x": -3.42, "z": -1.05, "mapaSala": "oficina"}, {"id": 40, "parte": 7, "titulo": "📝 Manutenção — recado na bancada", "texto": "Se ouvir um duto roncar, não pense logo que é o motor. Há alguma coisa viva nos caminhos por onde deveriam passar apenas os cabos. Ela conhece os dutos e consegue chegar perto dos alojamentos.", "sala": "manutencao", "x": 1.35, "z": -3.31, "mapaSala": "manutencao"}, {"id": 41, "parte": 7, "titulo": "📝 Manutenção — anotação no armário aberto", "texto": "O duto range sempre no mesmo horário. Deixei o armário aberto para que alguém possa pegar o que precisar. Não sei se vou voltar para buscar minhas coisas.", "sala": "manutencao", "x": -2.45, "z": 3.42, "mapaSala": "manutencao"}, {"id": 42, "parte": 7, "titulo": "💻 Garagem — registro de barricada", "texto": "Os veículos estavam preparados para a viagem até Titã. Agora a garagem virou uma barricada. O cartão vermelho está no centro do local, guardado por aquilo que permanece ali. Não tentem pegá-lo sem cuidado.", "sala": "garagem", "x": -1.85, "z": -1.55, "mapaSala": "garagem"}, {"id": 43, "parte": 7, "titulo": "📝 Garagem — anotação na moto", "texto": "A moto estava revisada e com o tanque cheio para a viagem até Titã. Nunca imaginei que acabaria sendo usada como parte de uma barricada. Pelo menos ainda serve para alguma coisa.", "sala": "garagem", "x": -3.42, "z": -2.85, "mapaSala": "garagem"}, {"id": 44, "parte": 7, "titulo": "💻 Corredor 1 — registro", "texto": "O atalho próximo ao motor secundário permite descer até o convés principal. Os cartões foram deixados em seus respectivos lugares. Quem estiver procurando deve conseguir encontrá-los seguindo as pistas com calma.", "sala": "corredorSuperior", "x": 0.45, "z": -1.4, "mapaSala": "corredorSuperior"}, {"id": 45, "parte": 7, "titulo": "📝 Corredor 1 — anotação na parede", "texto": "Se você se perdeu, conte os corredores. O número deve confirmar se está seguindo na direção certa. Não confie apenas na memória.", "sala": "corredorSuperior", "x": -0.95, "z": -1.38, "mapaSala": "corredorSuperior"}, {"id": 46, "parte": 7, "titulo": "💻 Motor secundário — log", "texto": "Os motores auxiliares ficam acima da cabine e ajudam a manter o rumo da nave. Com o cartão amarelo, é possível usar o atalho que desce próximo aos dormitórios.", "sala": "motorSecundario", "x": -0.9, "z": -2.41, "mapaSala": "motorSecundario"}, {"id": 47, "parte": 7, "titulo": "📝 Motor secundário — anotação no armário", "texto": "O caminho termina perto da cabine, mas a porta continua fechada sem o cartão vermelho. Não adianta bater ou forçar. Se não tiver o acesso, terá de seguir pelo caminho mais longo.", "sala": "motorSecundario", "x": 2.05, "z": 2.53, "mapaSala": "motorSecundario"}, {"id": 48, "parte": 7, "titulo": "💻 Antecâmara — aviso", "texto": "Esta área faz parte do acesso ao motor principal e mantém uma separação física entre o setor da tripulação e o coração mecânico da nave. Verifiquem as condições antes de prosseguir. Não entrem sem o equipamento adequado.", "sala": "antecamara", "x": 2.45, "z": -3.31, "mapaSala": "antecamara"}, {"id": 49, "parte": 7, "titulo": "📝 Antecâmara — anotação na caixa", "texto": "A blindagem continua no lugar, mas isso não significa que o caminho esteja seguro. Confiram os equipamentos e não deixem nada para trás. Quem precisar passar por aqui deve estar preparado.", "sala": "antecamara", "x": 3.42, "z": 2.75, "mapaSala": "antecamara"}, {"id": 50, "parte": 7, "titulo": "💻 Motor principal — log", "texto": "Foram registradas falhas no motor principal. A equipe precisa verificar os sistemas e restabelecer seu funcionamento antes que a nave perca a capacidade de seguir viagem. Sem resolver o problema, Titã será apenas um destino na tela.", "sala": "motor", "x": 0, "z": -0.35, "mapaSala": "motor"}, {"id": 51, "parte": 7, "titulo": "📝 Motor principal — anotação", "texto": "Religar, selar ou fugir. Alguém precisa tomar uma decisão. Os embriões também dependem do que fizermos aqui. Eu já sei o que precisa ser feito, só ainda não encontrei coragem para começar.", "sala": "motor", "x": 3.28, "z": 2.05, "mapaSala": "motor"}, {"id": 52, "parte": 7, "titulo": "💻 Cabine — registro de rota", "texto": "Rumo a Titan. Não existe porto de volta. Precisamos chegar com pessoas, oxigênio, motor e Sala da Vida em condições de continuar a missão. Levar apenas o casco até lá não significa cumprir nosso objetivo.", "sala": "cabine", "x": -1.55, "z": 0, "mapaSala": "cabine"}, {"id": 53, "parte": 7, "titulo": "📝 Cabine — anotação no console", "texto": "Se a rota se desviar, Titã continua sendo o destino. Sente-se, respire por um minuto e tente organizar os pensamentos. Depois, continue. Ainda não acabou.", "sala": "cabine", "x": 3.38, "z": 1.65, "mapaSala": "cabine"}];
+const HISTORIA=[{"id": 1, "parte": 1, "titulo": "💻 Dormitórios — alerta, 03:17", "texto": "03:17. Detectamos movimento dentro dos alojamentos. Nenhuma porta externa foi aberta. Não sabemos como entraram, mas uma coisa está clara: quando percebemos a presença deles, já estavam dentro da nave.", "sala": "dormitorio", "x": -1.55, "z": 3.43, "mapaSala": "dormitorio"}, {"id": 2, "parte": 1, "titulo": "📝 Bilhete no beliche", "texto": "Não consegui dormir. Ouvi alguma coisa arranhando o corredor. Fiquei imóvel, tentando não fazer barulho. O som parou quando prendi a respiração. Não sei se foi coincidência.", "sala": "dormitorio", "x": 1.62, "z": -3.38, "mapaSala": "dormitorio"}, {"id": 3, "parte": 1, "titulo": "💻 Oficiais — ordem interna", "texto": "Fechem as portas dos dormitórios e confiram pessoalmente quem ainda está vivo. Não abram para qualquer um. Se ouvirem alguém chamando pelo nome, tenham certeza de quem está do outro lado.", "sala": "oficiais", "x": -2.25, "z": 2.13, "mapaSala": "oficiais"}, {"id": 4, "parte": 1, "titulo": "📝 Oficiais — recado a lápis", "texto": "O cartão azul está no armário do vestiário do nosso banheiro, atrás das toalhas. Deixei ali porque não é seguro manter isso sobre a mesa. Não contem a ninguém.", "sala": "oficiais", "x": 2.95, "z": -3.42, "mapaSala": "oficiais"}, {"id": 5, "parte": 1, "titulo": "💻 Criogenia — protocolo quebrado", "texto": "Encontramos três câmaras vazias e outras duas ainda mornas. Alguém passou entre as pessoas que deveriam estar dormindo, mas nenhum sensor registrou a abertura das câmaras. Precisamos descobrir o que aconteceu.", "sala": "criogenia", "x": -3.31, "z": 1.85, "mapaSala": "criogenia"}, {"id": 6, "parte": 1, "titulo": "📝 Criogenia — anotação no vidro", "texto": "Havia condensação do lado de dentro da câmara. Parecia que alguma coisa tinha respirado ali. O pior é pensar que estava olhando para nós enquanto dormíamos.", "sala": "criogenia", "x": 3.42, "z": -1.85, "mapaSala": "criogenia"}, {"id": 7, "parte": 2, "titulo": "💻 Laboratórios — primeira suspeita", "texto": "Os primeiros sinais das criaturas foram encontrados neste setor. Alguns já estão acusando os cientistas, mas não tirem conclusões antes de conferir as datas dos registros. A origem pode ser diferente do que estão imaginando.", "sala": "laboratorios", "x": -2.45, "z": 3.43, "mapaSala": "laboratorios"}, {"id": 8, "parte": 2, "titulo": "📝 Laboratórios — bilhete rasgado", "texto": "Não foi um experimento. Procurem os registros da radiação espacial. Tentamos avisar sobre as alterações nos microrganismos, mas disseram que estávamos exagerando. Agora ninguém quer ouvir explicações.", "sala": "laboratorios", "x": 2.65, "z": 2.85, "mapaSala": "laboratorios"}, {"id": 9, "parte": 2, "titulo": "💻 Cultivo — origem do rastro", "texto": "Encontramos quitina nos tanques e uma película viva nos filtros. Os rastros começam no sistema de cultivo que produzia o oxigênio. As criaturas não nasceram de um experimento, mas tudo indica que vieram das alterações ocorridas ali.", "sala": "cultivo", "x": -3.43, "z": -2.95, "mapaSala": "cultivo"}, {"id": 10, "parte": 2, "titulo": "📝 Cultivo — anotação de turno", "texto": "Encontrei uma fibra que brilha no escuro. Ela se separa em filamentos e queima quando tentamos removê-la. Os microrganismos mudaram depois do incidente. Não faço ideia do que podem fazer dentro de um organismo humano.", "sala": "cultivo", "x": -3.0, "z": 3.15, "mapaSala": "cultivo"}, {"id": 11, "parte": 3, "titulo": "💻 Energia — quadro de carga", "texto": "Vários setores foram isolados à força. Cada grupo tenta proteger o próprio espaço, mas desligar a energia de um setor também pode deixar alguém preso do outro lado. Estamos começando a lutar uns contra os outros.", "sala": "energia", "x": 0.65, "z": 0.25, "mapaSala": "energia"}, {"id": 12, "parte": 3, "titulo": "📝 Energia — recado no console", "texto": "Ainda temos células de reserva. Se as luzes apagarem, não saiam correndo no escuro. Pelo que observamos, essas coisas conseguem localizar melhor quem faz barulho.", "sala": "energia", "x": 3.42, "z": -1.85, "mapaSala": "energia"}, {"id": 13, "parte": 3, "titulo": "📝 Médico — anotação apressada", "texto": "Os kits prontos estão quase acabando. O restante precisa ser preparado com amostras, fibras e material da bancada. Não desperdicem suprimentos. Ainda podemos precisar deles para salvar alguém.", "sala": "medico", "x": -1.55, "z": -3.42, "mapaSala": "medico"}, {"id": 14, "parte": 3, "titulo": "💻 Segurança — câmeras, trecho 4", "texto": "As imagens mostram as criaturas primeiro. Depois vêm os gritos. Os disparos só começam mais tarde. Estão culpando os cientistas, mas as gravações deixam claro que eles não começaram o ataque.", "sala": "seguranca", "x": 0, "z": 0.55, "mapaSala": "seguranca"}, {"id": 15, "parte": 3, "titulo": "📝 Segurança — bilhete no armário", "texto": "Levaram quase tudo do armário, mas deixaram o machado de incêndio. Ele consegue cortar os tentáculos, mesmo quando ficam grudados na superfície. Não confiem no laser para tudo. É o machado que tem funcionado.", "sala": "seguranca", "x": -2.18, "z": -3.42, "mapaSala": "seguranca"}, {"id": 16, "parte": 3, "titulo": "💻 Armas — inventário", "texto": "A nave tinha apenas um equipamento laser disponível para uso geral. As outras armas foram distribuídas sem controle, e agora ninguém sabe exatamente com quem estão. A falta de organização virou mais um problema.", "sala": "armas", "x": -1.15, "z": 0.85, "mapaSala": "armas"}, {"id": 17, "parte": 3, "titulo": "📝 Armas — anotação no suporte vazio", "texto": "Quem pegou as armas, devolva o que puder. Hoje você pode estar do lado de quem atira. Amanhã pode ser você atrás de uma porta, esperando que alguém decida se ainda é humano.", "sala": "armas", "x": 3.42, "z": -0.35, "mapaSala": "armas"}, {"id": 18, "parte": 4, "titulo": "💻 Laboratórios — a verdade, enfim", "texto": "A explosão cósmica provocou um aumento temporário da radiação espacial. Os microrganismos presentes nos cultivos de algas foram atingidos e sofreram alterações rápidas. Não houve experimento humano. As criaturas surgiram dessas mudanças.", "sala": "laboratorios", "x": 1.65, "z": 0.35, "mapaSala": "laboratorios"}, {"id": 19, "parte": 4, "titulo": "💻 Cultivo — pulmão ferido", "texto": "As algas produzem o oxigênio que mantém todos vivos, mas dependem dos microrganismos para se desenvolver. Agora os cultivos estão adoecendo. Se continuarem assim, a produção de oxigênio vai cair cada vez mais.", "sala": "cultivo", "x": -3.6, "z": 0, "mapaSala": "cultivo"}, {"id": 20, "parte": 4, "titulo": "📝 Médico — prontuário resumido", "texto": "Muitos morreram nos ataques das criaturas. Outros foram atingidos por disparos feitos por pessoas da própria tripulação. Também houve casos de infecção, agravados pelo estado dos cultivos. O pânico terminou o que os ataques começaram.", "sala": "medico", "x": -2.45, "z": 3.43, "mapaSala": "medico"}, {"id": 21, "parte": 5, "titulo": "💻 Cápsulas — instrução de emergência", "texto": "Antes de entrar nas cápsulas, vistam os trajes. A saída coloca vocês em zero-G. Mas há outra decisão: o que fazer com os embriões da Sala da Vida? Fugir e salvar apenas a própria vida não garante que a missão continue.", "sala": "capsulas", "x": -2.45, "z": 3.43, "mapaSala": "capsulas"}, {"id": 22, "parte": 5, "titulo": "📝 Cápsulas — anotação no suporte", "texto": "Vesti o traje e comecei a chorar dentro do capacete. Fiquei ali por um tempo, sem conseguir me mexer. Depois passou. Se você está lendo isto, vista o seu e continue.", "sala": "capsulas", "x": 3.42, "z": 1.65, "mapaSala": "capsulas"}, {"id": 23, "parte": 5, "titulo": "💻 Banheiro masculino — aviso no painel", "texto": "O sistema de água e o de ar fazem parte de um circuito fechado. O que acontece nos cultivos pode afetar mais do que imaginamos. O cartão amarelo está na pia.", "sala": "banheiroM", "x": -0.95, "z": -3.3, "mapaSala": "banheiroM"}, {"id": 24, "parte": 5, "titulo": "📝 Banheiro masculino — bilhete molhado", "texto": "A água é reciclada, assim como o ar. Se perceber alguma coisa diferente na água, não beba antes de verificar. E avise alguém. Não dá para continuar ignorando os sinais.", "sala": "banheiroM", "x": 2.76, "z": -2.775, "mapaSala": "banheiroM"}, {"id": 25, "parte": 5, "titulo": "💻 Sala comum — quadro de avisos", "texto": "“Não acreditem nos cientistas.”\n\nAlguém escreveu logo abaixo:\n\n“Eles mostraram os registros da radiação. Nós é que não quisemos ouvir.”", "sala": "salaComum", "x": -3.6, "z": 2.9, "mapaSala": "salaComum"}, {"id": 26, "parte": 5, "titulo": "📝 Sala comum — anotação na mesa", "texto": "A festa de chegada a Titã continua marcada. Não cancelem. Sei que parece absurdo pensar nisso agora, mas precisamos ter alguma coisa pela qual continuar.", "sala": "salaComum", "x": -2.55, "z": -1.55, "mapaSala": "salaComum"}, {"id": 27, "parte": 5, "titulo": "📝 Cozinha — lista riscada", "texto": "As rações estão sendo contadas. Alguns nomes foram riscados da lista. Guardem o que puderem, inclusive os alimentos que ainda podem ser usados para recuperar alguém. Não desperdicem nada.", "sala": "cozinha", "x": 0.2, "z": -3.38, "mapaSala": "cozinha"}, {"id": 28, "parte": 5, "titulo": "📝 Cozinha — recado na despensa", "texto": "Deixem uma parte guardada para quem ainda vai acordar. Eles vão despertar com fome, sem saber o que aconteceu aqui. Pelo menos podemos deixar alguma coisa para receber essas pessoas.", "sala": "cozinha", "x": 3.45, "z": 2.85, "mapaSala": "cozinha"}, {"id": 29, "parte": 5, "titulo": "📝 Refeitório — anotação na mesa do fundo", "texto": "A bandeja de quem não voltou continua na mesa do fundo. Ninguém teve coragem de retirar. O cartão verde está embaixo do guardanapo.", "sala": "refeitorio", "x": -0.55, "z": -1.1, "mapaSala": "refeitorio"}, {"id": 30, "parte": 5, "titulo": "📝 Refeitório — bilhete na prateleira", "texto": "Já não comemos juntos. Cada um pega sua bandeja e vai para algum canto. Continuamos culpando os cientistas, mas isso não vai trazer ninguém de volta.", "sala": "refeitorio", "x": 3.45, "z": -0.55, "mapaSala": "refeitorio"}, {"id": 31, "parte": 6, "titulo": "💻 Sala da Vida — manifesto", "texto": "Esta sala guarda os embriões humanos que serão desenvolvidos em Titã. Eles representam a continuidade da humanidade. Mesmo quando tudo desmoronou e começamos a brigar entre nós, havia uma coisa em que todos concordavam: ninguém toca nesta sala.", "sala": "vida", "x": -2.45, "z": 3.43, "mapaSala": "vida"}, {"id": 32, "parte": 6, "titulo": "📝 Sala da Vida — anotação no tubo", "texto": "Não usem granadas aqui. Cada cápsula guarda uma criança que ainda nem teve a chance de existir. Protejam esta sala como protegeriam alguém da própria família.", "sala": "vida", "x": -3.42, "z": 2.15, "mapaSala": "vida"}, {"id": 33, "parte": 6, "titulo": "📝 Sala da Vida — recado na parede", "texto": "Se nós não conseguirmos chegar a Titã, eles ainda podem chegar. É nisso que tento pensar quando o desespero aparece. Talvez ainda exista um futuro, mesmo que não seja para nós.", "sala": "vida", "x": 2.75, "z": -3.6, "mapaSala": "vida"}, {"id": 34, "parte": 7, "titulo": "💻 Escadarias — mapa rápido", "texto": "A popa conecta os três conveses. Por aqui é possível descer em direção ao motor. É obrigatório usar traje para seguir por esse caminho. Sem ele, não tentem.", "sala": "escadarias", "x": -1.55, "z": -1.15, "mapaSala": "escadarias"}, {"id": 35, "parte": 7, "titulo": "📝 Escadarias — anotação no corrimão", "texto": "A popa é uma passagem, não um esconderijo. Quem descer para o porão terá de voltar por aqui ou encontrar o caminho pelos dutos dos mecânicos. Não fiquem parados neste lugar.", "sala": "escadarias", "x": -1.28, "z": 1.15, "mapaSala": "escadarias"}, {"id": 36, "parte": 7, "titulo": "💻 Carga — manifesto", "texto": "A carga foi preparada para transporte em zero-G. Encontramos ninhos entre as caixas e ovos sobre as pilhas. As criaturas também aprenderam a se deslocar e caçar nesse ambiente. Só entrem usando traje.", "sala": "carga", "x": -3.28, "z": 2.3, "mapaSala": "carga"}, {"id": 37, "parte": 7, "titulo": "📝 Carga — anotação na caixa", "texto": "Há marcas de quitina nas caixas. Elas estão consumindo parte do que guardamos para a viagem e se escondendo entre a carga flutuante. Não sabemos quantas estão aqui.", "sala": "carga", "x": -2.4, "z": 1.5, "mapaSala": "carga"}, {"id": 38, "parte": 7, "titulo": "💻 Oficina — ordem de serviço", "texto": "A equipe tentou reparar a contenção enquanto as criaturas atacavam as portas. Ainda é possível preparar kits e munição usando as amostras e as fibras disponíveis na bancada. O trabalho precisa continuar.", "sala": "oficina", "x": 2.55, "z": -3.43, "mapaSala": "oficina"}, {"id": 39, "parte": 7, "titulo": "📝 Oficina — recado no armário", "texto": "Peças em bom estado ainda podem virar kits, células de energia ou servir para consertos. Estávamos trabalhando enquanto ouvíamos tiros do outro lado da parede. Ninguém sabia se conseguiríamos terminar.", "sala": "oficina", "x": -3.42, "z": -1.05, "mapaSala": "oficina"}, {"id": 40, "parte": 7, "titulo": "📝 Manutenção — recado na bancada", "texto": "Se ouvir um duto roncar, não pense logo que é o motor. Há alguma coisa viva nos caminhos por onde deveriam passar apenas os cabos. Ela conhece os dutos e consegue chegar perto dos alojamentos.", "sala": "manutencao", "x": 1.35, "z": -3.31, "mapaSala": "manutencao"}, {"id": 41, "parte": 7, "titulo": "📝 Manutenção — anotação no armário aberto", "texto": "O duto range sempre no mesmo horário. Deixei o armário aberto para que alguém possa pegar o que precisar. Não sei se vou voltar para buscar minhas coisas.", "sala": "manutencao", "x": -2.45, "z": 3.42, "mapaSala": "manutencao"}, {"id": 42, "parte": 7, "titulo": "💻 Garagem — registro de barricada", "texto": "Os veículos estavam preparados para a viagem até Titã. Agora a garagem virou uma barricada. O cartão vermelho está no centro do local, guardado por aquilo que permanece ali. Não tentem pegá-lo sem cuidado.", "sala": "garagem", "x": -1.85, "z": -1.55, "mapaSala": "garagem"}, {"id": 43, "parte": 7, "titulo": "📝 Garagem — anotação na moto", "texto": "A moto estava revisada e com o tanque cheio para a viagem até Titã. Nunca imaginei que acabaria sendo usada como parte de uma barricada. Pelo menos ainda serve para alguma coisa.", "sala": "garagem", "x": -3.42, "z": -2.85, "mapaSala": "garagem"}, {"id": 44, "parte": 7, "titulo": "💻 Corredor 1 — registro", "texto": "O atalho próximo ao motor secundário permite descer até o convés principal. Os cartões foram deixados em seus respectivos lugares. Quem estiver procurando deve conseguir encontrá-los seguindo as pistas com calma.", "sala": "corredorSuperior", "x": 0.45, "z": -1.4, "mapaSala": "corredorSuperior"}, {"id": 45, "parte": 7, "titulo": "📝 Corredor 1 — anotação na parede", "texto": "Se você se perdeu, conte os corredores. O número deve confirmar se está seguindo na direção certa. Não confie apenas na memória.", "sala": "corredorSuperior", "x": -0.95, "z": -1.38, "mapaSala": "corredorSuperior"}, {"id": 46, "parte": 7, "titulo": "💻 Motor secundário — log", "texto": "Os motores auxiliares ficam acima da cabine e ajudam a manter o rumo da nave. Com o cartão amarelo, é possível usar o atalho que desce próximo aos dormitórios.", "sala": "motorSecundario", "x": -0.9, "z": -2.41, "mapaSala": "motorSecundario"}, {"id": 47, "parte": 7, "titulo": "📝 Motor secundário — anotação no armário", "texto": "O caminho termina perto da cabine, mas a porta continua fechada sem o cartão vermelho. Não adianta bater ou forçar. Se não tiver o acesso, terá de seguir pelo caminho mais longo.", "sala": "motorSecundario", "x": 2.05, "z": 2.53, "mapaSala": "motorSecundario"}, {"id": 48, "parte": 7, "titulo": "💻 Antecâmara — aviso", "texto": "Esta área faz parte do acesso ao motor principal e mantém uma separação física entre o setor da tripulação e o coração mecânico da nave. Verifiquem as condições antes de prosseguir. Não entrem sem o equipamento adequado.", "sala": "antecamara", "x": 2.45, "z": -3.31, "mapaSala": "antecamara"}, {"id": 49, "parte": 7, "titulo": "📝 Antecâmara — anotação na caixa", "texto": "A blindagem continua no lugar, mas isso não significa que o caminho esteja seguro. Confiram os equipamentos e não deixem nada para trás. Quem precisar passar por aqui deve estar preparado.", "sala": "antecamara", "x": 3.42, "z": 2.75, "mapaSala": "antecamara"}, {"id": 50, "parte": 7, "titulo": "💻 Motor principal — log", "texto": "Foram registradas falhas no motor principal. A equipe precisa verificar os sistemas e restabelecer seu funcionamento antes que a nave perca a capacidade de seguir viagem. Sem resolver o problema, Titã será apenas um destino na tela.", "sala": "motor", "x": 0, "z": -0.35, "mapaSala": "motor"}, {"id": 51, "parte": 7, "titulo": "📝 Motor principal — anotação", "texto": "Religar, selar ou fugir. Alguém precisa tomar uma decisão. Os embriões também dependem do que fizermos aqui. Eu já sei o que precisa ser feito, só ainda não encontrei coragem para começar.", "sala": "motor", "x": 3.28, "z": 2.05, "mapaSala": "motor"}, {"id": 52, "parte": 7, "titulo": "💻 Cabine — registro de rota", "texto": "Rumo a Titan. Não existe porto de volta. Precisamos chegar com pessoas, oxigênio, motor e Sala da Vida em condições de continuar a missão. Levar apenas o casco até lá não significa cumprir nosso objetivo.", "sala": "cabine", "x": -1.55, "z": 0, "mapaSala": "cabine"}, {"id": 53, "parte": 7, "titulo": "📝 Cabine — anotação no console", "texto": "Se a rota se desviar, Titã continua sendo o destino. Sente-se, respire por um minuto e tente organizar os pensamentos. Depois, continue. Ainda não acabou.", "sala": "cabine", "x": 3.38, "z": 1.65, "mapaSala": "cabine"}];
 let containerPerto=null,registroPerto=null;
-const TIPOS_CONTAINER=['armario','prateleira','caixa','caixaTorta','mesaComputador','consoleEnergia','bancadaLaboratorio','caixaLuvas','bancadaOficina','maquinaCNC','impressora3D','dutoMecanicos','geradorEnergia','suporteArmas','trajeParede','bancadaCabine','postoPilotagem','conjuntoCopilotos','motorPrincipal','comportaCabine','veiculoTitan','motoTitan','mesaRefeitorio','balcaoServir','dispensadorComida','bancadaCozinha','ilhaCozinha','geladeiraCozinha','despensaCozinha','sofaSala','poltronaSala','mesaCentroSala','estanteSala','bancoJanela','plantaSala','mesaLateralSala','cabineVaso','mictorio','bancadaPias','boxChuveiro','armarioVestiario','bancoVestiario','motorAuxiliar','comportaAtalho','caixaFlutuanteZeroG'];
+const TIPOS_CONTAINER=['painel','armario','prateleira','caixa','caixaTorta','mesaComputador','consoleEnergia','bancadaLaboratorio','caixaLuvas','bancadaOficina','maquinaCNC','impressora3D','dutoMecanicos','geradorEnergia','suporteArmas','trajeParede','bancadaCabine','postoPilotagem','conjuntoCopilotos','motorPrincipal','comportaCabine','veiculoTitan','motoTitan','mesaRefeitorio','balcaoServir','dispensadorComida','bancadaCozinha','ilhaCozinha','geladeiraCozinha','despensaCozinha','sofaSala','poltronaSala','mesaCentroSala','estanteSala','bancoJanela','plantaSala','mesaLateralSala','cabineVaso','mictorio','bancadaPias','boxChuveiro','armarioVestiario','bancoVestiario','motorAuxiliar','comportaAtalho','caixaFlutuanteZeroG'];
 const containersCache={};
 /* Containers derivados da própria cena: toda caixa, armário,
    prateleira, computador/console/bancada/suporte e traje desenhado
@@ -14403,6 +14429,8 @@ function containersDaSala(sala){
  const re=new RegExp('OBJ\\.('+TIPOS_CONTAINER.join('|')+')\\((-?[\\d.]+),(-?[\\d.]+)','g');
  for(const m of fonte.matchAll(re)){
   const tipo=m[1],x=+m[2],z=+m[3],id=sala+':'+tipo+':'+x+','+z;
+  if(sala==='banheiroF'&&tipo==='mictorio')continue; /* F não tem mictório desenhado */
+  if(sala==='banheiroM'&&tipo==='bancadaPias'&&x>0)continue; /* bancada leste é só do F */
   if(vistos.has(id))continue;vistos.add(id);
   lista.push({id,sala,tipo,x,z,
    raio:tipo==='motorPrincipal'?1.55:(tipo==='veiculoTitan'||tipo==='motoTitan')?1.20:tipo==='conjuntoCopilotos'?1.30:(tipo==='consoleEnergia'||tipo==='bancadaLaboratorio'||tipo==='caixaLuvas'||tipo==='suporteArmas'||tipo==='bancadaCabine'||tipo==='postoPilotagem'||tipo==='comportaCabine')?1.20:0.88});}
@@ -14434,12 +14462,29 @@ function containerDaSala(){
   const arm=containersDaSala(ambienteAtual).find(ehArmarioOperario);
   if(arm)return arm;} /* botão Abrir armário não perde pra caixa/cama vizinha */
  let melhor=null;
+ /* Prioridade dentro do alcance: obrigatório/craft/motor e registro
+    novo primeiro, depois loot fixo pendente e caixa/armário ainda
+    fechado. Sem isso, um móvel genérico vizinho (prateleira, mesa,
+    bancada) roubava o Vasculhar da caixa/armário que o jogador
+    estava mirando e o resultado era sempre "nada aqui". */
+ const prioridade=c=>{
+  if(c.tipo==='caixaLuvas'||c.tipo==='motorPrincipal'||c.tipo==='comportaCabine'||c.tipo==='cartaoVermelho')return 0;
+  if(obrigatorioDoContainer(c))return 0;
+  const r=registroDoContainer(c);
+  if(r&&!(G.descobertas&&G.descobertas[r.id]))return 1;
+  const fixo=typeof lootFixoDoContainer==='function'?lootFixoDoContainer(c):null;
+  if(fixo&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id]))return 2;
+  if(typeof classeLoot==='function'&&classeLoot(c)&&!(G.vasculhados&&G.vasculhados[c.id]))return 3;
+  if(r||(typeof classeLoot==='function'&&classeLoot(c)))return 4;
+  return 5;};
  for(const c of containersDaSala(ambienteAtual)){
   if(ehArmarioOperario(c)&&
      (saidaOperario||retornoOperario||!frenteArmarioOperario()))continue;
   const d=Math.hypot(player.x-c.x,player.z-c.z);
   const alcance=ehArmarioOperario(c)?0.98:c.raio; /* frente do armário: mesmo alcance do setor da porta */
-  if(d<alcance&&(!melhor||d<melhor.d))melhor={c,d};}
+  if(d>=alcance)continue;
+  const pr=prioridade(c);
+  if(!melhor||pr<melhor.pr||(pr===melhor.pr&&d<melhor.d))melhor={c,d,pr};}
  return melhor?melhor.c:null;}
 let vasculhando=null,resultadoVasculhar=null;
 const feedbackVasculhar={cliques:0,som:0,vibracao:0,ultimo:null};
@@ -14466,7 +14511,7 @@ function atualizarInteragir(){
  if(aliadoPerto){btn.style.display='block';btn.disabled=false;
   const est='recrutar-'+aliadoPerto.flag;
   if(btn.dataset.estado!==est){btn.dataset.estado=est;btn.className='primary';
-   btn.textContent='👥 Recrutar '+aliadoPerto.nome;btn.title='Recrutar '+aliadoPerto.nome;
+   btn.textContent='✋ Recrutar '+aliadoPerto.nome;btn.title='Recrutar '+aliadoPerto.nome;
    btn.style.setProperty('--prog','0%');}
   return;}
  if(estabilizarDisponivel()){ /* Médica ativa levanta caído NA HORA 50% */
@@ -15163,10 +15208,11 @@ function concluirVasculhar(){
   if(obrigatorio.tipo==='cartao'){G.cartoes[obrigatorio.nivel]=true;
    if(obrigatorio.nivel==='verde')G.inv.cartao=1;
    setTimeout(()=>mostrarTutorial('cartoes'),50);}
-  else{G.trajePego=true;mensagemEspecial='🧑‍🚀 Traje único pego! Equipa no líder na mochila — vale pra todos, drena o dobro, bateria +50% quando escolher usar.';
+  else{G.trajePego=true;G.trajeNovo=true;mensagemEspecial='🧑‍🚀 Traje único pego! Toca no ícone Traje no HUD pra equipar na hora — vale pra todos.';
    setTimeout(()=>mostrarTutorial('trajeZeroG'),50);}
   achados.push(obrigatorio.icon+' '+obrigatorio.nome);G.lootVaziosSeguidos=0;}
- if(!motorEspecial&&!jaVasculhou&&!registroNovo&&(!registro||lootFixoDoContainer(c))){
+ const fixoPendente=lootFixoDoContainer(c)&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id]);
+ if(!motorEspecial&&!registroNovo&&(!registro||fixoPendente)&&(!jaVasculhou||fixoPendente)){
     /* vasculhar texto de história NÃO consome sorteio, pity nem
     container de loot: ler o registro não marca vasculhado nem
     sorteia; container de registro sem loot fixo nunca entra na
@@ -15184,7 +15230,7 @@ function concluirVasculhar(){
     if(!G.lootFixoPegos)G.lootFixoPegos={};
     G.lootFixoPegos[c.id]=true;G.lootVaziosSeguidos=0;
     achados.push(aplicarLoot(fixo.id,fixo.qtd));}
-   else if(!obrigatorio&&c.tipo!=='motorPrincipal'&&c.tipo!=='comportaCabine'&&c.tipo!=='cartaoVermelho'){
+   else if(!jaVasculhou&&!obrigatorio&&c.tipo!=='motorPrincipal'&&c.tipo!=='comportaCabine'&&c.tipo!=='cartaoVermelho'){
     const loot=sortearLootAleatorio(c); /* só caixa/armário; criogenia sem loot */
     if(loot)achados.push(aplicarLoot(loot.id,loot.qtd));}}}
  aplicarEquip();salvar();atualizarHUD(); /* arma pega equipa na hora no líder */
@@ -15246,7 +15292,7 @@ const INV_SOBRANDO=['machado','rifle','granada','pente','kit','bateria','amostra
 const INV_DESC_CURTA={
  rifle:'Arma de tiro pra batalha. Equipa na mochila; vem com 6 tiros.',
  machado:'Arma corpo a corpo pra batalha. Corta tentáculo e cola que prendem aliado.',
- traje:'Equipa na mochila. Precisa dele carregado pra entrar no zero-G.',
+ traje:'Toca no ícone Traje no HUD pra equipar ou tirar. Precisa dele carregado pra entrar no zero-G.',
  bateria:'Usa na mochila pra recarregar o traje.',
  kit:'Usa na mochila ou na batalha pra curar um aliado.',
  granada:'Usa na batalha: atinge o alvo e quem estiver ao lado.',
@@ -15279,8 +15325,8 @@ function renderMochila(){
     invPersonagemSel=G.personagem;
   const sel=invPersonagemSel,nomeSel=PERSONAGENS[sel].nome;
   const visiveis=INV_SOBRANDO.filter(itemJaAchado);
-  if(!visiveis.includes(itemSel)&&itemSel!=='traje'&&!itemSel.startsWith('cartao'))
-    itemSel=visiveis[0]||'traje';
+  if(!visiveis.includes(itemSel)&&!itemSel.startsWith('cartao'))
+    itemSel=visiveis[0]||'cartao';
   $('invPers').textContent='Líder: '+PERSONAGENS[G.personagem].apelido+' ('+PERSONAGENS[G.personagem].classe+')'+
     ' · tocando em '+nomeSel+' mostra só o equipado dele'+
     (ambienteAtual==='oficina'?' · 🔧 oficina':'');
@@ -15338,9 +15384,6 @@ function renderMochila(){
   const cartoes=[['cartao','🟢','Verde'],['cartaoAmarelo','🟡','Amarelo'],
     ['cartaoAzul','🔵','Azul'],['cartaoVermelho','🔴','Vermelho']];
   $('invAcesso').innerHTML=`
-    <button class="slot${itemSel==='traje'?' sel':''}${G.traje?' eq':''}" data-item="traje">
-      <span class="ic">🧑‍🚀</span><span class="qt">${G.trajePego?1:0}/1 · 🔋${Math.round(G.bateriaTraje)}%</span>
-      <span class="nm">Traje único${G.traje?' · no líder':''}</span></button>
     <div id="invCartoes">${cartoes.map(([id,ic,nm])=>`
       <button class="slot${itemSel===id?' sel':''}${qtdItem(id)?' eq':' zero'}" data-item="${id}">
         <span class="ic">${ic}</span><span class="qt">${qtdItem(id)}/1</span>
@@ -15362,11 +15405,6 @@ function renderMochila(){
       :candidato?'Equipar rifle em '+nomeSel+' ('+(G.tirosRifle[candidato]||0)+' tiros)'
       :'Sem rifle sobrando (×0) — não equipa';
     ativo=!!idR||!!candidato;}
-  else if(it.id==='traje'){
-    rotulo=!G.trajePego?'Traje único 0/1: pegar nas cápsulas'
-      :G.traje?'Remover traje do líder (desequipa todos)'
-      :'Equipar traje no líder '+PERSONAGENS[G.personagem].nome+' (vale pra todos)';
-    ativo=!!G.trajePego;}
   else if(it.id==='bateria'){rotulo='Usar bateria no traje +50%';
     ativo=(G.inv.bateria||0)>0&&G.trajePego&&G.bateriaTraje<100;}
   else if(it.id==='kit'){
@@ -15398,9 +15436,6 @@ $('invAcao').onclick=()=>{
     else{const rifleId=equiparRifleEm(sel);
       setMsg(rifleId?'🔫 Rifle equipado em '+nomeSel+' ('+(G.tirosRifle[rifleId]||0)+' tiros). Sobrando: ×'+rifleSobrando()+'.'
         :'Sem rifle sobrando: zero não equipa.');}}
-  else if(id==='traje'&&G.trajePego){G.traje=!G.traje; /* único: líder equipa = todos; remove = todos */
-    if(G.traje)setMsg(naZeroG()?'Traje único equipado no líder: controle zero-G retomado pra todos.':'Traje único equipado no líder, vale pra todos. Porta zero-G abre.',5);
-    else setMsg(naZeroG()?'⚠ Traje removido do líder no zero-G: desequipa todos, sem controle — deriva girando. Equipa pra retomar.':'Traje removido do líder: desequipa todos. Carga salva em '+Math.round(G.bateriaTraje)+'%.',5);}
   else if(id==='bateria'&&(G.inv.bateria||0)>0&&G.trajePego){
     G.inv.bateria--;G.bateriaTraje=Math.min(100,G.bateriaTraje+50);
     setMsg('🔋 Bateria usada: traje em '+Math.round(G.bateriaTraje)+'%.');}
@@ -15479,12 +15514,21 @@ const GOD_ACOES=[
  ['☢ Ir à antecâmara',()=>{fecharModais();trocarAmbiente('antecamara',2.35,0,-Math.PI/2);godMsg('Antecâmara: entra leste da garagem, motor a oeste, mini-corredor sem prender.');}],
  ['⚙ Ir ao motor',()=>{fecharModais();trocarAmbiente('motor',3.12,0,-Math.PI/2);godMsg('Motor: entra leste da antecâmara, comporta da cabine a oeste depois de religar.');}],
  ['⚙ Religar motor (teste)',()=>{G.motorReligado=true;salvar();godMsg('Motor religado: comporta vermelha pra cabine liberada.');}],
- ['↺ Resetar prova',()=>{localStorage.removeItem('tour_prova_v1');localStorage.removeItem(CHAVE_PRE_BATALHA);location.reload();}]
+ ['↺ Resetar prova',()=>reiniciarJogo()]
 ];
 /* ===== HISTÓRIA COLETADA (pergaminho) =====
    53 registros em ordem: achado abre e lê; não achado é só o
    número, cinza e inacessível, sem título nem spoiler. */
 let historiaAberta=null;
+function alternarTrajeHud(){
+ if(!G.trajePego||modalAberto||batalhaAtiva||cenaFinal)return false;
+ G.trajeNovo=false;G.traje=!G.traje; /* único: líder equipa = todos; tira = todos */
+ if(G.traje)setMsg(G.bateriaTraje>0
+   ?(naZeroG()?'🧑‍🚀 Traje equipado: controle zero-G retomado pra todos.':'🧑‍🚀 Traje equipado, vale pra todos. Porta zero-G abre.')
+   :'🪫 Traje equipado, mas sem carga: usa uma bateria na mochila 🎒.',5);
+ else setMsg(naZeroG()?'⚠ Traje tirado no zero-G: sem controle, deriva girando. Toca no ícone Traje pra vestir de novo.'
+   :'🧑‍🚀 Traje tirado. Carga salva em '+Math.round(G.bateriaTraje)+'%.',5);
+ aplicarEquip();salvar();atualizarHUD();return true;}
 function atualizarPergaminhoNovo(){const b=$('btnHistoria');if(!b)return;
  const tem=Object.keys(G.historiaNaoVistos||{}).length>0;
  b.classList.toggle('novo',tem);
@@ -15572,6 +15616,7 @@ $('btnComporta').onclick=()=>acionarComporta();
 $('registroMapa').onclick=()=>{if(registroAtual)selecionarSalaMapa(registroAtual.mapaSala||registroAtual.sala);abrirModal('mapa');};
 $('registroFechar').onclick=fecharModais;
 $('btnHistoria').onclick=()=>abrirModal('historia');
+$('suitHud').onclick=()=>alternarTrajeHud();
 document.querySelectorAll('.fechar').forEach(b=>b.onclick=fecharModais);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m&&m.id!=='semTraje'&&m.id!=='gameOver'&&m.id!=='intro')fecharModais();})); /* semTraje/gameOver/intro só saem no botão */
 $('tutorialOk').onclick=fecharTutorial;
@@ -15599,7 +15644,7 @@ $('semTrajeSim').onclick=()=>{modalSemTrajePendente=false;
   restaurarUltimoSave('💾 Último save carregado — controle retomado de onde estava salvo.');};
 $('semTrajeNao').onclick=()=>{modalSemTrajePendente=false;fecharModais();
   setMsg((G.inv.bateria||0)>0
-    ?'🌌 Continuando à deriva sem traje: usa uma bateria 🎒 e equipa o traje pra retomar o controle.'
+    ?'🌌 Continuando à deriva sem traje: usa uma bateria 🎒 e toca no ícone Traje no HUD pra retomar o controle.'
     :'🌌 Sem bateria pra atravessar o zero-G: carrega o último save ou reinicia nas ⚙️ configurações.',7);};
 $('semTrajeConfig').onclick=()=>{modalSemTrajePendente=false;$('semTraje').style.display='none';abrirModal('config');};
 $('volEfeitos').oninput=e=>{VOL_AUDIO.efeitos=+e.target.value/100;garantirAudio();aplicarVolumesAudio();};
@@ -15614,9 +15659,16 @@ $('configReiniciarNao').onclick=()=>{
   $('configConfirmar').style.display='none';
   $('configReiniciarBox').style.display='block';};
 function reiniciarJogo(){
+  /* trava TODA gravação antes de apagar: o reload dispara pagehide e
+     visibilitychange, que chamam salvar() e regravavam o progresso
+     inteiro por cima do apagado — era por isso que reiniciar não
+     resetava. Volume (rumo_a_titan_audio_v1) e Impossível liberado
+     (rumo_a_titan_impossivel_liberado) ficam: são preferência/conquista,
+     não progresso da campanha. */
+  reiniciandoJogo=true;preBatalha=null;
   try{localStorage.removeItem('tour_prova_v1');
       localStorage.removeItem(CHAVE_PRE_BATALHA);}catch(e){}
-  location.reload();} /* save apagado: nasce no ponto zero */
+  location.reload();} /* sem save: nasce Atirador na escadaria superior e abre o modal de dificuldade */
 $('configReiniciarSim').onclick=reiniciarJogo;
 function abrirIntro(){
  if(G.introVista)return false;
@@ -15639,18 +15691,7 @@ $('introImpossivel').onclick=()=>escolherModoInicial('impossivel');
 /* tocar num inimigo na tela de batalha escolhe o alvo */
 cv.addEventListener('pointerdown',e=>{
   if(!BT){
-   if(!modalAberto&&ambienteAtual!=='dormitorio'){
-    const A=ALIADOS_TOUR[ambienteAtual];
-    if(A&&!G[A.flag]){
-     const r=cv.getBoundingClientRect();
-     const x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
-     const pe=project(A.x,0,A.z),cab=project(A.x,1.72,A.z);
-     const pertoCorpo=x>Math.min(pe.x,cab.x)-58&&x<Math.max(pe.x,cab.x)+58&&y>cab.y-28&&y<pe.y+24;
-     if(pertoCorpo){
-      cliqueObjetoId=e.pointerId;cancelarDestinoToque();
-      if(Math.hypot(player.x-A.x,player.z-A.z)<=1.85)recrutarAliadoTour(A);
-      else setMsg('👥 '+A.nome+' aqui — chega perto e toca nele ou em Recrutar.',3.5);
-      return;}}}
+   /* personagem não é clicável: tocar nele é toque no chão; recrutar só de perto, pelo botão da mãozinha */
    if(ambienteAtual==='dormitorio'&&!modalAberto&&operarioEscondido()){
     const r=cv.getBoundingClientRect();
     const x=(e.clientX-r.left)*(W/r.width),y=(e.clientY-r.top)*(H/r.height);
@@ -16254,7 +16295,7 @@ function frameInterno(now){
       const comControle=controleZeroG();
       avisoTrajeCd-=dt;
       if(!comControle&&mag>0.08&&avisoTrajeCd<=0){
-        setMsg('⚠ Sem traje no zero-G: sem controle, deriva na inércia. Equipa o traje na mochila 🎒.',4);
+        setMsg('⚠ Sem traje no zero-G: sem controle, deriva na inércia. Toca no ícone Traje no HUD pra equipar.',4);
         avisoTrajeCd=6;}
       let ax=0,az=0;
       if(comControle&&mag>0.08&&!atkAnim&&!vasculhando){player.jaEmpurrou=true;
