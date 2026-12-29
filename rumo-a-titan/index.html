@@ -2762,7 +2762,7 @@ function statsComModo(base){const m=multModo();return{
  defM:Math.round(base.defM*m),defR:Math.round(base.defR*m),xp:base.xp};}
 /* Monstros comuns por área: Área/Nome/HP/Dano/DEFmachado/DEFrifle/XP.
    Emboscada = batalha normal única (sem sistema duplicado com
-   outro nome): 30–50 s de exploração OU 20–40 passos, o que vier
+   outro nome): 20–40 s de exploração OU 15–30 passos, o que vier
    primeiro. Tipo comum é determinístico por sala. */
 const MONSTROS_COMUNS={
  pelicula:{nome:'Película viva',area:'superior',hp:22,golpe:6,defM:1,defR:3,xp:10},
@@ -3606,19 +3606,19 @@ function autosaveExploracao(dt){
    à frente, opções embaixo sem cobrir a cena. */
 /* ===== EMBOSCADA = BATALHA NORMAL (Everson 27/12 18:26) =====
    Um sistema só, sem duplicada com outro nome: dispara por
-   30–50 s de exploração OU 20–40 passos (1 passo = 0,7 m de
+   20–40 s de exploração OU 15–30 passos (1 passo = 0,7 m de
    deslocamento real), o que vier primeiro. Passos sempre
    contam; se o tempo estourar com o grupo gravemente ferido
    (2 ativos ≤25% HP ou líder ≤15%), o relógio reseta sem
    monstro. Só depois do 1º machado, fora de batalha/modal e
    sem chefe/guardião presente na sala. Grupo pelo tamanho da
    party: 1 sozinho, 1–2 em dupla, 2–3 em trio. */
-const EMBOSCADA={tempo:0,passos:0,limTempo:40,limPassos:30,trégua:0};
+const EMBOSCADA={tempo:0,passos:0,limTempo:30,limPassos:22,trégua:0};
 let emboscadaGracaAte=0; /* respiro ao sair de leitura/menu: nada de luta colada no fechamento */
 function resetarEmboscada(){
   EMBOSCADA.tempo=0;EMBOSCADA.passos=0;
-  EMBOSCADA.limTempo=30+Math.random()*20;   /* 30–50 s */
-  EMBOSCADA.limPassos=20+Math.random()*20;} /* 20–40 passos */
+  EMBOSCADA.limTempo=20+Math.random()*20;   /* 20–40 s */
+  EMBOSCADA.limPassos=15+Math.random()*15;} /* 15–30 passos */
 resetarEmboscada();
 function grupoGravementeFerido(){
   garantirAtivos();
@@ -3664,7 +3664,7 @@ function atualizarEmboscada(dt,distancia){
   if(EMBOSCADA.passos>=EMBOSCADA.limPassos){dispararEmboscada();return;}
   if(EMBOSCADA.tempo>=EMBOSCADA.limTempo){
     if(grupoGravementeFerido()){ /* tempo estoura ferido: reseta sem monstro */
-      EMBOSCADA.tempo=0;EMBOSCADA.limTempo=30+Math.random()*20;return;}
+      EMBOSCADA.tempo=0;EMBOSCADA.limTempo=20+Math.random()*20;return;}
     dispararEmboscada();}}
 const CENARIOS_BATALHA={
  /* corredores: só duas telas, com/sem sangue */
@@ -4748,7 +4748,7 @@ function forcarBatalhaComumDeus(){
  if(criatura){fecharModais();iniciarBatalha();atualizarHUD();
    godMsg('Batalha com o chefe/guardião designado desta sala.');return;}
  fecharModais();dispararEmboscada(true); /* mesmo sistema da emboscada, sem duplicada */
- godMsg('Emboscada forçada (teste): mesmo sistema 30–50 s / 20–40 passos.');}
+ godMsg('Emboscada forçada (teste): mesmo sistema 20–40 s / 15–30 passos.');}
 /* ===== desenho da batalha: cenário determinístico por sala ===== */
 const ALTURA_CRIATURA={pelicula:1.50,vermeFiltro:0.60,pastador:1.60,nuvemCilios:1.20,
  ameba:1.90,copepode:1.40,polvo:1.60,tardigrado:1.10,vermeTubulacao:0.70,
