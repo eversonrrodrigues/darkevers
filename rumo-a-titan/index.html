@@ -162,6 +162,12 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
  box-shadow:0 0 12px #ff4655;animation:flashEspecialPisca .55s ease-out 1}
 @keyframes flashEspecialPisca{0%{opacity:0}35%{opacity:1}100%{opacity:.25}}
 @keyframes flashEspecialSome{0%{opacity:0}8%{opacity:1}70%{opacity:1}100%{opacity:0}}
+#flashO2Batalha{position:absolute;top:calc(222px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:31;
+ display:none;pointer-events:none;text-align:center;font-weight:900;font-size:clamp(18px,5.4vw,26px);letter-spacing:.02em;
+ color:#ff5d6c;background:rgba(10,6,10,.72);border:2px solid rgba(255,80,90,.55);border-radius:999px;padding:5px 16px;
+ text-shadow:0 2px 8px #000;opacity:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#flashO2Batalha.mostrar{display:block;animation:flashEspecialSome 3s ease-out forwards,o2BatalhaPisca .32s ease-in-out infinite alternate}
+@keyframes o2BatalhaPisca{from{color:#ff8a94;border-color:rgba(255,80,90,.35);box-shadow:0 0 0 rgba(255,70,85,0)}to{color:#ff4655;border-color:rgba(255,80,90,.95);box-shadow:0 0 16px rgba(255,70,85,.75)}}
 #analiseModal{position:absolute;inset:0;z-index:31;display:none;pointer-events:auto;align-items:center;justify-content:center;
  background:rgba(2,6,14,.55);padding:18px}
 #analiseModal .caixa{background:#0b1a2b;border:1.5px solid #4fd8ee;border-radius:16px;padding:16px;max-width:340px;width:100%;
@@ -169,10 +175,7 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
 #analiseModal h3{margin:0 0 8px;font-size:20px}
 #analiseModal p{margin:5px 0;line-height:1.5;color:#d7ecf7}
 #analiseModal button{width:100%;min-height:48px;margin-top:10px;font-weight:900}
-#oxygenRow.o2Arrancado{color:#ff5d6c;animation:o2Pisca .32s ease-in-out infinite alternate}
-#oxygenRow.o2Arrancado b{color:#ff5d6c}
-@keyframes o2Pisca{from{opacity:.45}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){#flashEspecial.mostrar,#flashEspecial .linhaFlash,#oxygenRow.o2Arrancado{animation:none}#flashEspecial.mostrar{opacity:1}}
+@media(prefers-reduced-motion:reduce){#flashEspecial.mostrar,#flashEspecial .linhaFlash,#flashO2Batalha.mostrar{animation:none}#flashEspecial.mostrar,#flashO2Batalha.mostrar{opacity:1}}
 #craftEstado{background:#071522;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;line-height:1.5}
 .chip{flex:none;font-size:13px;padding:9px 13px;min-height:44px;border-radius:999px}
 .chip.sel{border-color:var(--gold);color:var(--gold)}
@@ -282,6 +285,15 @@ body.em-batalha #btInfo{display:block}
  font-weight:600;line-height:1.25;white-space:normal;overflow:visible;overflow-wrap:anywhere;text-align:center;margin-top:2px}
 #btBotoes button.btLongo{grid-column:span 2;min-height:64px;padding:5px 7px;overflow:visible}
 #btBotoes button.btLongo small{font-size:10.5px}
+#btBotoes button.btAliadoVida .btIcone{font-size:13px;line-height:1}
+#btBotoes button.btAliadoVida .btVidaNum{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+#btBotoes button.btVidaVerde{border-color:rgba(53,208,127,.75)}
+#btBotoes button.btVidaVerde .btVidaNum{color:#35d07f}
+#btBotoes button.btVidaAmarela{border-color:rgba(242,201,76,.8)}
+#btBotoes button.btVidaAmarela .btVidaNum{color:#f2c94c}
+#btBotoes button.btVidaVermelha{border-color:rgba(255,93,108,.85)}
+#btBotoes button.btVidaVermelha .btVidaNum{color:#ff5d6c}
+#btBotoes button.btAliadoVida:disabled{opacity:.72}
 @media(max-width:640px){body.em-batalha #stats{width:154px}}
 /* batalha: HUD só HP do trio + munição atual da arma (print 27/12) */
 body.em-batalha #oxygenRow,body.em-batalha #accessCards,body.em-batalha #suitHud,
@@ -481,6 +493,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 </div>
 <div id="msg"></div>
 <div id="flashEspecial" aria-live="polite"><span id="flashEspecialNome"></span><span class="linhaFlash"></span></div>
+<div id="flashO2Batalha" aria-live="polite"></div>
 <div id="analiseModal" role="dialog" aria-modal="true" aria-labelledby="analiseNome"><div class="caixa">
 <h3 id="analiseNome"></h3><p id="analiseFraqueza"></p><p id="analiseEspecial"></p>
 <button id="analiseFechar" class="primary">Entendi</button></div></div>
@@ -636,7 +649,7 @@ Rumo a Titan · V1.7<br><br>
 <li>Modo morte permanente opcional ao começar uma nova jornada.</li>
 <li>No modo morte permanente, o equipamento de quem morre volta para a mochila da equipe.</li>
 <li>Caixa de luvas refeita em linha: toque no ingrediente para saber o que é, onde encontra e onde usa.</li>
-<li>A Médica não equipa rifle, leva kits na mão e estabiliza quem caiu; o Cientista não equipa rifle, usa o Bio como arma biológica e analisa a fraqueza dos monstros.</li>
+<li>A Médica não equipa rifle, leva kits equipados e estabiliza quem caiu; o Cientista não equipa rifle, usa o Bio como arma biológica e analisa a fraqueza dos monstros.</li>
 <li>A habilidade especial do monstro aparece na tela antes do golpe; se ela arrancar oxigênio, o número do O₂ pisca em vermelho e desce contando.</li>
 <li>Kit custa 2 fibras e Bio custa 1 amostra na caixa de luvas; materiais e Bio também podem cair no fim das batalhas.</li>
 <li>Ao abrir o jogo depois de atualizar, uma tela curta mostra o que mudou, uma vez só por versão. O resumo completo fica aqui, na engrenagem.</li>
@@ -3089,8 +3102,8 @@ if(!G.introVista){
   !!(G.ultimoSave&&G.ultimoSave.ambiente&&G.ultimoSave.ambiente!=='escadariaSuperior');
  if(temProgresso)G.introVista=true;}
 if(G.modo==='impossivel')liberarImpossivel();
-G.bioCargas=Math.max(0,Math.min(3,G.bioCargas==null?3:G.bioCargas)); /* Bio na mão do Cientista: até 3 */
-G.kitsMaoMedica=Math.max(0,Math.min(3,G.kitsMaoMedica||0)); /* kits na mão da Médica: até 3 */
+G.bioCargas=Math.max(0,Math.min(3,G.bioCargas==null?3:G.bioCargas)); /* Bio equipado no Cientista: até 3 */
+G.kitsMaoMedica=Math.max(0,Math.min(3,G.kitsMaoMedica||0)); /* kits equipados na Médica: até 3 */
 if(!G.inv)G.inv={};G.inv.bio=Math.max(0,Math.min(6,G.inv.bio||0)); /* Bio guardado: até 6 */
 G.xp=Math.max(0,G.xp||0);G.cicloNG=Math.max(0,G.cicloNG||0);
 G.nivel=nivelAtual();G.maxhp=maxHpHeroi(G.personagem);
@@ -3151,7 +3164,7 @@ const TUTORIAIS={
  batalhaEquipar:{titulo:'🎒 Primeira batalha 2/4: equipar',
   texto:'Na mochila, escolha um personagem e equipe uma das armas disponíveis como primária ou secundária. Os traços (---) indicam espaços vazios.\n\nMesmo que o rifle fique sem munição, você ainda pode usar a arma secundária. Quando terminar, feche a mochila para voltar aos círculos.'},
  batalhaAcao:{titulo:'⚔ Primeira batalha 3/4: ação',
-  texto:'Cada herói que estiver de pé tem sua vez de agir.\n\nEm Ação, você pode usar a arma primária, a secundária, a Habilidade, que precisa de um tempo para voltar, uma granada, recarregar o rifle e usar Pegar com a Médica ou o Cientista.\n\nA granada atinge o alvo e também quem estiver ao lado. Se houver vários monstros, toque naquele que deseja atingir.\n\nRecarregar e pegar consomem o turno.'},
+  texto:'Cada herói que estiver de pé tem sua vez de agir.\n\nEm Ação, você pode usar a arma primária, a secundária, a Habilidade, que precisa de um tempo para voltar, uma granada, recarregar o rifle e usar Equipar com a Médica ou o Cientista.\n\nA granada atinge o alvo e também quem estiver ao lado. Se houver vários monstros, toque naquele que deseja atingir.\n\nRecarregar e equipar consomem o turno.'},
  batalhaSobreviver:{titulo:'🛡 Primeira batalha 4/4: sobreviver',
   texto:'Se precisar se proteger, use Defender. Isso reduz em 5% o dano recebido.\n\nEm Itens, você também pode usar um kit médico para recuperar 40% da vida de um aliado, ou 50% se for usado pela Médica.\n\nSe alguém cair, ainda há 3 turnos para tentar salvá-lo:\n• Se a Médica usar Estabilizar, o aliado volta imediatamente.\n• Com um kit da mochila, a contagem para e o aliado só se levanta ao final da batalha.\n\nVocê pode fugir das lutas comuns consumindo 5 de oxigênio, mas contra chefes não há como escapar.'},
  explorarInicial:{titulo:'🔎 Explore para sobreviver',
@@ -3670,7 +3683,7 @@ function encerrarBatalha(motivo){
    na exploração, mas ele não é obrigatório nos círculos e
    desmaiado não entra na batalha; 3 ativos caídos = game over no autosave
    pré-batalha. Médica ativa: Estabilizar levanta o caído NA HORA
-   com 60% HP, consumindo 1 kit da mão dela. Sem Médica ativa, caído só volta no fim da luta
+   com 60% HP, consumindo 1 kit equipado dela. Sem Médica ativa, caído só volta no fim da luta
    (kit socorro se houver) e a batalha segue com 2.
    Batalha por turnos completa no motor BT (cenário determinístico
    por sala, trio lateral 3D ao vivo, stats exatos, modos/NG+). */
@@ -3723,11 +3736,11 @@ function normalizarKitBio(){
  if((G.inv.bio||0)>0){if(!G.itensAchados)G.itensAchados={};G.itensAchados.bio=true;}}
 function devolverEquipamentoDoMorto(i,estado=G){
  const devolvidos=[];
- if(i===1&&estado.kitsMaoMedica){ /* kits da mão voltam pra mochila */
+ if(i===1&&estado.kitsMaoMedica){ /* kits equipados voltam pra mochila */
   if(!estado.inv)estado.inv={};
   estado.inv.kit=(estado.inv.kit||0)+estado.kitsMaoMedica;
   estado.kitsMaoMedica=0;devolvidos.push('kit');}
- if(i===3&&estado.bioCargas){ /* Bio da mão volta guardado */
+ if(i===3&&estado.bioCargas){ /* Bio equipado volta guardado */
   if(!estado.inv)estado.inv={};
   estado.inv.bio=Math.min(6,(estado.inv.bio||0)+estado.bioCargas);
   estado.bioCargas=0;devolvidos.push('bio');}
@@ -3863,10 +3876,10 @@ function caidoAtivo(){garantirAtivos();return G.ativos.find(i=>hpAtivo(i)<=0);}
 function medicaAtiva(){garantirAtivos();return G.ativos.includes(1)&&hpAtivo(1)>0;}
 function estabilizarDisponivel(){normalizarKitBio();
  const i=caidoAtivo();
- return (G.kitsMaoMedica||0)>0&&medicaAtiva()&&i!=null&&!personagemMorto(i);} /* Estabilizar: kit da mão da Médica, só caído, 60% */
+ return (G.kitsMaoMedica||0)>0&&medicaAtiva()&&i!=null&&!personagemMorto(i);} /* Estabilizar: kit equipado da Médica, só caído, 60% */
 function estabilizarCaido(){
  const i=caidoAtivo();if(i==null||!estabilizarDisponivel())return false;
- G.kitsMaoMedica--; /* consome 1 kit da mão, igual na batalha */
+ G.kitsMaoMedica--; /* consome 1 kit equipado, igual na batalha */
  const hp=Math.ceil(maxHpHeroi(i)*0.6); /* NA HORA, 60% HP do caído */
  setHpHeroi(i,hp);
  setMsg('🩺 '+PERSONAGENS[i].nome+' voltou com '+hp+' ❤.',5);
@@ -4383,7 +4396,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
    if(tipo==='bio'){ /* valida antes de abrir a seleção: sem Bio não há seta nem gasto */
      normalizarKitBio();
      if(heroi!==3){btLog('Só o Cientista usa o Bio.');renderBatalhaMenu();return;}
-     if((G.bioCargas||0)<=0){btLog('Sem Bio na mão. Use Pegar para pegar da mochila.');
+     if((G.bioCargas||0)<=0){btLog('Sem Bio equipado. Use Equipar Bio para repor da mochila.');
        renderBatalhaMenu();return;}}
    const vivos=BT.inimigos.map((e,idx)=>idx).filter(idx=>BT.inimigos[idx].hp>0);
    if(vivos.length===1){BT.alvo=vivos[0];} /* um inimigo só: sem etapa/seta de seleção, executa direto */
@@ -4454,7 +4467,7 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        atualizarHUD();},{gesto:'kit',armaTipo:null});}
    else if(tipo==='cura'){
      if(heroi!==1||(BT.cds[heroi]||0)>BT.rodada){btLog(habilidadeBloqueio(heroi)||'Cura indisponível agora.');renderBatalhaMenu();return;}
-     if(hpAtivo(alvoAliado)<=0){BT.sub='cura';btLog('Para levantar esse aliado agora, use Estabilizar com um kit da mão da Médica.');renderBatalhaMenu();return;}
+     if(hpAtivo(alvoAliado)<=0){BT.sub='cura';btLog('Para levantar esse aliado agora, use Estabilizar com um kit equipado da Médica.');renderBatalhaMenu();return;}
      if(hpAtivo(alvoAliado)>=maxHpHeroi(alvoAliado)){BT.sub='cura';btLog(PERSONAGENS[alvoAliado].nome+' já está com a vida cheia.');renderBatalhaMenu();return;}
      BT.cds[heroi]=BT.rodada+HABILIDADES[1].cd;
      btAnim('cura',900,0.55,()=>{
@@ -4465,14 +4478,14 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        btEfeitoCura(alvoAliado,'cura');
        const pp=btPosHeroi(alvoAliado);btFloat(pp.x,pp.y-120,'✚ +'+cura,'#7dffb8');
        atualizarHUD();},{gesto:'cura',armaTipo:null});}
-   else{ /* Estabilizar: só aliado caído, consome 1 kit da mão da Médica, levanta na hora com 60% */
+   else{ /* Estabilizar: só aliado caído, consome 1 kit equipado da Médica, levanta na hora com 60% */
      normalizarKitBio();
      if(heroi!==1){btLog('Só a Médica estabiliza.');renderBatalhaMenu();return;}
      if(hpAtivo(alvoAliado)>0){btLog('Estabilizar é só para quem caiu.');renderBatalhaMenu();return;}
      if(personagemMorto(alvoAliado)){btLog(PERSONAGENS[alvoAliado].nome+' morreu.');renderBatalhaMenu();return;}
      const cont=contagemCaido(alvoAliado);
      if(cont&&cont.critico){btLog('Tarde demais para estabilizar nesta luta.');renderBatalhaMenu();return;}
-     if((G.kitsMaoMedica||0)<=0){btLog('A Médica está sem kit na mão. Use Pegar para pegar da mochila.');renderBatalhaMenu();return;}
+     if((G.kitsMaoMedica||0)<=0){btLog('A Médica está sem kit equipado. Use Equipar kit para repor da mochila.');renderBatalhaMenu();return;}
      G.kitsMaoMedica--;
      const hp=Math.ceil(maxHpHeroi(alvoAliado)*0.6);
      setHpHeroi(alvoAliado,hp);limparContagemCaido(alvoAliado);
@@ -4484,28 +4497,28 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
      btAnim('cura',900,0.55,null,{gesto:'kit',armaTipo:null});
      atualizarHUD();renderBatalhaMenu();return;}
    atualizarHUD();return;}
- if(tipo==='pegar'){ /* Pegar kit/Bio da mochila: gasta o turno, entra o máximo que der */
+ if(tipo==='pegar'){ /* Equipar kit/Bio da mochila: gasta o turno, entra o máximo que der */
    normalizarKitBio();
    if(heroi===1){
      const uso=Math.min(3-(G.kitsMaoMedica||0),G.inv.kit||0);
-     if(uso<=0){btLog((G.kitsMaoMedica||0)>=3?'A Médica já está com 3 kits na mão.':'Você ficou sem kits na mochila.');renderBatalhaMenu();return;}
+     if(uso<=0){btLog((G.kitsMaoMedica||0)>=3?'A Médica já está com 3 kits equipados.':'Você ficou sem kits na mochila.');renderBatalhaMenu();return;}
      G.inv.kit-=uso;G.kitsMaoMedica=(G.kitsMaoMedica||0)+uso;
-     btAnim('cura',820,0.55,()=>{btLog('🎒 A Médica pegou kit da mochila.');
+     btAnim('cura',820,0.55,()=>{btLog('🎒 A Médica equipou kit da mochila.');
        const pp=btPosHeroi(heroi);btFloat(pp.x,pp.y-150,'🩹 ×'+G.kitsMaoMedica,'#7dffb8');atualizarHUD();},
        {gesto:'recarregar',armaTipo:null});}
    else if(heroi===3){
      const uso=Math.min(3-(G.bioCargas||0),G.inv.bio||0);
-     if(uso<=0){btLog((G.bioCargas||0)>=3?'O Cientista já está com 3 Bio na mão.':'Você ficou sem Bio na mochila.');renderBatalhaMenu();return;}
+     if(uso<=0){btLog((G.bioCargas||0)>=3?'O Cientista já está com 3 Bio equipados.':'Você ficou sem Bio na mochila.');renderBatalhaMenu();return;}
      G.inv.bio-=uso;G.bioCargas=(G.bioCargas||0)+uso;
-     btAnim('cura',820,0.55,()=>{btLog('🎒 O Cientista pegou Bio da mochila.');
+     btAnim('cura',820,0.55,()=>{btLog('🎒 O Cientista equipou Bio da mochila.');
        const pp=btPosHeroi(heroi);btFloat(pp.x,pp.y-150,'💊 ×'+G.bioCargas,'#a8ffc9');atualizarHUD();},
        {gesto:'recarregar',armaTipo:null});}
-   else{btLog('Só a Médica e o Cientista pegam item da mochila na luta.');renderBatalhaMenu();return;}
+   else{btLog('Só a Médica e o Cientista equipam item da mochila na luta.');renderBatalhaMenu();return;}
    atualizarHUD();return;}
  if(tipo==='bio'){ /* Bio: seringa só do Cientista, ignora a defesa (resistente segura metade) */
    normalizarKitBio();
    if(heroi!==3){btLog('Só o Cientista usa o Bio.');renderBatalhaMenu();return;}
-   if((G.bioCargas||0)<=0){btLog('Sem Bio na mão. Use Pegar para pegar da mochila.');renderBatalhaMenu();return;}
+   if((G.bioCargas||0)<=0){btLog('Sem Bio equipado. Use Equipar Bio para repor da mochila.');renderBatalhaMenu();return;}
    if(!alvo)return;
    G.bioCargas--;const idx=BT.alvo;
    btAnim('tiro',760,0.46,()=>{
@@ -4653,18 +4666,25 @@ function mostrarAnalise(e){
  $('analiseEspecial').textContent='A cada 3 turnos ativa '+esp.nome+'.';
  $('analiseModal').style.display='flex';}
 let o2AnimTimer=null;
-function arrancarOxigenio(qtd){ /* O2 pisca em vermelho e reduz contando, sem pular direto */
+function arrancarOxigenio(qtd){ /* só o selo visível sobre a formação:
+   pisca em vermelho e conta do valor anterior até o final, no mesmo
+   tempo do nome da especial (3 s). Sem efeito na linha escondida do HUD. */
  const de=G.o2;G.o2=Math.max(0,G.o2-qtd);const para=G.o2;
- const linha=$('oxygenRow'),valor=$('o2v');
- if(!linha||!valor||de===para){atualizarHUD();return;}
- linha.classList.add('o2Arrancado');
- const t0=performance.now(),dur=1200;
+ const selo=$('flashO2Batalha');
+ atualizarHUD(); /* HUD de exploração sempre com o valor real */
+ if(de===para||!selo)return;
+ const fmt=v=>v.toFixed(1).replace('.',',');
+ selo.textContent='🫧 O₂ '+fmt(de);
+ selo.classList.remove('mostrar');void selo.offsetWidth; /* reinicia o efeito */
+ selo.classList.add('mostrar');
+ const t0=performance.now(),dur=3000,contaAte=2400;
  if(o2AnimTimer)clearInterval(o2AnimTimer);
  o2AnimTimer=setInterval(()=>{
-   const t=Math.min(1,(performance.now()-t0)/dur);
-   valor.textContent=(de+(para-de)*t).toFixed(1).replace('.',',');
-   if(t>=1){clearInterval(o2AnimTimer);o2AnimTimer=null;
-     linha.classList.remove('o2Arrancado');atualizarHUD();}},50);}
+   const passou=performance.now()-t0;
+   const t=Math.min(1,passou/contaAte);
+   selo.textContent='🫧 O₂ '+fmt(de+(para-de)*t);
+   if(passou>=dur){clearInterval(o2AnimTimer);o2AnimTimer=null;
+     selo.classList.remove('mostrar');}},50);}
 function btAcaoInimigo(idx){
  if(!BT)return;
  const vivos=BT.ordem.filter(h=>hpAtivo(h)>0);
@@ -4884,20 +4904,22 @@ function renderBatalhaMenu(){
      g.map(e=>Math.max(0,e.hp)+'/'+e.maxhp).join(' · ')).join(' | ');
  $('btLog').textContent=BT.log.join(' ');
  const box=$('btBotoes');box.innerHTML='';box.scrollLeft=0; /* submenu em uma linha com rolagem lateral */
- const btn=(rotulo,sub,fn,disabled,normal)=>{
+ const btn=(rotulo,sub,fn,disabled,normal,classe)=>{
    const b=document.createElement('button');
-   if(sub&&sub.length>42&&!normal)b.classList.add('btLongo'); /* descrição longa fora das habilidades: botão largo; habilidade sempre largura comum */
+   if(classe)b.classList.add(...classe.split(' '));
+   const subTxt=sub?sub.replace(/<[^>]+>/g,''):'';
+   if(subTxt.length>42&&!normal)b.classList.add('btLongo'); /* descrição longa fora das habilidades: botão largo; habilidade sempre largura comum */
    const corte=rotulo.indexOf(' ');
    const icone=corte>0?rotulo.slice(0,corte):'•';
    const nome=corte>0?rotulo.slice(corte+1):rotulo;
    b.innerHTML='<span class="btIcone" aria-hidden="true">'+icone+'</span>'+
      '<span class="btRotulo">'+nome+'</span>'+(sub?'<small>'+sub+'</small>':'');
-   b.title=nome+(sub?' — '+sub:'');b.setAttribute('aria-label',b.title);
+   b.title=nome+(subTxt?' — '+subTxt:'');b.setAttribute('aria-label',b.title);
    b.disabled=!!disabled;b.onclick=fn;box.appendChild(b);return b;};
  const voltar=()=>btn('↩ Voltar','',()=>{BT.menu='principal';renderBatalhaMenu();});
  if(BT.comemoracao){
    $('btTurno').textContent='🏆 Vitória!';
-   btn('▶ Continuar','Toque para pular a comemoração',pularComemoracaoChefe);
+   btn('▶ Continuar','pular comemoração',pularComemoracaoChefe);
    return;}
  const presoTurno=presoValido();
  if(heroi!=null&&!BT.anim&&!BT.fila.length&&presoTurno&&presoTurno.heroi===heroi){
@@ -4905,8 +4927,8 @@ function renderBatalhaMenu(){
    BT.menu='principal';BT.sub=null;BT.escolhendoAlvo=null;
    const comMachado=temMachado(heroi);
    btn('🪓 Soltar '+PERSONAGENS[heroi].apelido,
-     comMachado?'🪢 cortar '+(presoTurno.tipo==='cola'?'a cola':'o agarrão')+' e se liberar'
-       :'🪢 Preso e sem machado: não consegue se soltar e perde a vez.',
+     comMachado?'cortar '+(presoTurno.tipo==='cola'?'a cola':'o agarrão')
+       :'sem machado · perde a vez',
      ()=>acaoHeroi('cortarPreso'));
    return;}
  if(BT.escolhendoAlvo){ /* ação escolhida: só alvo + cancelar */
@@ -4916,7 +4938,7 @@ function renderBatalhaMenu(){
      btn('💊 Confirmar Bio',alvo?alvo.nome:'',()=>acaoHeroi('bio',null,true),!alvo);
    if(ea.tipo==='habilidade'&&heroi===3) /* Analisar igual ao Bio: trocar só move a seta; confirmar analisa */
      btn('🔬 Confirmar Analisar',alvo?alvo.nome:'',()=>acaoHeroi('habilidade',null,true),!alvo);
-   btn('✖ Cancelar','Nenhum turno será gasto.',cancelarEscolhaAlvo);
+   btn('✖ Cancelar','sem gastar turno',cancelarEscolhaAlvo);
    return;}
  if(BT.sub){ /* escolher aliado alvo de kit/cura/estabilizar */
    const tipo=BT.sub;
@@ -4925,14 +4947,20 @@ function renderBatalhaMenu(){
      const ok=!personagemMorto(i)&&(tipo==='kit'?!marcado&&hpAtivo(i)<maxHpHeroi(i)
      :tipo==='estabilizar'?caido&&!(contagemCaido(i)&&contagemCaido(i).critico)
      :tipo==='cura'?!caido&&hpAtivo(i)<maxHpHeroi(i):!caido);
-     btn((caido?(marcado?'🩹 ':rotuloContagemCaido(i)+' '):'❤️ ')+PERSONAGENS[i].apelido+' · '+PERSONAGENS[i].classe,
-       Math.max(0,Math.ceil(hpAtivo(i)))+'/'+maxHpHeroi(i)+
+     const vidaAtual=Math.max(0,Math.ceil(hpAtivo(i))),vidaMax=maxHpHeroi(i);
+     const pctVida=vidaMax>0?100*hpAtivo(i)/vidaMax:0;
+     const classeVida=(tipo==='cura'||tipo==='kit')
+       ?'btAliadoVida '+(pctVida>70?'btVidaVerde':pctVida>35?'btVidaAmarela':'btVidaVermelha'):null;
+     const coracao=pctVida>70?'💚':pctVida>35?'💛':'❤️';
+     const vidaTxt=classeVida?'<span class="btVidaNum">'+vidaAtual+'/'+vidaMax+'</span>':vidaAtual+'/'+vidaMax;
+     btn((caido?(marcado?'🩹 ':rotuloContagemCaido(i)+' '):coracao+' ')+PERSONAGENS[i].apelido+' · '+PERSONAGENS[i].classe,
+       vidaTxt+
        (caido?(marcado?' · levanta no fim da luta'
          :personagemMorto(i)?' · morreu':tipo==='estabilizar'?' · levanta agora com 60%':tipo==='kit'?' · levanta no fim da luta'
          :contagemCaido(i)&&contagemCaido(i).critico?' · estado crítico'
          :' · restam '+(contagemCaido(i)?contagemCaido(i).restam:3)+' turnos')
        :(tipo==='cura'&&hpAtivo(i)>=maxHpHeroi(i)?' · vida cheia':'')),
-       ()=>acaoHeroi(tipo,i),!ok);}
+       ()=>acaoHeroi(tipo,i),!ok,false,classeVida);}
    btn('↩ Voltar','',()=>{BT.menu=tipo==='kit'?'itens':'acao';
      BT.sub=null;renderBatalhaMenu();});
    return;}
@@ -4955,29 +4983,29 @@ function renderBatalhaMenu(){
    btn('✨ '+hab.nome,bloqueioHab||hab.desc,
      ()=>acaoHeroi('habilidade'),!!bloqueioHab,true); /* habilidade sempre na largura comum */
    normalizarKitBio();
-   if(heroi===1){ /* Médica: Estabilizar só caído, kit da mão; Pegar repõe da mochila */
+   if(heroi===1){ /* Médica: Estabilizar só caído, kit equipado; Equipar repõe da mochila */
      const temCaido=BT.ordem.some(i=>hpAtivo(i)<=0&&!personagemMorto(i)&&!(contagemCaido(i)&&contagemCaido(i).critico));
-     btn('🩺 Estabilizar','kit na mão ×'+(G.kitsMaoMedica||0)+' · levanta quem caiu com 60%',
+     btn('🩺 Estabilizar','kit equipado ×'+(G.kitsMaoMedica||0)+' · levanta quem caiu com 60%',
        ()=>acaoHeroi('estabilizar'),(G.kitsMaoMedica||0)<=0||!temCaido);
-     btn('🎒 Pegar kit','mochila ×'+(G.inv.kit||0)+' · perde o turno',
+     btn('🎒 Equipar kit','mochila ×'+(G.inv.kit||0)+' · perde o turno',
        ()=>acaoHeroi('pegar'),(G.kitsMaoMedica||0)>=3||(G.inv.kit||0)<=0);}
-   if(heroi===3){ /* Cientista: Bio na mão e Pegar da mochila */
-     btn('💊 Bio','na mão ×'+(G.bioCargas||0)+' · seringa do Cientista',
+   if(heroi===3){ /* Cientista: Bio equipado e Equipar da mochila */
+     btn('💊 Bio','equipado ×'+(G.bioCargas||0),
        ()=>acaoHeroi('bio'),(G.bioCargas||0)<=0);
-     btn('🎒 Pegar Bio','mochila ×'+(G.inv.bio||0)+' · perde o turno',
+     btn('🎒 Equipar Bio','mochila ×'+(G.inv.bio||0)+' · perde o turno',
        ()=>acaoHeroi('pegar'),(G.bioCargas||0)>=3||(G.inv.bio||0)<=0);}
    const presoMenu=presoValido();
    if(presoMenu&&temMachadoHeroi)btn('🪓 Soltar '+PERSONAGENS[presoMenu.heroi].apelido,
-     '🪢 preso · cortar '+(presoMenu.tipo==='cola'?'a cola':'o agarrão'),()=>acaoHeroi('cortarPreso'));
+     'cortar '+(presoMenu.tipo==='cola'?'a cola':'o agarrão'),()=>acaoHeroi('cortarPreso'));
    if(temRifle){
      btn('🔄 Recarregar','munição ×'+(G.inv.pente||0)+' · perde o turno',
        ()=>acaoHeroi('recarregar'),(G.inv.pente||0)<=0||tirosRifleHeroi(heroi)>=6);}
-   if(temGranada)btn('💣 Granada','×'+(G.inv.granada||0)+' · atinge o alvo e quem estiver ao lado',()=>acaoHeroi('granada'));
+   if(temGranada)btn('💣 Granada','×'+(G.inv.granada||0)+' · alvo e quem estiver ao lado',()=>acaoHeroi('granada'));
    if(!primaria&&!temGranada)
-     btn('Sem arma carregada','Equipe uma pela mochila.',()=>{},true);
+     btn('Sem arma carregada','equipe na mochila',()=>{},true);
    voltar();return;}
  if(BT.menu==='itens'){
-   btn('🩹 Kit médico','×'+(G.inv.kit||0)+' · recupera '+(heroi===1?'50':'40')+'% da vida',
+   btn('🩹 Kit médico','×'+(G.inv.kit||0)+' · recupera '+(heroi===1?'50':'40')+'%',
      ()=>acaoHeroi('kit'),!temKit);
    voltar();return;}
  BT.menu='principal';
@@ -6474,8 +6502,8 @@ const ITEMS=[
  {id:'machado',icon:'🪓',nome:'Machado de bombeiro',desc:'Arma para combate de perto. Também serve para cortar tentáculos e soltar aliados presos pela cola.'},
  {id:'traje',icon:'🧑‍🚀',nome:'Traje espacial (único)',desc:'Pode ser equipado ou retirado pelo ícone Traje. Precisa estar carregado para entrar no zero-G.'},
  {id:'bateria',icon:'🔋',nome:'Bateria do traje',desc:'Use pela mochila para recarregar o traje espacial.'},
- {id:'kit',icon:'🩹',nome:'Kit socorro',desc:'Recupera a vida de um aliado. Pode ser usado pela mochila ou durante a batalha. A Médica leva até 3 na mão para estabilizar quem caiu.'},
- {id:'bio',icon:'💊',nome:'Bio',desc:'Comprimido verde do Cientista. Só ele usa, como uma seringa no inimigo. Leva até 3 na mão e guarda até 6 na mochila.'},
+ {id:'kit',icon:'🩹',nome:'Kit socorro',desc:'Recupera a vida de um aliado. Pode ser usado pela mochila ou durante a batalha. A Médica equipa até 3 para estabilizar quem caiu.'},
+ {id:'bio',icon:'💊',nome:'Bio',desc:'Comprimido verde do Cientista. Só ele usa, como uma seringa no inimigo. Equipa até 3 e guarda até 6 na mochila.'},
  {id:'granada',icon:'💣',nome:'Granada',desc:'Explode no alvo e também atinge quem estiver ao lado.'},
  {id:'pente',icon:'🧰',nome:'Munição de rifle',desc:'Toque para carregar o rifle.'},
  {id:'amostra',icon:'🧪',nome:'Amostra alienígena',desc:'Cai das criaturas nas batalhas. Na caixa de luvas, vira Bio ou oxigênio.'},
@@ -6574,7 +6602,7 @@ function atualizarHUD(){
   /* HUD oficial do jogo completo: sem barras, só números; carregador e
      reserva separados pela palavra "reserva"; linha só aparece quando
      o sistema existe (laser na mochila, cartão, traje vestido). */
-  if(!(typeof o2AnimTimer!=='undefined'&&o2AnimTimer))$('o2v').textContent=Math.max(0,G.o2).toFixed(1).replace('.',','); /* contagem do O2 arrancado manda no número até terminar */
+  $('o2v').textContent=Math.max(0,G.o2).toFixed(1).replace('.',',');
   garantirAtivos();
   /* exploração mostra líder + trio escolhido; batalha mostra só
      quem entrou nos círculos */
@@ -15225,7 +15253,7 @@ function atualizarInteragir(){
    btn.textContent='✋ Recrutar '+aliadoPerto.nome;btn.title='Recrutar '+aliadoPerto.nome;
    btn.style.setProperty('--prog','0%');}
   return;}
- if(estabilizarDisponivel()){ /* Médica ativa levanta caído NA HORA 60%, com kit da mão */
+ if(estabilizarDisponivel()){ /* Médica ativa levanta caído NA HORA 60%, com kit equipado */
   btn.style.display='block';btn.disabled=false;
   const est='estabilizar-'+caidoAtivo();
   if(btn.dataset.estado!==est){btn.dataset.estado=est;btn.className='primary';
@@ -16018,8 +16046,8 @@ const INV_DESC_CURTA={
  machado:'Arma para combate de perto. Também serve para cortar tentáculos e soltar aliados presos pela cola.',
  traje:'Pode ser equipado ou retirado pelo ícone Traje. Precisa estar carregado para entrar no zero-G.',
  bateria:'Use pela mochila para recarregar o traje espacial.',
- kit:'Recupera a vida de um aliado. Pode ser usado pela mochila ou durante a batalha. A Médica leva até 3 na mão para estabilizar quem caiu.',
- bio:'Comprimido verde do Cientista. Só ele usa, como uma seringa no inimigo. Leva até 3 na mão e guarda até 6 na mochila.',
+ kit:'Recupera a vida de um aliado. Pode ser usado pela mochila ou durante a batalha. A Médica equipa até 3 para estabilizar quem caiu.',
+ bio:'Comprimido verde do Cientista. Só ele usa, como uma seringa no inimigo. Equipa até 3 e guarda até 6 na mochila.',
  granada:'Explode no alvo e também atinge quem estiver ao lado.',
  pente:'Toque para carregar o rifle.',
  amostra:'Cai das criaturas nas batalhas. Na caixa de luvas, vira Bio ou oxigênio.',
@@ -16066,7 +16094,7 @@ function renderMochila(){
      rouba de outro; com sobrando, ícone equipa direto nela.
      Médica (1) e Cientista (3) não equipam rifle, então a
      secundária deles seria sempre vazia: sem essa linha, fica
-     só a primária e a linha de kits/Bio na mão. */
+     só a primária e a linha de kits/Bio equipados. */
   const secundaria=armaSecundaria(sel);
   normalizarKitBio();
   const linhaSlot=(tipo,rotulo)=>{
@@ -16086,14 +16114,14 @@ function renderMochila(){
     ${sel===G.personagem?'<small>🧭 líder</small>':
       `<button id="invTornarLider" ${hpAtivo(sel)<=0?'disabled':''}>Tornar líder</button>`}</div>
     ${linhaSlot(atual,'primária')}${sel===1||sel===3?'':linhaSlot(secundaria,'secundária')}
-    ${sel===1?`<div class="linha"><div class="txt">🩹 <b>Kits na mão</b> · ${G.kitsMaoMedica||0}/3
+    ${sel===1?`<div class="linha"><div class="txt">🩹 <b>Kits equipados</b> · ${G.kitsMaoMedica||0}/3
       <small>Estabilizar levanta quem caiu com 60% · mochila ×${G.inv.kit||0}</small></div>
-      <button data-kit-mao="-1" ${(G.kitsMaoMedica||0)<=0?'disabled':''} aria-label="Guardar um kit">−</button>
-      <button data-kit-mao="1" ${(G.kitsMaoMedica||0)>=3||(G.inv.kit||0)<=0?'disabled':''} aria-label="Pegar um kit">+</button></div>`:''}
-    ${sel===3?`<div class="linha"><div class="txt">💊 <b>Bio na mão</b> · ${G.bioCargas||0}/3
-      <small>Seringa do Cientista · mochila ×${G.inv.bio||0}/6</small></div>
-      <button data-bio-mao="-1" ${(G.bioCargas||0)<=0?'disabled':''} aria-label="Guardar um Bio">−</button>
-      <button data-bio-mao="1" ${(G.bioCargas||0)>=3||(G.inv.bio||0)<=0?'disabled':''} aria-label="Pegar um Bio">+</button></div>`:''}`;
+      <button data-kit-mao="-1" ${(G.kitsMaoMedica||0)<=0?'disabled':''} aria-label="Desequipar um kit">−</button>
+      <button data-kit-mao="1" ${(G.kitsMaoMedica||0)>=3||(G.inv.kit||0)<=0?'disabled':''} aria-label="Equipar um kit">+</button></div>`:''}
+    ${sel===3?`<div class="linha"><div class="txt">💊 <b>Bio equipado</b> · ${G.bioCargas||0}/3
+      <small>mochila ×${G.inv.bio||0}/6</small></div>
+      <button data-bio-mao="-1" ${(G.bioCargas||0)<=0?'disabled':''} aria-label="Desequipar um Bio">−</button>
+      <button data-bio-mao="1" ${(G.bioCargas||0)>=3||(G.inv.bio||0)<=0?'disabled':''} aria-label="Equipar um Bio">+</button></div>`:''}`;
   const btnLider=$('invTornarLider');
   if(btnLider)btnLider.onclick=()=>{if(trocarLider(sel))renderMochila();};
   document.querySelectorAll('#invEquipado [data-kit-mao]').forEach(b=>b.onclick=()=>{
@@ -16158,8 +16186,8 @@ function renderMochila(){
     ativo=sel!==1&&sel!==3&&(!!idR||!!candidato);}
   else if(it.id==='bio'){
     rotulo=sel!==3?'Só o Cientista usa o Bio.'
-      :(G.bioCargas||0)>=3?'Bio na mão já está cheio (3/3).'
-      :'Pegar Bio para a mão do Cientista';
+      :(G.bioCargas||0)>=3?'Bio equipado já está no limite (3/3).'
+      :'Equipar Bio no Cientista';
     ativo=sel===3&&(G.bioCargas||0)<3&&(G.inv.bio||0)>0;}
   else if(it.id==='bateria'){rotulo='Usar bateria no traje +50%';
     ativo=(G.inv.bateria||0)>0&&G.trajePego&&G.bateriaTraje<100;}
@@ -16198,7 +16226,7 @@ $('invAcao').onclick=()=>{
   else if(id==='bio'&&sel===3){normalizarKitBio();
     const uso=Math.min(3-(G.bioCargas||0),G.inv.bio||0);
     if(uso>0){G.inv.bio-=uso;G.bioCargas=(G.bioCargas||0)+uso;
-      setMsg('💊 Bio na mão do Cientista: '+G.bioCargas+'/3.');}}
+      setMsg('💊 Bio equipado no Cientista: '+G.bioCargas+'/3.');}}
   else if(id==='kit'&&(G.inv.kit||0)>0&&hpAtivo(sel)<maxHpHeroi(sel)){
     const estavaCaido=hpAtivo(sel)<=0;
     const pct=!estavaCaido&&sel===1?0.5:0.4;
@@ -16313,7 +16341,7 @@ function renderHistoria(){
    3 amostras ou 3 fibras = +3 de oxigênio. Nada aqui entra na
    roleta de loot nem marca vasculhado. */
 const RECEITAS_CRAFT=[
- {id:'kit',icone:'🩹',nome:'Kit socorro',custo:{fibra:2},desc:'Vai para a mochila. A Médica leva até 3 na mão para estabilizar quem caiu.'},
+ {id:'kit',icone:'🩹',nome:'Kit socorro',custo:{fibra:2},desc:'Vai para a mochila. A Médica equipa até 3 para estabilizar quem caiu.'},
  {id:'bio',icone:'💊',nome:'Bio',custo:{amostra:1},desc:'Comprimido verde do Cientista. Vai guardado para a mochila, até 6.'},
  {id:'o2Amostra',icone:'🫧',nome:'Oxigênio +3',custo:{amostra:3},desc:'Troca de emergência: queima o material que sobrou por um respiro.'},
  {id:'o2Fibra',icone:'🫧',nome:'Oxigênio +3',custo:{fibra:3},desc:'Troca de emergência: queima o material que sobrou por um respiro.'}];
@@ -16580,7 +16608,7 @@ cv.addEventListener('pointerdown',e=>{
     if(melhorAliado!=null&&distAliado<95){
       const tipo=BT.sub,caido=hpAtivo(melhorAliado)<=0;
       if(tipo==='cura'&&caido){
-        btLog('Para levantar esse aliado agora, use Estabilizar com um kit da mão da Médica.');
+        btLog('Para levantar esse aliado agora, use Estabilizar com um kit equipado da Médica.');
         renderBatalhaMenu();return;}
       BT.alvoAliado=melhorAliado;acaoHeroi(tipo,melhorAliado);return;}
     return;}
