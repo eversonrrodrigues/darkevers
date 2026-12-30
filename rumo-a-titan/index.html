@@ -568,12 +568,14 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 </div></div>
 
 <div class="modal" id="atualizacao"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="atualizacaoTitulo">
-<h2 id="atualizacaoTitulo">✨ O que mudou · V1.7</h2>
+<h2 id="atualizacaoTitulo">✨ O que mudou · V1.8</h2>
 <div class="sub2">Algumas mecânicas mudaram nesta atualização:</div>
 <ul id="atualizacaoLista">
-<li>💀 <b>Morte permanente</b> opcional para campanha nova.</li>
-<li>🩹 A <b>Médica</b> não equipa rifle e ganhou <b>Estabilizar</b>.</li>
-<li>💊 O <b>Cientista</b> não equipa rifle: equipa o <b>Bio</b> como arma biológica, e o <b>Analisar</b> mostra a fraqueza e a especial do monstro.</li>
+<li>⚔ O tutorial da primeira batalha ficou mais curto, em três partes.</li>
+<li>🩹 O item de cura agora se chama <b>kit médico</b> em todo o jogo.</li>
+<li>🚪 A porta abre ao chegar perto; clique na parte preta para atravessar.</li>
+<li>🛡 <b>Defender</b> reduz em 50% o dano recebido naquela rodada.</li>
+<li>👹 Se perder para um chefe, você volta para a entrada da sala e ele continua lá para lutar de novo.</li>
 </ul>
 <p id="atualizacaoNota">Este resumo fica guardado na engrenagem ⚙️, em Configurações.</p>
 <button id="atualizacaoOk">Entendi, continuar</button>
@@ -609,7 +611,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 
 <div class="modal" id="config"><div class="sheet">
 <button class="fechar">✕</button><h2>⚙️ Configurações</h2>
-<div id="configVersao" style="text-align:center;font-weight:700;margin:-4px 0 12px">Rumo a Titan · Versão V1.7</div>
+<div id="configVersao" style="text-align:center;font-weight:700;margin:-4px 0 12px">Rumo a Titan · Versão V1.8</div>
 <div class="audioCfg" aria-label="Volume">
 <label for="volEfeitos"><span>🔊 Efeitos e ambiente da nave</span><b id="volEfeitosV">80%</b></label>
 <input type="range" id="volEfeitos" min="0" max="100" step="1" value="80">
@@ -648,7 +650,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 Concepção, direção e design: Darkevers<br>
 Gratuito, sem propagandas. Compartilhe mantendo os créditos.<br>
 © 2026 Darkevers · Feito com ajuda de IA.<br>
-Rumo a Titan · V1.7<br><br>
+Rumo a Titan · V1.8<br><br>
 📝 <b>Resumo da edição</b>
 <ul class="resumoEdicao">
 <li>Oxigênio cai mais rápido e as emboscadas acontecem com mais frequência.</li>
@@ -671,6 +673,10 @@ Rumo a Titan · V1.7<br><br>
 <li>A Médica não equipa rifle, leva kits médicos equipados e estabiliza quem caiu; o Cientista não equipa rifle, usa o Bio como arma biológica e analisa a fraqueza dos monstros.</li>
 <li>A habilidade especial do monstro aparece na tela antes do golpe; se ela arrancar oxigênio, o número do O₂ pisca em vermelho e desce contando.</li>
 <li>Kit médico custa 2 fibras e Bio custa 1 amostra na caixa de luvas; materiais e Bio também podem cair no fim das batalhas.</li>
+<li>Defender reduz em 50% o dano recebido naquela rodada.</li>
+<li>Tutorial da primeira batalha mais curto e kit médico com o mesmo nome em todo o jogo.</li>
+<li>A porta abre ao chegar perto; clique na parte preta para atravessar.</li>
+<li>Perder para um chefe devolve você para a entrada da sala, com o chefe presente para lutar de novo e pegar o prêmio.</li>
 <li>Ao abrir o jogo depois de atualizar, uma tela curta mostra o que mudou, uma vez só por versão. O resumo completo fica aqui, na engrenagem.</li>
 </ul>
 </div>
@@ -3240,7 +3246,7 @@ function fecharTutorial(){
    começa do zero nesta versão não vê — a abertura e os tutoriais
    já ensinam o jogo como ele é. O resumo completo fica na
    engrenagem. Só marca como vista ao tocar em Entendi. */
-const VERSAO_JOGO='V1.7',CHAVE_ATUALIZACAO_VISTA='rumo_a_titan_atualizacao_vista';
+const VERSAO_JOGO='V1.8',CHAVE_ATUALIZACAO_VISTA='rumo_a_titan_atualizacao_vista';
 function marcarAtualizacaoVista(){
   try{localStorage.setItem(CHAVE_ATUALIZACAO_VISTA,VERSAO_JOGO);}catch(e){}}
 function mostrarTelaAtualizacao(){
@@ -3487,7 +3493,7 @@ function iniciarBatalha(){
  /* snapshot na exploração, antes da preparação: emboscada já
     gravou antes do sorteio; chefe/guardião/comum grava aqui, ao
     encostar. Daqui pra frente, preparação não salva nada. */
- if(!snapshotGatilhoCapturado)
+ if(!snapshotGatilhoCapturado||criatura.chefe||criatura.guardiao)
    gravarSnapshotExploracaoPreBatalha((criatura.chefe||criatura.guardiao)?'chefe':'comum');
  snapshotGatilhoCapturado=false;
  preparacaoBatalhaAberta=true;
@@ -3952,8 +3958,49 @@ function premioChefe(id){
  else if(id==='motor')setMsg('⚙ O monstro foi derrotado! O computador está brilhando. Vá conferir!',7);
  else if(id==='metamorfo')setMsg('👹 O Xeno foi derrotado! O caminho para Titã está livre.',6);
  atualizarHUD();}
+/* Chefe/guardião só some depois da vitória com o prêmio entregue.
+   Derrota, fuga, game over, fechar/recarregar ou voltar pelo load
+   nunca marcam chefe como derrotado: ao voltar à sala ele precisa
+   estar presente para lutar de novo e entregar o cartão/prêmio.
+   Se um save antigo ficou com o guardião marcado como derrotado
+   sem o cartão ter caído nem estar na mochila, isso é estado
+   quebrado que tranca o jogo: desfaz a marca e o chefe volta. */
+function criaturaChefeDaSala(id){
+  const guardiaoSala=Object.entries(GUARDIOES_CARTAO).find(([n,g])=>g.sala===id);
+  if(guardiaoSala){
+    const [nome,g]=guardiaoSala;
+    if(G.guardioesDerrotados&&G.guardioesDerrotados[nome]&&
+       !(G.cartoesDropados&&G.cartoesDropados[nome])&&
+       !(G.cartoes&&G.cartoes[nome])){
+      delete G.guardioesDerrotados[nome];
+      if(G.chefesDerrotados&&g.chefeId)delete G.chefesDerrotados[g.chefeId];
+      if(nome==='vermelho')G.chefeGaragemDerrotado=false;}
+    if(G.guardioesDerrotados&&G.guardioesDerrotados[nome])return null;
+    return{x:g.x,z:g.z,hp:g.hp,maxhp:g.hp,tipo:g.tipo,guardiao:nome,
+      dano:g.dano,escala:g.escala,chefe:!!g.chefeId,chefeId:g.chefeId||null,
+      fixoParede:!!g.fixoParede,flash:0,
+      tx:g.x+(g.fixoParede?0:0.7),tz:g.z+(g.fixoParede?0:0.3),atkCd:0};}
+  const chefeSala=Object.entries(CHEFES).find(([cid,c])=>c.sala===id);
+  if(!chefeSala)return null;
+  const [cid,c]=chefeSala;
+  if(cid==='metamorfo'&&!G.motorReligado)return null; /* Xeno só depois do motor */
+  if(G.chefesDerrotados&&G.chefesDerrotados[cid]&&
+     !(cid==='cultivo'&&!G.bio))return null; /* cultivo sem Bio: prêmio não entregue, volta */
+  if(cid==='garagem'&&G.chefeGaragemDerrotado&&
+     ((G.cartoesDropados&&G.cartoesDropados.vermelho)||(G.cartoes&&G.cartoes.vermelho)))return null;
+  return{x:c.x,z:c.z,hp:c.hp,maxhp:c.hp,tipo:c.tipo,dano:c.golpe,
+    escala:c.escala,chefe:true,chefeId:cid,flash:0,tx:c.x,tz:c.z,atkCd:0,
+    xenoFase:0,xenoYaw:-Math.PI/2,xenoMovendo:false};}
+function garantirChefePresenteNaSala(id){
+  if(criatura&&criaturaDesignadaNaSala(criatura,id))return criatura;
+  const c=criaturaChefeDaSala(id);
+  if(c)criatura=c;
+  return criatura;}
 function restaurarPreBatalha(){
-  if(gameOverAtivo||!preBatalha)return false; /* retorno só depois do botão Continuar */
+  if(gameOverAtivo)return false; /* retorno só depois do botão Continuar */
+  if(!preBatalha){try{const snapSalvo=JSON.parse(localStorage.getItem(CHAVE_PRE_BATALHA)||'null');
+    if(snapSalvo&&snapSalvo.G&&AMBIENTES[snapSalvo.ambiente])preBatalha=snapSalvo;}catch(e){}}
+  if(!preBatalha)return false;
   const snap=JSON.parse(JSON.stringify(preBatalha));
   const mortosAntes={...(G.mortos||{})},permanenteAntes=!!G.mortePermanente;
   for(const k of Object.keys(G))delete G[k];
@@ -3964,6 +4011,7 @@ function restaurarPreBatalha(){
   aplicarAmbiente(snap.ambiente);
   criatura=snap.criatura&&(snap.criatura.chefe||snap.criatura.guardiao)?{...snap.criatura,chefeId:snap.criatura.chefeId||null,flash:0,tx:snap.criatura.x+0.6,tz:snap.criatura.z+0.2,atkCd:1.3}:null; /* emboscada/comum não volta: exploração livre pra reorganizar */
   if(criatura&&!criaturaDesignadaNaSala(criatura,snap.ambiente))criatura=null; /* snapshot antigo não ressuscita monstro deslocado */
+  garantirChefePresenteNaSala(snap.ambiente); /* derrota não some com o chefe: ele continua na sala */
   /* retorno é a entrada/respawn da sala, nunca o ponto do gatilho:
      repetir andar/morrer não avança o ponto de retorno. Snapshot
      antigo sem respawn cai no padrão seguro do ambiente. */
@@ -4455,10 +4503,10 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
      btLog(PERSONAGENS[preso.heroi].nome+' se soltou. Já dá para fugir.');
      const pp=btPosHeroi(preso.heroi);btFloat(pp.x,pp.y-120,'✂ solto','#7dffb8');},
      {armaTipo:'machado'});aplicarEquip();atualizarHUD();return;}
- if(tipo==='defender'){ /* postura de guarda: −5% no dano tomado
+ if(tipo==='defender'){ /* postura de guarda: −50% no dano tomado
     na fase inimiga seguinte; expira no fim dela (btFimFaseInimigos) */
    BT.defendendo[heroi]=BT.rodada;
-   btLog(nome+' se defendeu: leva 5% menos dano até o próximo ataque inimigo.');
+   btLog(nome+' se defendeu: leva 50% menos dano até o próximo ataque inimigo.');
    btAnim('defender',750,0.45,null,{});atualizarHUD();return;}
  if(tipo==='kit'||tipo==='cura'||tipo==='estabilizar'){
    if(alvoAliado==null){BT.sub=tipo;BT.alvoAliado=btAliadoPadrao(tipo);btLog('▼ Escolha um aliado.');renderBatalhaMenu();return;}
@@ -4650,13 +4698,14 @@ function danoHeroiBatalha(i,bruto,fonte,tipoInimigo,podeAgarrar){
  const brutoFinal=Math.max(1,bruto-defHeroi(i)-(BT&&BT.trajeProtege?3:0));
  const defendendo=!!(BT&&BT.defendendo&&BT.defendendo[i]!=null);
  const evasao=!!(BT&&BT.rodada<=BT.evasaoAte);
- const dano=Math.max(1,Math.floor(brutoFinal*(defendendo?0.95:1)*(evasao?0.70:1))); /* Defender −5%; manobra da Piloto −30% */
+ const dano=Math.max(1,Math.floor(brutoFinal*(defendendo?0.50:1)*(evasao?0.70:1))); /* Defender −50%; Trajetória da Piloto −30% */
  setHpHeroi(i,hpAtivo(i)-dano);if(typeof somBatalha==='function')somBatalha('danoHeroi');
  const p=btPosHeroi(i);btFloat(p.x,p.y-120,'−'+dano,'#ff8a9a');
  const emArea=!!(BT.anim&&BT.anim.area);
  btParticulas(p.x+14,p.y-82,'#ff9aa8',emArea?14:9,emArea?1.15:0.9);
  if(!emArea)btFlashImpacto(p.x+14,p.y-82,'#ff8a9a',76,0.65);
- btLog(fonte+': −'+dano+((defendendo||evasao)&&dano<brutoFinal?' ('+(evasao?'🧭 evasão −30%':'🛡 −5%')+' de '+brutoFinal+')':'')
+ const reducoes=[defendendo?'🛡 Defender −50%':null,evasao?'🧭 Trajetória −30%':null].filter(Boolean).join(' e ');
+ btLog(fonte+': −'+dano+(reducoes&&dano<brutoFinal?' ('+reducoes+' de '+brutoFinal+')':'')
    +' em '+PERSONAGENS[i].nome+' ('+Math.max(0,Math.ceil(hpAtivo(i)))+'/'+maxHpHeroi(i)+').');
  if(hpAtivo(i)<=0){btLog('💀 '+PERSONAGENS[i].nome+' caiu!');registrarCaido(i);if(BT&&BT.preso&&BT.preso.heroi===i)BT.preso=null;}
  /* agarrão/cola SÓ no especial (a cada 3 rodadas), nunca no golpe
@@ -4891,6 +4940,7 @@ function finalizarVitoriaBatalha(){
    trocarAmbiente('cabine',2.6,0,-Math.PI/2);
    if(!iniciarCenaFinal(false))abrirFinal(false);}}}
 function fugaBatalha(){
+ if(BT&&(BT.chefeId||BT.guardiao)){btLog('🚫 Não há como escapar desta luta.');renderBatalhaMenu();return false;}
  fecharTurnosBatalha();criatura=null;atkAnim=null;
  btGracaAte=performance.now()+3500;
  encerrarBatalha('fuga');
@@ -4908,10 +4958,22 @@ function derrotaBatalha(){
  mostrarGameOver('Toda a equipe caiu. A nave continua à deriva, sem ninguém para pilotá-la.',
   ()=>{
    if(!restaurarPreBatalha()){
+     /* sem snapshot utilizável: volta à entrada da sala da luta,
+        com o chefe presente — nunca andando pelo cenário com
+        todos caídos e nunca sem o chefe para lutar de novo */
      garantirAtivos();
      for(const i of new Set([G.personagem,...G.ativos]))setHpHeroi(i,maxHpHeroi(i));
-     aplicarAmbiente('dormitorio');player.x=0;player.z=0.4;
-     setMsg('💀 Você acordou no dormitório, com a vida cheia.',6);}
+     const salaLuta=ambienteAtual,respawn=respawnPadraoAmbiente(salaLuta);
+     aplicarAmbiente(salaLuta);garantirChefePresenteNaSala(salaLuta);
+     player.x=respawn.x;player.z=respawn.z;player.yaw=respawn.yaw;
+     player.speed=0;player.vx=0;player.vz=0;
+     entradaAmbienteAtual={...respawn};G.respawnAmbiente={...respawn};
+     cameraTarget.x=clamp(player.x,-HALF_X+0.7,HALF_X-0.7);
+     cameraTarget.z=clamp(player.z,-HALF_Z+0.7,HALF_Z-0.7);
+     btGracaAte=performance.now()+3500;resetarEmboscada();EMBOSCADA.trégua=15;
+     emboscadaGracaAte=performance.now()+3000;
+     autosavePosBatalhaBloqueado=false;salvar(true);
+     setMsg('💾 Você voltou para a entrada de '+AMBIENTES[salaLuta].nome+'. Dá tempo de se reorganizar.',6);}
    atualizarHUD();});
  atualizarHUD();}
 function renderBatalhaMenu(){
@@ -5045,7 +5107,7 @@ function renderBatalhaMenu(){
    ()=>{BT.menu='acao';renderBatalhaMenu();});
  btn('🎒 Itens',temKit?'🩹 kit médico ×'+(G.inv.kit||0):'sem kit médico',
    ()=>{BT.menu='itens';renderBatalhaMenu();});
- btn('🛡 Defender','reduz em 5% o dano recebido',()=>acaoHeroi('defender'));
+ btn('🛡 Defender','reduz em 50% o dano recebido',()=>acaoHeroi('defender'));
  if(BT.comum){
    const presoFuga=presoValido();
    btn(presoFuga?'🔒 Fugir':'🏃 Fugir',
@@ -6543,7 +6605,7 @@ const ITEMS=[
 ];
 let modalAberto=null,itemSel='machado',criatura=null,metaScare=null,pickups=[],floaters=[];
 let efeitoCuraExploracaoAte=0; /* halo verde do kit usado na mochila */
-let destinoToque=null,cliqueObjetoId=null; /* movimento: toque no chão; joystick só no zero-G */
+let destinoToque=null,cliqueObjetoId=null,filaCliquePorta=null; /* movimento: toque no chão; joystick só no zero-G */
 let atkAnim=null,doorAmt=0,msgTimer=0,noBanheiro=false,avisoCd=0,avisoTrajeCd=0;
 /* controle zero-G só com traje equipado: sem traje não há thrust,
    frenagem nem Piloto firme — só deriva na inércia girando */
@@ -13127,7 +13189,7 @@ function parede_corredorPorao(){
 function cena_corredorPorao(){
   parede_corredorPorao();
   qv(profundidadePorta(0,-1.55,'sul'),0,-1.55,()=>OBJ.porta(0,-1.55,{frente:'sul',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,-1.55),livre:true}));
-  qv(profundidadePorta(0,1.55,'norte'),0,1.55,()=>OBJ.porta(0,1.55,{frente:'norte',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,-1.55),livre:true}));
+  qv(profundidadePorta(0,1.55,'norte'),0,1.55,()=>OBJ.porta(0,1.55,{frente:'norte',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,1.55),livre:true}));
   qv(profundidadePorta(3.6,0,'oeste'),3.6,0,()=>OBJ.porta(3.6,0,{frente:'oeste',largura:PORTA_W,altura:PORTA_H,passagem:true})); /* leste/popa: volta pra carga */
   qv(profundidadePorta(-3.6,0,'leste'),-3.6,0,()=>OBJ.porta(-3.6,0,{frente:'leste',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(-3.6,0),livre:true})); /* oeste/proa: segue pra garagem, direita->esquerda */
   qv(profundidadeMovel(-3.18,-1.38,0.62,0.34),-3.18,-1.38,()=>OBJ.armario(-3.18,-1.38,{frente:'sul'}));
@@ -13224,7 +13286,7 @@ function parede_oficina(){
 
 function cena_oficina(){
   parede_oficina();
-  qv(profundidadePorta(0,3.6,'norte'),0,3.6,()=>OBJ.porta(0,3.6,{frente:'norte',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,-1.55),livre:true}));
+  qv(profundidadePorta(0,3.6,'norte'),0,3.6,()=>OBJ.porta(0,3.6,{frente:'norte',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,3.6),livre:true}));
   qv(profundidadeMovel(-1.85,-3.31,1.7,0.58),-1.85,-3.31,()=>OBJ.bancadaOficina(-1.85,-3.31,{frente:'sul',accent:'#ffb84d'}));
   qv(profundidadeMovel(0.55,-3.31,1.7,0.58),0.55,-3.31,()=>OBJ.bancadaOficina(0.55,-3.31,{frente:'sul',accent:'#57d8f2'}));
   qv(profundidadeMovel(2.55,-3.43,0.64,0.3),2.55,-3.43,()=>OBJ.mesaComputador(2.55,-3.43,{frente:'sul',accent:'#7deaff'}));
@@ -13306,7 +13368,7 @@ function parede_manutencao(){
 
 function cena_manutencao(){
   parede_manutencao();
-  qv(profundidadePorta(0,-3.6,'sul'),0,-3.6,()=>OBJ.porta(0,-3.6,{frente:'sul',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,-1.55),livre:true}));
+  qv(profundidadePorta(0,-3.6,'sul'),0,-3.6,()=>OBJ.porta(0,-3.6,{frente:'sul',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(0,-3.6),livre:true}));
   qv(profundidadeMovel(-2.6,-3.22,0.95,0.65),-2.6,-3.22,()=>OBJ.geradorEnergia(-2.6,-3.22,{frente:'sul',accent:'#ffb84d'}));
   qv(profundidadeMovel(1.35,-3.31,1.7,0.58),1.35,-3.31,()=>OBJ.consoleEnergia(1.35,-3.31,{frente:'sul',accent:'#57d8f2'}));
   qv(profundidadeMovel(3.43,-1.8,0.3,0.64),3.43,-1.8,()=>OBJ.mesaComputador(3.43,-1.8,{frente:'oeste',accent:'#7deaff'}));
@@ -13893,7 +13955,7 @@ function cena_corredorSuperior(){
   qv(profundidadePorta(3.6,0,'oeste'),3.6,0,()=>OBJ.porta(3.6,0,{frente:'oeste',largura:PORTA_W,altura:PORTA_H,livre:true,abertura:aberturaPorta(3.6,0)}));
   qv(profundidadePorta(1.8,-1.55,'sul'),1.8,-1.55,()=>OBJ.porta(1.8,-1.55,{frente:'sul',largura:PORTA_W,altura:PORTA_H,livre:true,abertura:aberturaPorta(1.8,-1.55)}));
   qv(profundidadePorta(1.8,1.55,'norte'),1.8,1.55,()=>OBJ.porta(1.8,1.55,{frente:'norte',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(1.8,1.55),cartao:'verde'}));
-  qv(profundidadePorta(-3.6,0,'leste'),-3.6,0,()=>OBJ.porta(-3.6,0,{frente:'leste',largura:PORTA_W,altura:PORTA_H,abertura:((G.cartoes.verde&&G.engenheiroConhecido)||G.god.porta)?doorAmt:0,cartao:'verde'}));
+  qv(profundidadePorta(-3.6,0,'leste'),-3.6,0,()=>OBJ.porta(-3.6,0,{frente:'leste',largura:PORTA_W,altura:PORTA_H,abertura:aberturaPorta(-3.6,0),cartao:'verde'}));
   /* luz redonda de alerta perto do centro do comprimento do
      corredor (pedido: todos os corredores), funcionando */
   qv(profundidadeParede(-0.15,-1.55),-0.15,-1.55,()=>OBJ.luzAlerta(-0.15,-1.55,{frente:'sul',agora:performance.now()}),'alerta');
@@ -14807,6 +14869,19 @@ let portalRearme=null,entradaMag=0;
 function direcaoLado(lado){
   return lado==='z-'?[0,-1]:lado==='z+'?[0,1]:lado==='x-'?[-1,0]:[1,0];
 }
+/* ponto da face interna da porta: é dele que se mede "chegou perto"
+   pra abrir/clicar. Na antecâmara a face do bloco blindado fica
+   0,56 pra dentro da parede e o nascimento (2,35) ficava a 1,25 do
+   centro da porta — fora do raio de abertura, porta fechada na cara
+   de quem acabou de entrar. */
+function pontoPorta(p){
+  if(ambienteAtual==='antecamara')return{x:Math.sign(p.x)*3.04,z:0};
+  const dir=direcaoLado(p.lado);
+  return{x:p.x-dir[0]*0.25,z:p.z-dir[1]*0.25};
+}
+function distanciaPorta(p){
+  const q=pontoPorta(p);return Math.hypot(player.x-q.x,player.z-q.z);
+}
 function portalArmado(p){
   if(!portalRearme||portalRearme.ambiente!==ambienteAtual||
      Math.abs(p.x-portalRearme.x)>0.01||Math.abs(p.z-portalRearme.z)>0.01)return true;
@@ -14825,28 +14900,12 @@ function aplicarAmbiente(id){
   else if(G.operarioConhecido&&!saidaOperario&&!retornoOperario){
     operarioFora=null;armarioOperarioAberto=false;}
   ambienteAtual=id;const A=AMBIENTES[id];
-  const chefeSala=Object.entries(CHEFES).find(([cid,c])=>c.sala===id);
-  const guardiaoSala=Object.entries(GUARDIOES_CARTAO).find(([n,g])=>g.sala===id);
   if(criatura&&!criaturaDesignadaNaSala(criatura,id)){criatura=null;metaScare=null;
     if(batalhaAtiva)encerrarBatalha();} /* remove deslocado ao entrar/trocar de ambiente */
-  /* guardião nasce se não foi derrotado NESTE ciclo — no NG+ ele
-     volta mesmo com o cartão já na mochila (ciclo de luta repete) */
-  if(guardiaoSala&&!criatura&&
-     !(G.guardioesDerrotados&&G.guardioesDerrotados[guardiaoSala[0]]))
-    criatura={x:guardiaoSala[1].x,z:guardiaoSala[1].z,hp:guardiaoSala[1].hp,maxhp:guardiaoSala[1].hp,
-      tipo:guardiaoSala[1].tipo,guardiao:guardiaoSala[0],dano:guardiaoSala[1].dano,
-      escala:guardiaoSala[1].escala,chefe:!!guardiaoSala[1].chefeId,chefeId:guardiaoSala[1].chefeId||null,
-      fixoParede:!!guardiaoSala[1].fixoParede,
-      flash:0,tx:guardiaoSala[1].x+(guardiaoSala[1].fixoParede?0:0.7),
-      tz:guardiaoSala[1].z+(guardiaoSala[1].fixoParede?0:0.3),atkCd:0};
-  else if(chefeSala&&(!(G.chefesDerrotados&&G.chefesDerrotados[chefeSala[0]])||
-     (chefeSala[0]==='cultivo'&&!G.bio))&& /* derrotado sem Bio = prêmio não entregue: Polvo volta */
-     !(chefeSala[0]==='garagem'&&G.chefeGaragemDerrotado)&&
-     /* Xeno final só aparece na cabine depois do motor religado */
-     !(chefeSala[0]==='metamorfo'&&!G.motorReligado)&&!criatura)
-    criatura={x:chefeSala[1].x,z:chefeSala[1].z,hp:chefeSala[1].hp,maxhp:chefeSala[1].hp,
-      tipo:chefeSala[1].tipo,dano:chefeSala[1].golpe,escala:chefeSala[1].escala,
-      chefe:true,chefeId:chefeSala[0],flash:0,tx:chefeSala[1].x,tz:chefeSala[1].z,atkCd:0,xenoFase:0,xenoYaw:-Math.PI/2,xenoMovendo:false};
+  /* guardião/chefe nasce se não foi derrotado NESTE ciclo — no NG+
+     ele volta mesmo com o cartão já na mochila (ciclo de luta
+     repete); derrota nunca marca chefe como derrotado */
+  if(!criatura)garantirChefePresenteNaSala(id);
   if(criatura&&!criaturaDesignadaNaSala(criatura,id)){criatura=null;metaScare=null;
     if(batalhaAtiva)encerrarBatalha();} /* guardião/chefe só na sala designada (culling) */
   revelarNoMapa(id); /* entrou: sala inteira aparece no mapa, uma vez */
@@ -14931,13 +14990,22 @@ function avisoPorta(p){
 function atualizarPortas(dt){
   doorAmt+=(((G.god.porta)?1:0)-doorAmt)*Math.min(1,dt*4);
   for(const p of AMBIENTES[ambienteAtual].portas){
-    const perto=Math.hypot(player.x-p.x,player.z-p.z)<1.2&&portalArmado(p);
+    const perto=distanciaPorta(p)<1.2&&portalArmado(p);
     if(perto&&!portaPermitida(p))avisoPorta(p);
     if(p.passagem){p.amt=portaPermitida(p)?1:0;continue;}
     const antes=p.amt;
     p.amt+=((((perto&&portaPermitida(p))||G.god.porta)?1:0)-p.amt)*Math.min(1,dt*4.5);
     if(antes<0.18&&p.amt>=0.18&&typeof somAmbiente==='function')somAmbiente('porta');
     if(p.amt<0.05)p._somAberta=false;
+  }
+  /* clique na parte preta feito com a porta ainda abrindo (zero-G):
+     atravessa assim que ela abre, se o jogador continua perto */
+  if(filaCliquePorta){
+    const f=filaCliquePorta,p=f.porta;
+    if(f.ambiente!==ambienteAtual||performance.now()>f.ate||
+       distanciaPorta(p)>1.6||!portaPermitida(p))
+      filaCliquePorta=null;
+    else if(p.passagem||p.amt>=0.55){filaCliquePorta=null;atravessarPortaClique(p);}
   }
 }
 /* jogador está no vão de uma porta aberta daquele lado? */
@@ -16511,7 +16579,7 @@ function montarBackupSave(){
   if(typeof ambienteAtual!=='undefined'&&AMBIENTES[ambienteAtual])
     save.ultimoSave={ambiente:ambienteAtual,x:player.x,z:player.z,yaw:player.yaw};
   let pre=null;try{pre=JSON.parse(localStorage.getItem(CHAVE_PRE_BATALHA)||'null');}catch(e){}
-  return {jogo:'Rumo a Titan',tipo:'backup-save',versaoBackup:1,versaoJogo:'V1.7',
+  return {jogo:'Rumo a Titan',tipo:'backup-save',versaoBackup:1,versaoJogo:'V1.8',
     exportadoEm:new Date().toISOString(),save:save,preBatalha:pre,
     audio:{...VOL_AUDIO},impossivelLiberado:impossivelLiberado()};}
 function exportarBackupSave(){
@@ -16686,7 +16754,7 @@ function pinchDist(){const p=[...pinchPtrs.values()];return Math.hypot(p[0].x-p[
 cv.addEventListener('pointerdown',e=>{
   pinchPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{cv.setPointerCapture(e.pointerId);}catch(_){}
-  if(pinchPtrs.size===1&&!BT&&!batalhaAtiva&&!modalAberto&&!naZeroG())
+  if(pinchPtrs.size===1&&!BT&&!batalhaAtiva&&!modalAberto)
     toquePendente={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};
   if(pinchPtrs.size===2){pinchDist0=pinchDist();pinchZoom0=camZoom;toquePendente=null;}
 });
@@ -16952,7 +17020,7 @@ function moverComColisao(mx,mz){
    Porta só atravessa se estiver LIBERADA (portaPermitida: cartão,
    traje zero-G, Engenheiro/história, chefe sem fuga) — clique em
    porta trancada só aproxima e avisa, o caminho nunca fura. */
-function cancelarDestinoToque(){destinoToque=null;}
+function cancelarDestinoToque(){destinoToque=null;filaCliquePorta=null;}
 function telaParaChao(sx,sy){
   /* inversa de project() no plano do chão (y=0), com a perspectiva
      iterada — tocar onde o olho vê o piso, não um chute linear */
@@ -17042,7 +17110,7 @@ function caminhoToque(alvo){
       suave.push(pontos[i]);de=pontos[i];}}
   return suave;
 }
-function definirDestinoToque(x,z){
+function definirDestinoToque(x,z,opcoes){
   if(BT||batalhaAtiva||modalAberto||vasculhando||atkAnim||naZeroG())return false;
   portalRearme=null; /* toque novo é ordem explícita, inclusive voltar pela porta */
   let alvo={x,z},porta=null,atravessarPara=null,aviso=null,aproximacao=null;
@@ -17061,10 +17129,17 @@ function definirDestinoToque(x,z){
     if(p){
       const dir=direcaoLado(p.lado);
       aproximacao=livrePertoToque(p.x-dir[0]*0.38,p.z-dir[1]*0.38);
-      if(portaPermitida(p)){
+      /* atravessar só com clique explícito na parte preta da porta,
+         já perto dela (Everson 30/12): toque no chão além da parede
+         só aproxima e para na frente da porta — ela abre ao chegar
+         perto, e aí o clique na abertura é que passa pro outro lado */
+      const cliquePorta=!!(opcoes&&opcoes.portaClique===p&&
+        distanciaPorta(p)<1.3);
+      if(portaPermitida(p)&&cliquePorta){
         porta=p;atravessarPara=p.destino;
         alvo={x:p.x+dir[0]*0.30,z:p.z+dir[1]*0.30};
-      }else{alvo=aproximacao;aviso=p;}
+      }else if(portaPermitida(p)){alvo=aproximacao;}
+      else{alvo=aproximacao;aviso=p;}
     }
     if(!porta&&!aviso)
       alvo={x:clamp(x,-HALF_X+RAIO_PES+0.03,HALF_X-RAIO_PES-0.03),
@@ -17088,10 +17163,74 @@ function definirDestinoToque(x,z){
   if(aviso){avisoCd=0;avisoPorta(aviso);}
   return true;
 }
+/* Clique na parte preta/abertura da porta (Everson 30/12): a porta
+   abre só ao chegar perto; já perto e com ela aberta, tocar na
+   abertura atravessa pro outro cenário. A área clicável é o
+   quadrilátero projetado do desenho preto na tela (plano vertical
+   da porta), não o ponto de chão embaixo do dedo — converter o
+   toque da parte preta pra chão jogava o destino deslocado pra
+   além da parede/fora do vão, e o clique nunca caía na porta.
+   De longe, tocar na porta não manda caminhar nem atravessar:
+   quem aproxima é o toque no chão, como antes. */
+function portaNaTela(sx,sy){
+  let melhor=null,melhorDist=1e9;
+  for(const p of AMBIENTES[ambienteAtual].portas){
+    const dir=direcaoLado(p.lado);
+    const tang=(p.lado==='x+'||p.lado==='x-')?[0,1]:[1,0];
+    let cx=p.x-dir[0]*0.04,cz=p.z-dir[1]*0.04,larg=PORTA_W,alt=PORTA_H;
+    if(ambienteAtual==='antecamara'){ /* preto na face interna do bloco blindado */
+      cx=Math.sign(p.x)*3.04;cz=0;larg=1.35;alt=1.15;}
+    const cantos=[];
+    for(const[sg,y]of[[-1,0],[1,0],[1,alt],[-1,alt]])
+      cantos.push(project(cx+tang[0]*sg*larg/2,y,cz+tang[1]*sg*larg/2));
+    const gx=cantos.reduce((a,c)=>a+c.x,0)/4,gy=cantos.reduce((a,c)=>a+c.y,0)/4;
+    /* folga pro dedão: quadrilátero expandido a partir do centro */
+    const pts=cantos.map(c=>({x:gx+(c.x-gx)*1.28,y:gy+(c.y-gy)*1.16}));
+    let dentro=false;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+      const a=pts[i],b=pts[j];
+      if(((a.y>sy)!==(b.y>sy))&&sx<(b.x-a.x)*(sy-a.y)/(b.y-a.y)+a.x)dentro=!dentro;}
+    if(dentro){
+      const d=Math.hypot(sx-gx,sy-gy);
+      if(d<melhorDist){melhorDist=d;melhor=p;}}
+  }
+  return melhor;
+}
+function atravessarPortaClique(p){
+  if(BT||batalhaAtiva||modalAberto||vasculhando)return false;
+  if(distanciaPorta(p)>=1.3)return false; /* longe: não caminha nem atravessa */
+  portalRearme=null; /* clique explícito na porta é escolha de voltar */
+  if(!portaPermitida(p)){avisoCd=0;avisoPorta(p);return true;} /* cartão/traje/chefe: avisa, não passa */
+  const dir=direcaoLado(p.lado);
+  if(naZeroG()){
+    /* zero-G continua no joystick pra se mover; perto e com a porta
+       aberta, o clique na abertura passa pro outro lado */
+    if(p.passagem||p.amt>=0.55){trocarAmbiente(p.destino,p.sx,p.sz,p.syaw,p);return true;}
+    filaCliquePorta={ambiente:ambienteAtual,porta:p,ate:performance.now()+2500};
+    return true;
+  }
+  if(definirDestinoToque(p.x+dir[0]*0.30,p.z+dir[1]*0.30,{portaClique:p}))return true;
+  /* caminho de aproximação falhou (funil da antecâmara): reta curta
+     alinhada no eixo da porta, esperando ela abrir no vão */
+  const alinhamento={x:p.x-dir[0]*0.42,z:p.z-dir[1]*0.42};
+  destinoToque={x:p.x+dir[0]*0.30,z:p.z+dir[1]*0.30,
+    caminho:[alinhamento,{x:p.x,z:p.z,porta:true},
+             {x:p.x+dir[0]*0.30,z:p.z+dir[1]*0.30,porta:true}],
+    indice:0,ambiente:ambienteAtual,atravessarPara:p.destino,porta:p,
+    ultimoX:player.x,ultimoZ:player.z,ultimoProgresso:performance.now(),replanejou:false};
+  return true;
+}
 function toqueNoChao(e){
-  if(BT||batalhaAtiva||modalAberto||naZeroG())return; /* zero-G: só joystick */
+  if(BT||batalhaAtiva||modalAberto)return;
   const r=cv.getBoundingClientRect();
   const sx=(e.clientX-r.left)*(W/r.width),sy=(e.clientY-r.top)*(H/r.height);
+  const porta=portaNaTela(sx,sy);
+  if(porta){
+    if(distanciaPorta(porta)<1.3){
+      atravessarPortaClique(porta);return;}
+    return; /* longe da porta: clique nela não caminha nem atravessa */
+  }
+  if(naZeroG())return; /* zero-G: chão não anda, só joystick (e a porta acima) */
   const p=telaParaChao(sx,sy);
   definirDestinoToque(p.x,p.z);
 }
@@ -17178,6 +17317,9 @@ function frameInterno(now){
     if(elG&&elG.style.display==='none')elG.style.display='flex';}
   else if(modalAberto){const elM=$(modalAberto);
     if(elM&&elM.style.display==='none'){modalAberto=null;tutorialAtual=null;}}
+  if(BT&&!BT.preparacao&&BT.ordem.length&&
+     !BT.ordem.some(h=>hpAtivo(h)>0)&&btInimigosVivos().length)
+    derrotaBatalha(); /* todos caídos: game over imediato, sem andar pelo cenário */
   if(BT&&BT.preparacao&&!['preBatalha','tutorial','mochila'].includes(modalAberto))BT=null;
   if(batalhaAtiva&&!BT)batalhaAtiva=false;
   const dt=Math.min(.05,(now-last)/1000);last=now;fpsN++;
@@ -17529,7 +17671,7 @@ window.__proto={G,player,abrirModal,fecharModais,
   audio:{volumes:()=>({...VOL_AUDIO}),contexto:()=>audioCtx?audioCtx.state:null,musicaIniciada:()=>musicaIniciada,
    somBatalha,somPapel,iniciarMusicaSuspense,pausarAudioOculto,retomarAudioVisivel,aplicarVolumesAudio},
   joystick:()=>({visivel:getComputedStyle($('joy')).display!=='none',zeroG:naZeroG(),classeZeroG:document.body.classList.contains('zero-g')}),
-  toque:{definir:definirDestinoToque,cancelar:cancelarDestinoToque,destino:()=>destinoToque?{x:destinoToque.x,z:destinoToque.z,ambiente:destinoToque.ambiente,atravessarPara:destinoToque.atravessarPara,pontos:destinoToque.caminho.length,indice:destinoToque.indice}:null,telaParaChao},
+  toque:{definir:definirDestinoToque,cancelar:cancelarDestinoToque,portaNaTela,atravessarPortaClique,portas:()=>AMBIENTES[ambienteAtual].portas,atualizarPortas,verificarPortais,atualizarDestinoToque,projetar:project,camera:()=>({x:cameraTarget.x,z:cameraTarget.z,zoom:camZoom,W,H}),destino:()=>destinoToque?{x:destinoToque.x,z:destinoToque.z,ambiente:destinoToque.ambiente,atravessarPara:destinoToque.atravessarPara,pontos:destinoToque.caminho.length,indice:destinoToque.indice}:null,telaParaChao},
   xenoV3:{ALTURA_XENO,ALTURA_HUMANO,ESCALA_XENO,ultimo:()=>({...xenoV3Ultimo})},
   aliados:{tour:ALIADOS_TOUR,recrutar:recrutarAliadoTour,
     balaoFala:()=>balaoFalaRecrutamento?{nome:balaoFalaRecrutamento.A.nome,
