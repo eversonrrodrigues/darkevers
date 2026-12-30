@@ -15847,7 +15847,10 @@ function renderMochila(){
   const temM=temMachado(sel),idR=rifleDoPersonagem(sel),atual=armaDoLider(sel);
   /* Dois slots: primária na mão e secundária opcional (a outra
      arma equipada). Sem sobrando, secundária fica --- e não
-     rouba de outro; com sobrando, ícone equipa direto nela. */
+     rouba de outro; com sobrando, ícone equipa direto nela.
+     Médica (1) e Cientista (3) não equipam rifle, então a
+     secundária deles seria sempre vazia: sem essa linha, fica
+     só a primária e a linha de kits/Bio na mão. */
   const secundaria=armaSecundaria(sel);
   normalizarKitBio();
   const linhaSlot=(tipo,rotulo)=>{
@@ -15866,7 +15869,7 @@ function renderMochila(){
     <div class="cab"><span>${PERSONAGENS[sel].apelido} · ${PERSONAGENS[sel].classe} · ${Math.max(0,Math.ceil(hpAtivo(sel)))}/${maxHpHeroi(sel)} ❤</span>
     ${sel===G.personagem?'<small>🧭 líder</small>':
       `<button id="invTornarLider" ${hpAtivo(sel)<=0?'disabled':''}>Tornar líder</button>`}</div>
-    ${linhaSlot(atual,'primária')}${linhaSlot(secundaria,'secundária')}
+    ${linhaSlot(atual,'primária')}${sel===1||sel===3?'':linhaSlot(secundaria,'secundária')}
     ${sel===1?`<div class="linha"><div class="txt">🩹 <b>Kits na mão</b> · ${G.kitsMaoMedica||0}/3
       <small>Estabilizar levanta quem caiu com 60% · mochila ×${G.inv.kit||0}</small></div>
       <button data-kit-mao="-1" ${(G.kitsMaoMedica||0)<=0?'disabled':''} aria-label="Guardar um kit">−</button>
