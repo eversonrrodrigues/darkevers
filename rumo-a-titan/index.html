@@ -409,12 +409,35 @@ body.em-batalha #stats .row span,body.em-batalha #stats .row b{white-space:nowra
 #introNormal{background:linear-gradient(180deg,#1d7f96,#125a70);border-color:#4fd8ee}
 #introDificil{background:linear-gradient(180deg,#7a4a16,#54300d);border-color:#ffb340}
 #introImpossivel{background:linear-gradient(180deg,#6e1f2b,#43121b);border-color:#ff5d6c}
-#introPermanente{display:none}
-#introPermanente p{color:#eef6ff;font-size:15px;line-height:1.62;margin:0 0 10px}
-#introPermanente .pergunta{font-weight:800;font-size:17px;text-align:center}
-#introPermanente .botoes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
-#introPermanente button{width:100%;padding:12px 14px;font-weight:800}
-#introPermanenteSim{background:linear-gradient(180deg,#6e1f2b,#43121b);border-color:#ff5d6c}
+#introMortePermanente{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(180deg,#202833,#151c26);border-color:#4a5a6d;color:#c7d2df}
+#introMortePermanente .caixa{flex:0 0 24px;width:24px;height:24px;margin-top:1px;border:2px solid #7d8da0;border-radius:6px;position:relative;background:rgba(0,0,0,.28)}
+#introMortePermanente .texto{flex:1;min-width:0;margin:0;color:inherit}
+#introMortePermanente.marcado{background:linear-gradient(180deg,#176b3a,#0d4a28);border-color:#35d977;box-shadow:0 0 0 1px rgba(53,217,119,.4);color:#fff}
+#introMortePermanente.marcado .texto span{color:#d9ffe5}
+#introMortePermanente.marcado .caixa{background:#18a957;border-color:#7dffab}
+#introMortePermanente.marcado .caixa::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:900;line-height:1}
+@media (max-height:860px){
+ #intro .sheet{padding:18px 20px 16px}
+ #intro h2{font-size:20px;margin-bottom:10px}
+ #introTexto{font-size:14px;line-height:1.48;margin-bottom:14px}
+ #introTexto p{margin-bottom:9px}
+ #introModos{gap:7px}
+ #introModos button{padding:9px 12px}
+ #introModos b{font-size:15px}
+ #introModos span{font-size:12px}
+}
+@media (max-height:700px){
+ #intro .sheet{padding:14px 18px 12px}
+ #intro h2{font-size:18px;margin-bottom:8px}
+ #introTexto{font-size:13px;line-height:1.38;margin-bottom:11px}
+ #introTexto p{margin-bottom:7px}
+ #introModos{gap:6px}
+ #introModos button{padding:7px 11px}
+ #introModos b{font-size:14px}
+ #introModos span{font-size:11.5px;line-height:1.25}
+ #introMortePermanente{gap:10px}
+ #introMortePermanente .caixa{flex-basis:22px;width:22px;height:22px}
+}
 /* Celular deitado: SÓ enquadramento da batalha. Retrato e exploração
    não mudam; HUD/log/menu encolhem pra cena caber na altura curta. */
 @media (orientation:landscape) and (max-height:560px){
@@ -534,11 +557,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <button id="introNormal"><b>▶ Normal:</b><span>a travessia como ela é.</span></button>
 <button id="introDificil"><b>🔥 Difícil:</b><span>os inimigos ficam 50% mais fortes e causam 50% mais dano.</span></button>
 <button id="introImpossivel" style="display:none"><b>💀 Impossível:</b><span>os inimigos ficam duas vezes mais fortes e causam o dobro de dano.</span></button>
-</div>
-<div id="introPermanente">
-<p class="pergunta">Ativar modos permanente?</p>
-<p>Se ativar modos permanente o personagem morto some do grupo e Game over apaga o save.</p>
-<div class="botoes"><button id="introPermanenteSim">Sim</button><button id="introPermanenteNao">Não</button></div>
+<button type="button" id="introMortePermanente" aria-pressed="false"><span class="caixa" aria-hidden="true"></span><span class="texto"><b>💀 Morte permanente</b><span>Personagem morto some do grupo. Game over apaga o save.</span></span></button>
 </div>
 </div></div>
 
@@ -3082,7 +3101,7 @@ if(!G.falasEntradaVistas)G.falasEntradaVistas={};
  if(G.motorReligado)G.falasEntradaVistas.antecamara=true;}
 /* munição solta (29/12): inv.pente vira tiros guardados; save
    antigo tinha pentes de 4 tiros, então converte sem perder nada.
-   Rifle nunca passa de 6 tiros. Mortos do modo permanente ficam. */
+   Rifle nunca passa de 6 tiros. Mortos da morte permanente ficam. */
 if(!G.municaoV2){G.inv.pente=(G.inv.pente||0)*4;G.municaoV2=true;}
 if(G.tirosRifle)for(const id of Object.keys(G.tirosRifle))
   G.tirosRifle[id]=Math.max(0,Math.min(6,G.tirosRifle[id]||0));
@@ -16545,22 +16564,24 @@ $('configBackupSim').onclick=aplicarBackupImportado;
 $('configBackupNao').onclick=()=>{backupImportadoPendente=null;
   $('configBackupConfirmar').style.display='none';
   statusBackupSave('Importação cancelada. Nada foi alterado.');};
-let modoInicialPendente=null;
+let mortePermanenteInicial=false;
+function atualizarIntroMortePermanente(){
+ const botao=$('introMortePermanente');if(!botao)return;
+ botao.classList.toggle('marcado',mortePermanenteInicial);
+ botao.setAttribute('aria-pressed',mortePermanenteInicial?'true':'false');}
+function alternarMortePermanenteInicial(){
+ mortePermanenteInicial=!mortePermanenteInicial;
+ atualizarIntroMortePermanente();return mortePermanenteInicial;}
 function abrirIntro(){
  if(G.introVista)return false;
+ mortePermanenteInicial=false;atualizarIntroMortePermanente();
  $('introImpossivel').style.display=impossivelLiberado()?'block':'none';
  $('introModos').style.display='grid';$('introTexto').style.display='block';
- $('introPermanente').style.display='none';modoInicialPendente=null;
  modalAberto='intro';$('intro').style.display='flex';return true;}
 function escolherModoInicial(modo){
  if(!MODOS[modo]||(modo==='impossivel'&&!impossivelLiberado()))return false;
- /* dificuldade escolhida: agora a caixinha do modo permanente */
- modoInicialPendente=modo;
- $('introModos').style.display='none';$('introTexto').style.display='none';
- $('introPermanente').style.display='block';return true;}
-function escolherPermanente(sim){
- const modo=modoInicialPendente||'normal';modoInicialPendente=null;
- G.modo=modo;G.mortePermanente=!!sim;G.mortos={};G.introVista=true;
+ /* dificuldade entra direto; morte permanente só se a caixinha estiver marcada */
+ G.modo=modo;G.mortePermanente=!!mortePermanenteInicial;G.mortos={};G.introVista=true;
  $('intro').style.display='none';modalAberto=null;
  emboscadaGracaAte=performance.now()+3000;
  salvar(true);atualizarHUD();
@@ -16572,8 +16593,7 @@ function escolherPermanente(sim){
 $('introNormal').onclick=()=>escolherModoInicial('normal');
 $('introDificil').onclick=()=>escolherModoInicial('dificil');
 $('introImpossivel').onclick=()=>escolherModoInicial('impossivel');
-$('introPermanenteSim').onclick=()=>escolherPermanente(true);
-$('introPermanenteNao').onclick=()=>escolherPermanente(false);
+$('introMortePermanente').onclick=alternarMortePermanenteInicial;
 
 /* tocar num inimigo na tela de batalha escolhe o alvo */
 cv.addEventListener('pointerdown',e=>{
@@ -17490,7 +17510,7 @@ window.__proto={G,player,abrirModal,fecharModais,
   reiniciarJogo,backupSave:{montar:montarBackupSave,validar:validarBackupSave,resumo:resumoBackupSave,exportar:exportarBackupSave},emboscada:()=>({...EMBOSCADA}),dispararEmboscada,atualizarEmboscada,oxigenio:{pausado:oxigenioPausado,atualizar:atualizarOxigenio},ocioso:{pausado:exploracaoOciosa,oculta:paginaOculta,registrar:registrarInteracaoJogador,limiteMs:PAUSA_OCIOSO_MS,ultima:()=>ultimaInteracaoJogador},registroModalMs:REGISTRO_MODAL_MS,restaurarUltimoSave,gameOverOxigenio,verificarBateriaZeroG,derivaSemTraje:()=>derivaSemTrajeT,modalSemTraje:()=>modalSemTrajePendente,autosave:()=>({batalhaAtiva,preBatalha:!!preBatalha,posBatalhaBloqueado:autosavePosBatalhaBloqueado,
     acumuladoMs:Math.round(autosaveAcumuladoMs),intervaloMs:AUTOSAVE_EXPLORACAO_MS,preparacaoAberta:preparacaoBatalhaAberta,snapshotOrigem:preBatalha?preBatalha.origem||null:null}),
   iniciarBatalha,restaurarPreBatalha,encerrarBatalha,atacarBatalha,trocarLider,mostrarTutorial,fecharTutorial,mostrarGameOver,TUTORIAIS,
-  intro:{abrir:abrirIntro,escolher:escolherModoInicial,permanente:escolherPermanente,impossivelLiberado},
+  intro:{abrir:abrirIntro,escolher:escolherModoInicial,alternarMortePermanente:alternarMortePermanenteInicial,impossivelLiberado},
   atualizacao:{versao:VERSAO_JOGO,mostrar:mostrarTelaAtualizacao,fechar:fecharTelaAtualizacao,vista:()=>{try{return localStorage.getItem(CHAVE_ATUALIZACAO_VISTA);}catch(e){return null;}}},
   preparacaoBatalha:{confirmar:confirmarPreparacaoBatalha,cancelar:cancelarPreparacaoBatalha,
    estado:()=>({modalAberto,tipo:preBatalhaTipo,sel:preBatalhaSlots?preBatalhaSlots.filter(i=>i!=null):null,slots:preBatalhaSlots?[...preBatalhaSlots]:null,trioEscolhido:!!G.trioEscolhido,ativos:[...G.ativos]})},
