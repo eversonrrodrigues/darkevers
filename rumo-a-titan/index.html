@@ -573,7 +573,7 @@ body.em-fala-recrutamento #hudTop,body.em-fala-recrutamento #msg,body.em-fala-re
 <ul id="atualizacaoLista">
 <li>⚔ O tutorial da primeira batalha ficou mais curto, em três partes.</li>
 <li>🩹 O item de cura agora se chama <b>kit médico</b> em todo o jogo.</li>
-<li>🚪 A porta abre ao chegar perto; clique na parte preta para atravessar.</li>
+<li>🚪 Clique na parte preta da porta ou do outro lado dela para atravessar.</li>
 <li>🛡 <b>Defender</b> reduz em 50% o dano recebido naquela rodada.</li>
 <li>👹 Se perder para um chefe, você volta para a entrada da sala e ele continua lá para lutar de novo.</li>
 </ul>
@@ -675,7 +675,7 @@ Rumo a Titan · V1.8<br><br>
 <li>Kit médico custa 2 fibras e Bio custa 1 amostra na caixa de luvas; materiais e Bio também podem cair no fim das batalhas.</li>
 <li>Defender reduz em 50% o dano recebido naquela rodada.</li>
 <li>Tutorial da primeira batalha mais curto e kit médico com o mesmo nome em todo o jogo.</li>
-<li>A porta abre ao chegar perto; clique na parte preta para atravessar.</li>
+<li>Clique na parte preta da porta ou do outro lado dela para atravessar.</li>
 <li>Perder para um chefe devolve você para a entrada da sala, com o chefe presente para lutar de novo e pegar o prêmio.</li>
 <li>Ao abrir o jogo depois de atualizar, uma tela curta mostra o que mudou, uma vez só por versão. O resumo completo fica aqui, na engrenagem.</li>
 </ul>
@@ -4922,19 +4922,27 @@ function finalizarVitoriaBatalha(){
  fecharTurnosBatalha();criatura=null;atkAnim=null;
  encerrarBatalha('vitoria'); /* vitória NÃO salva: timer retoma; caído sem Médica volta aqui com kit */
  let xpMsg='';try{xpMsg=ganharXP(xpTotal);}catch(e){}
+ /* aviso curto pós-chefe (decisão do Everson): sem modal pesado,
+    uma vez por vitória, depois da comemoração, apontando o que
+    aquele chefe protegia — pegar o cartão no local, entrar na
+    porta/local liberado ou o prêmio real da sala. O cartão não
+    entra sozinho na mochila: o jogador pega no local, como hoje. */
+ const AVISO_CHEFE={
+  cultivo:'A criatura foi derrubada. Caminho livre. Você conseguiu o Bio; há um rifle nesta sala.',
+  vida:'A criatura foi derrubada. Os embriões estão a salvo. Há 2 kits médicos nesta sala.',
+  motor:'A criatura foi derrubada. Caminho livre. Vá ao computador para religar o motor.'};
  if(guardiao){
    if(!G.guardioesDerrotados)G.guardioesDerrotados={};
    if(!G.cartoesDropados)G.cartoesDropados={};
    G.guardioesDerrotados[guardiao]=true;G.cartoesDropados[guardiao]=true;
-   let premioMsg='';
-   if(chefeId){try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}}
-   setMsg((premioMsg?premioMsg+' ':'🏆 '+nomes+' derrotado!')+xpMsg+' 💳 O cartão '+guardiao+' caiu! Não deixe de pegá-lo.',6);}
- else if(chefeId){let premioMsg='';try{premioChefe(chefeId);premioMsg=$('msg').textContent;}catch(e){}
-   if(chefeId!=='metamorfo')setMsg((premioMsg||('🏆 '+nomes+' derrotado!'))+xpMsg,6);}
+   if(chefeId){try{premioChefe(chefeId);}catch(e){}}
+   setMsg('A criatura foi derrubada. Caminho livre. Pegue o cartão '+guardiao+'.'+xpMsg,5);}
+ else if(chefeId){try{premioChefe(chefeId);}catch(e){}
+   if(chefeId!=='metamorfo')setMsg((AVISO_CHEFE[chefeId]||('A criatura foi derrubada. Caminho livre.'))+xpMsg,5);}
  else{ /* roleta no fim da batalha comum: 35 fibra, 35 amostra, 20 nada, 10 Bio (1 vez) */
    const dropMsg=sortearDropBatalha();
    setMsg('🏆 '+nomes+' foi derrotado!'+xpMsg+dropMsg,5);}
- if(mensagemCaidosFim)setMsg($('msg').textContent+' '+mensagemCaidosFim,8);
+ if(mensagemCaidosFim)setMsg($('msg').textContent+' '+mensagemCaidosFim,(guardiao||chefeId)?5:8);
  atualizarHUD();
  if(chefeId==='metamorfo'){if(!iniciarCenaFinal(false)){
    trocarAmbiente('cabine',2.6,0,-Math.PI/2);
@@ -15200,6 +15208,7 @@ function drawRoom(now,entities){
   drawQueue.sort((a,b)=>a.d-b.d);
   for(const item of drawQueue){try{item.fn();}catch(e){if(!drawQueueErroLogado){drawQueueErroLogado=true;console.error('drawQueue:',e);}ctx.globalAlpha=1;}}
   if(ambienteAtual!=='cabine'&&AMBIENTES[ambienteAtual].queda)aplicarQuedaLuz(now,drawQueue); /* luz cai, painéis normais */
+  desenharMarcadoresObrigatorios(now,true); /* cartão continua brilhando na cor dele mesmo com a luz piscando */
   drawQueue=[];
   if(atkAnim&&atkAnim.beam){
     const mz=project(player.x+Math.sin(player.yaw)*0.42,0.55,player.z+Math.cos(player.yaw)*0.42);
@@ -15775,11 +15784,19 @@ function somVasculhar(tipo){
 function vibrarVasculhar(padrao){
  feedbackVasculhar.vibracao++;
  try{if(navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive)navigator.vibrate(padrao);}catch(_){}}
-function desenharMarcadoresObrigatorios(now){
+function desenharMarcadoresObrigatorios(now,somenteCartoes){
  /* dica leve SÓ no obrigatório ainda não pego: brilho pulsante
     discreto sobre o objeto, sem marcador grande nem ícone —
     quem vasculha acha; item comum/história não brilha. Vermelho
-    só depois do chefe derrotado (obrigatorioDoContainer). */
+    só depois do chefe derrotado (obrigatorioDoContainer).
+    Cartão de acesso brilha mais forte na cor dele (pedido do
+    playtest 30/12): o jogador olha o chefe caminhar e o cartão
+    fica fora da linha de visão, então a luzinha já existente,
+    ainda mais intensificada depois da vitória e até pegar o
+    cartão, com reflexo suave no chão e cartão flutuando,
+    chama o olho ao entrar no campo de visão, sem anel nem
+    círculo marcador. somenteCartoes redesenha só os cartões
+    depois do véu da luz piscando, pra não apagarem no piscar. */
  for(const c of containersDaSala(ambienteAtual)){
   const primeiroMachado=c.id==='corredorSuperior:caixa:3.28,-1.05'&&
     !(G.lootFixoPegos&&G.lootFixoPegos[c.id])&&!(G.vasculhados&&G.vasculhados[c.id]);
@@ -15795,8 +15812,42 @@ function desenharMarcadoresObrigatorios(now){
     pecaMotor?{cor:'#7deaff'}:motorLuz?{cor:G.pecaMotorSecundario?'#57e6a9':'#ffd94d'}:
     computadorMotor?{cor:'#57e6a9'}:null);
   if(!o)continue;
-  q(c.x+c.z+0.04,()=>{const s=project(c.x,0.55,c.z);
+  const ehCartao=o.tipo==='cartao';
+  if(somenteCartoes&&!ehCartao)continue;
+  const desenhar=()=>{const s=project(c.x,0.55,c.z);
    const pulso=0.5+0.5*Math.sin(now/420+c.x*7+c.z);
+   if(ehCartao){const cor=o.cor,chao=project(c.x,0,c.z);
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    /* reflexo suave e intenso da luz do cartão no chão, sem
+       borda, anel ou círculo marcador */
+    const rr=86+22*pulso;
+    ctx.save();ctx.translate(chao.x,chao.y+4);ctx.scale(1,0.34);
+    const gr=ctx.createRadialGradient(0,0,1,0,0,rr);
+    gr.addColorStop(0,cor);gr.addColorStop(0.45,cor);
+    gr.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=0.58+0.32*pulso;ctx.fillStyle=gr;
+    ctx.beginPath();ctx.arc(0,0,rr,0,7);ctx.fill();ctx.restore();
+    /* luzinha já existente, ainda mais forte atrás do cartão
+       depois da vitória, até ele ser pego */
+    const rh=82+22*pulso,gh=ctx.createRadialGradient(s.x,s.y-30,1,s.x,s.y-30,rh);
+    gh.addColorStop(0,cor);gh.addColorStop(0.38,cor);
+    gh.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.globalAlpha=0.68+0.30*pulso;ctx.fillStyle=gh;
+    ctx.beginPath();ctx.arc(s.x,s.y-30,rh,0,7);ctx.fill();
+    /* o cartão flutuando e balançando de leve, borda e faixa na
+       cor dele: verde, amarelo, azul ou vermelho */
+    const flutua=Math.sin(now/520+c.x*7+c.z)*4;
+    ctx.globalCompositeOperation='source-over';
+    ctx.translate(s.x,s.y-34+flutua);ctx.rotate(-0.08);
+    ctx.shadowColor=cor;ctx.shadowBlur=44;
+    ctx.globalAlpha=0.98;ctx.fillStyle='#0b1622';ctx.strokeStyle=cor;ctx.lineWidth=3.4;
+    ctx.beginPath();ctx.roundRect(-17,-11,34,22,4);ctx.fill();ctx.stroke();
+    ctx.shadowBlur=20;ctx.globalAlpha=1;ctx.fillStyle=cor;
+    ctx.fillRect(-17,-11,34,6); /* faixa da cor do cartão */
+    ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(-12,-1,9,7); /* chip */
+    ctx.fillStyle=cor;ctx.fillRect(6,0,7,3); /* luz do cartão */
+    ctx.restore();return;}
    /* caixa do 1º machado: luz FORTE chamativa (pedido 28/12), bem
       maior que o brilho discreto dos outros obrigatórios */
    const r=primeiroMachado?52+18*pulso:28+8*pulso;
@@ -15809,7 +15860,8 @@ function desenharMarcadoresObrigatorios(now){
      ctx.lineWidth=3;ctx.beginPath();ctx.arc(s.x,s.y,20+7*pulso,0,7);ctx.stroke();}
    ctx.globalAlpha=primeiroMachado?0.85:0.45+0.35*pulso;ctx.fillStyle=o.cor||'#57e6a9';
    ctx.beginPath();ctx.arc(s.x,s.y,primeiroMachado?5:3,0,7);ctx.fill();
-   ctx.restore();});}}
+   ctx.restore();};
+  if(somenteCartoes)desenhar();else q(c.x+c.z+0.04,desenhar);}}
 
 /* ===== BATERIA FIXA ANTES DE CADA ZERO-G (27/12 16:03) =====
    Uma bateria tem que cair antes de cada zero-G, senão o jogador
@@ -17129,17 +17181,15 @@ function definirDestinoToque(x,z,opcoes){
     if(p){
       const dir=direcaoLado(p.lado);
       aproximacao=livrePertoToque(p.x-dir[0]*0.38,p.z-dir[1]*0.38);
-      /* atravessar só com clique explícito na parte preta da porta,
-         já perto dela (Everson 30/12): toque no chão além da parede
-         só aproxima e para na frente da porta — ela abre ao chegar
-         perto, e aí o clique na abertura é que passa pro outro lado */
-      const cliquePorta=!!(opcoes&&opcoes.portaClique===p&&
-        distanciaPorta(p)<1.3);
-      if(portaPermitida(p)&&cliquePorta){
+      /* dois jeitos de atravessar (Everson 30/12): clicar na parte
+         preta da porta ou clicar do outro lado dela. Nos dois casos
+         o personagem caminha até a porta, ela abre ao chegar perto
+         e ele passa direto, sem segundo clique. Porta barrada só
+         aproxima pelo lado de dentro e avisa — nunca fura. */
+      if(portaPermitida(p)){
         porta=p;atravessarPara=p.destino;
         alvo={x:p.x+dir[0]*0.30,z:p.z+dir[1]*0.30};
-      }else if(portaPermitida(p)){alvo=aproximacao;}
-      else{alvo=aproximacao;aviso=p;}
+      }else{alvo=aproximacao;aviso=p;}
     }
     if(!porta&&!aviso)
       alvo={x:clamp(x,-HALF_X+RAIO_PES+0.03,HALF_X-RAIO_PES-0.03),
@@ -17163,15 +17213,15 @@ function definirDestinoToque(x,z,opcoes){
   if(aviso){avisoCd=0;avisoPorta(aviso);}
   return true;
 }
-/* Clique na parte preta/abertura da porta (Everson 30/12): a porta
-   abre só ao chegar perto; já perto e com ela aberta, tocar na
-   abertura atravessa pro outro cenário. A área clicável é o
-   quadrilátero projetado do desenho preto na tela (plano vertical
-   da porta), não o ponto de chão embaixo do dedo — converter o
-   toque da parte preta pra chão jogava o destino deslocado pra
-   além da parede/fora do vão, e o clique nunca caía na porta.
-   De longe, tocar na porta não manda caminhar nem atravessar:
-   quem aproxima é o toque no chão, como antes. */
+/* Clique na porta (Everson 30/12): ou clica na parte preta da
+   porta, ou clica do outro lado dela para fazer a travessia.
+   A área clicável da parte preta é o quadrilátero projetado do
+   desenho preto na tela (plano vertical da porta), não o ponto
+   de chão embaixo do dedo — converter o toque da parte preta pra
+   chão jogava o destino deslocado pra além da parede/fora do
+   vão, e o clique nunca caía na porta. Clicar na porta de longe
+   também inicia o fluxo: caminha até ela, ela abre ao chegar
+   perto e passa direto, sem segundo clique. */
 function portaNaTela(sx,sy){
   let melhor=null,melhorDist=1e9;
   for(const p of AMBIENTES[ambienteAtual].portas){
@@ -17198,11 +17248,15 @@ function portaNaTela(sx,sy){
 }
 function atravessarPortaClique(p){
   if(BT||batalhaAtiva||modalAberto||vasculhando)return false;
-  if(distanciaPorta(p)>=1.3)return false; /* longe: não caminha nem atravessa */
   portalRearme=null; /* clique explícito na porta é escolha de voltar */
-  if(!portaPermitida(p)){avisoCd=0;avisoPorta(p);return true;} /* cartão/traje/chefe: avisa, não passa */
   const dir=direcaoLado(p.lado);
+  if(!portaPermitida(p)){
+    /* cartão/traje/chefe: aproxima e avisa, sem atravessar */
+    if(!naZeroG())definirDestinoToque(p.x+dir[0]*0.30,p.z+dir[1]*0.30,{portaClique:p});
+    else{avisoCd=0;avisoPorta(p);}
+    return true;}
   if(naZeroG()){
+    if(distanciaPorta(p)>=1.3)return false; /* zero-G longe: continua no joystick */
     /* zero-G continua no joystick pra se mover; perto e com a porta
        aberta, o clique na abertura passa pro outro lado */
     if(p.passagem||p.amt>=0.55){trocarAmbiente(p.destino,p.sx,p.sz,p.syaw,p);return true;}
@@ -17210,6 +17264,7 @@ function atravessarPortaClique(p){
     return true;
   }
   if(definirDestinoToque(p.x+dir[0]*0.30,p.z+dir[1]*0.30,{portaClique:p}))return true;
+  if(distanciaPorta(p)>=1.3)return false; /* longe e sem caminho: não teleporta */
   /* caminho de aproximação falhou (funil da antecâmara): reta curta
      alinhada no eixo da porta, esperando ela abrir no vão */
   const alinhamento={x:p.x-dir[0]*0.42,z:p.z-dir[1]*0.42};
@@ -17225,11 +17280,7 @@ function toqueNoChao(e){
   const r=cv.getBoundingClientRect();
   const sx=(e.clientX-r.left)*(W/r.width),sy=(e.clientY-r.top)*(H/r.height);
   const porta=portaNaTela(sx,sy);
-  if(porta){
-    if(distanciaPorta(porta)<1.3){
-      atravessarPortaClique(porta);return;}
-    return; /* longe da porta: clique nela não caminha nem atravessa */
-  }
+  if(porta){atravessarPortaClique(porta);return;}
   if(naZeroG())return; /* zero-G: chão não anda, só joystick (e a porta acima) */
   const p=telaParaChao(sx,sy);
   definirDestinoToque(p.x,p.z);
