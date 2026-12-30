@@ -209,9 +209,8 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
  background:#071522;border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
 #registroAcoes{flex:none;display:flex;gap:8px}
 #registroAcoes button{flex:1}
-/* Mapa = planta (rumo-a-titan-mapa-nave.html): mesma estética,
-   contorno na cor do cartão, andares no mesmo comprimento.
-   Não visitada: preta, sem contorno e sem nome. */
+/* Mapa da nave: planta dos três conveses no mesmo comprimento.
+   Sala não visitada fica preta, sem contorno e sem nome. */
 #mapa{align-items:stretch;justify-content:stretch;background:#050d18}
 #mapa .sheet{width:100vw;height:100dvh;max-height:none;border:none;border-radius:0;
  display:flex;flex-direction:column;overflow:hidden;position:relative;
@@ -224,29 +223,79 @@ body.zero-g #joy{display:block} /* joystick só aparece/age no zero-G; exploraç
 #mapaTabs button{min-height:48px;font-weight:800;text-transform:uppercase;border:1.5px solid #24425e;
  background:#0b1522;border-radius:13px;box-shadow:none}
 #mapaTabs button.sel{background:#22b8e6;color:#04121c;border-color:#22b8e6}
-#mapaGrade{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
- border:2px solid #37698d;border-radius:76px 76px 24px 24px;padding:22px 9px 14px;
- background:#000}
-.mapaPlan{display:grid;column-gap:5px;row-gap:0;grid-template-columns:1fr 34px 1fr;align-items:stretch;
- height:100%;min-height:520px;grid-auto-rows:1fr}
+#mapaGrade{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+ border:none;border-radius:0;padding:0;background:#000}
+/* Contorno conforme o desenho do Everson: corpo da nave em
+   retângulo reto, laterais e popa sem curva, e só a proa
+   fechando em arco de meia cúpula. O arco ocupa metade da
+   sala da ponta; a outra metade dela continua reta (50/50).
+   A margem preta maior à direita é o espaço da rosa dos
+   ventos, fora do contorno e sem montar em linha de junção. */
+.mapaPalco{position:relative;height:100%;min-height:520px}
+.mapaCasco{position:absolute;top:0;bottom:0;left:4%;right:52px;box-sizing:border-box;
+ background:linear-gradient(90deg,#081b2e,#0b2239 50%,#081b2e);
+ border:3px solid #4d9fd6;overflow:hidden;
+ border-radius:50% 50% 0 0/var(--mapa-arco,10%) var(--mapa-arco,10%) 0 0}
+.mapaRosa{position:absolute;right:5px;top:5px;z-index:3;width:40px;height:40px;
+ border:1.5px solid #37698d;border-radius:50%;background:radial-gradient(circle,#10263d 0 34%,#050d18 72%);
+ box-shadow:0 2px 10px #000c;pointer-events:none;color:#cfe8f7;font-size:9px;font-weight:900}
+.mapaRosa:before,.mapaRosa:after{content:"";position:absolute;background:#37698d;opacity:.75}
+.mapaRosa:before{left:50%;top:6px;bottom:6px;width:1px}
+.mapaRosa:after{top:50%;left:6px;right:6px;height:1px}
+.mapaRosa i{position:absolute;left:50%;top:50%;width:0;height:0;transform:translate(-50%,-100%);
+ border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:15px solid #ffd166;
+ filter:drop-shadow(0 0 2px #000)}
+.mapaRosa span{position:absolute;z-index:1;line-height:1;text-shadow:0 1px 3px #000}
+.mapaRosa .n{top:2px;left:50%;transform:translateX(-50%);color:#ffd166}
+.mapaRosa .s{bottom:2px;left:50%;transform:translateX(-50%)}
+.mapaRosa .o{right:3px;top:50%;transform:translateY(-50%)}
+.mapaRosa .l{left:3px;top:50%;transform:translateY(-50%)}
+.mapaPlan{position:absolute;inset:0;background:#000;display:grid;column-gap:0;row-gap:0;
+ grid-template-columns:1fr 54px 1fr;align-items:stretch;grid-auto-rows:1fr}
 .mapaSala{position:relative;width:100%;height:100%;min-height:0;text-align:left;color:#eaf4fc;
- background:#101f31;border:2px solid #7fa6c2;border-radius:14px;padding:8px;font:inherit;
+ background:var(--fundo);border:2px solid;border-radius:0;padding:8px 7px;font:inherit;
  cursor:pointer;overflow:hidden;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-start}
-.mapaSala:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--tint,#7fa6c2),transparent 58%);opacity:.22;pointer-events:none}
+.mapaSala:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--tint),transparent 58%);opacity:.14;pointer-events:none}
 .mapaSala.full{grid-column:1/4}
-.mapaSala b{position:relative;font-size:14px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
+/* A sala da proa preenche a ponta: metade arredondada pelo
+   arco do casco e metade reta, sem vão preto interno parecendo
+   sala secreta. As bordas externas das salas somem para o
+   único contorno de fora ser o azul da nave; dentro, as linhas
+   de junção são retas e sem raio nos cantos, para as salas se
+   conectarem umas às outras. */
+.mapaPonta{padding:34px 28px 8px;text-align:center;align-items:center;justify-content:flex-end}
+.mapaPonta b,.mapaPonta small{text-align:center}
+.mapaSala.bordaProa{border-top-color:transparent}
+.mapaSala.bordaPopa{border-bottom-color:transparent}
+.mapaSala.bordaEsq{border-left-color:transparent}
+.mapaSala.bordaDir{border-right-color:transparent}
+.mapaSala b{position:relative;font-size:12px;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
 .mapaSala small{position:relative;display:block;font-size:12px;color:#ffd166;margin-top:3px;font-weight:800}
-.mapaSala.sel{box-shadow:0 0 0 3px #ffd166}
-.mapaSala.cartao-none{--tint:#7fa6c2;border-color:#7fa6c2}
-.mapaSala.cartao-verde{--tint:#2fbf71;border-color:#2fbf71}
-.mapaSala.cartao-amarelo{--tint:#f2c94c;border-color:#f2c94c}
-.mapaSala.cartao-azul{--tint:#4db2ff;border-color:#4db2ff}
-.mapaSala.cartao-vermelho{--tint:#ff5a4e;border-color:#ff5a4e}
-.mapaCorr{margin:-1px 0;border:1.5px dashed #3d6a8c;background:#0a1a2acc;color:#9fc6de;border-radius:10px;
- font:inherit;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
- padding:2px;writing-mode:vertical-rl;box-shadow:none;min-height:0;height:100%;width:100%}
-.mapaCorr.sel{box-shadow:0 0 0 3px #ffd166}
-.mapaPreta{background:#000;border:none;border-radius:14px;height:100%;color:transparent;font-size:0}.mapaPreta:before,.mapaPreta:after{content:none!important;display:none!important}
+.mapaSala.sel{box-shadow:inset 0 0 0 3px #ffd166}
+/* Regra simples do Everson: sala que não usa cartão é cinza;
+   o restante é pela cor do cartão exigido para entrar nela:
+   verde, amarelo, azul ou vermelho. Nada de pintar área por
+   conta própria nem mudar sala de lugar. */
+.mapaSala.cartao-none{--tint:#8a97a3;border-color:#8a97a3;--fundo:linear-gradient(160deg,#3a4149,#23282e)}
+.mapaSala.cartao-verde{--tint:#2fbf71;border-color:#2fbf71;--fundo:linear-gradient(160deg,#14532d,#0c3520)}
+.mapaSala.cartao-amarelo{--tint:#f2c94c;border-color:#f2c94c;--fundo:linear-gradient(160deg,#57450f,#38300d)}
+.mapaSala.cartao-azul{--tint:#4db2ff;border-color:#4db2ff;--fundo:linear-gradient(160deg,#1d639f,#123f68)}
+.mapaSala.cartao-vermelho{--tint:#ff5a4e;border-color:#ff5a4e;--fundo:linear-gradient(160deg,#6e232c,#43161d)}
+/* Corredor padronizado nos três conveses: duas linhas centradas
+   no retângulo do corredor, nome na primeira linha e número
+   embaixo, mesmo formato, mesma posição e mesmo tamanho em
+   todo andar. */
+.mapaCorr{position:relative;margin:-1px 0;border:1.5px dashed #6b7680;background:#22282ecc;color:#d5dbe1;border-radius:0;
+ font:inherit;cursor:pointer;padding:2px 0;box-shadow:none;min-height:0;height:100%;width:100%;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:hidden}
+.mapaCorrNome{font-size:8.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;line-height:1.1;white-space:nowrap;pointer-events:none}
+.mapaCorrNum{font-size:17px;font-weight:900;line-height:1;color:#ffd166;pointer-events:none}
+.mapaCorr.sel{box-shadow:inset 0 0 0 3px #ffd166}
+.mapaVoce{position:absolute;z-index:3;width:26px;height:34px;background:#22c55e;
+ clip-path:polygon(50% 0,95% 45%,68% 45%,68% 100%,32% 100%,32% 45%,5% 45%);
+ filter:drop-shadow(0 0 2px #eafff2) drop-shadow(0 2px 4px #000c);
+ pointer-events:none;transform:translate(-50%,-50%) rotate(var(--mapa-angulo,0deg))}
+.mapaPreta{position:relative;background:#000;height:100%}
 .mapaPreta.full{grid-column:1/4}
 #mapaDetalhe{flex:none;min-height:58px;max-height:min(34dvh,300px);overflow-y:auto;overscroll-behavior:contain;margin-top:9px;
  background:#0b1522;border:1.5px solid #37698d;border-radius:14px;padding:10px 12px;
@@ -2890,8 +2939,9 @@ const SPR={
    Dano no monstro = ataque − DEF dele (mín. 1); DEF muda com a
    arma (DEFmachado / DEFrifle). Dano no herói = golpe − DEF do
    herói − 3 do traje equipado (mín. 1). Equipamento soma ao base:
-   machado +7, rifle +12 (máx. 6 tiros; munição guardada recarrega até 6), granada 16
-   no alvo e 10 nos ao lado, dano físico reduzido pela DEF física, kit cura 40% do HP,
+   machado +7, rifle +12 (máx. 6 tiros; munição guardada recarrega até 6), granada 16+base
+   no alvo e 10+metade da base nos ao lado (ampliada 24+base e 15+metade), dano físico
+   reduzido pela DEF física, kit cura 40% do HP,
    traje −3 de dano e 10% de bateria por luta. */
 const STATS_HEROI=[ /* ordem de PERSONAGENS */
  {hp:62,dano:3,def:2}, /* Engenheiro */
@@ -3195,7 +3245,7 @@ const TUTORIAIS={
  joystickZeroG:{titulo:'🧑‍🚀 Zero-G: joystick',
   texto:'Aqui, tocar no chão não funciona. Você precisa usar o joystick para se movimentar.\n\nEmpurre na direção desejada. Quando soltar, continuará flutuando. Para frear, empurre o joystick na direção contrária.\n\nSem gravidade, seu corpo também pode girar, invertendo os controles junto com ele.\n\n🧭 Dica: com a Piloto na liderança, você permanece sempre em pé. Se quiser, pode trocar o líder pela mochila 🎒.\n\nLembre-se: o traje consome bateria no zero-G. Se ela acabar, você ficará à deriva.'},
  mapa:{titulo:'🗺️ Mapa da nave',
-  texto:'Aqui você encontra as salas que já visitou. Toque em qualquer uma delas para rever os registros da história que encontrou pelo caminho.'},
+  texto:'Aqui você encontra as salas que já visitou. A flechinha verde mostra onde você está e para onde está olhando. Toque em qualquer sala para rever os registros da história que encontrou pelo caminho.'},
  mochila:{titulo:'🎒 Sua mochila',
    texto:'Toque em alguém da equipe para conferir seus equipamentos ou colocá-lo na liderança.\nA barra ao lado do nível mostra o quanto falta para a equipe ficar mais forte.\nFicou na dúvida sobre algum item? Toque nele para descobrir para que serve.'},
  motorSecundarioModal:{titulo:'⚙ Motor secundário',
@@ -4200,13 +4250,13 @@ const ESPECIAIS_CRIATURA={
   texto:'Sua carapaça resiste ao Bio e o ácido ainda acrescenta 3 de dano.'},
  polvo:{nome:'Tentáculos',resistenteBio:false,
   texto:'O golpe forte atinge toda a equipe. O Bio funciona com força total contra ele.'},
- tardigrado:{nome:'Tardígrado',resistenteBio:true,
+ tardigrado:{nome:'Esmagamento',resistenteBio:true,
   texto:'Quando está encolhido, resiste ao Bio. Seu golpe forte esmaga toda a equipe.'},
  vermeTubulacao:{nome:'Emboscada do duto',resistenteBio:true,
   texto:'Sua pele resiste ao Bio. Ataca quem estiver mais saudável e ainda causa 3 de dano extra com ácido.'},
  derivante:{nome:'Impulso zero-G',resistenteBio:true,
   texto:'Seu corpo resiste ao Bio. Gira, bate e agarra o alvo.'},
- metamorfo:{nome:'Metamorfo',resistenteBio:true,
+ metamorfo:{nome:'Forma furiosa',resistenteBio:true,
   texto:'Muda de forma e resiste ao Bio. Seu golpe forte atinge toda a equipe. Na segunda fase, fica ainda mais furioso.'}};
 function especialCriatura(tipo){return ESPECIAIS_CRIATURA[tipo]||
  {nome:'Golpe',resistenteBio:false,texto:''};}
@@ -4589,14 +4639,14 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
        {gesto:'recarregar',armaTipo:null});}
    else{btLog('Só a Médica e o Cientista equipam item da mochila na luta.');renderBatalhaMenu();return;}
    atualizarHUD();return;}
- if(tipo==='bio'){ /* Bio: seringa só do Cientista, ignora a defesa (resistente segura metade) */
+ if(tipo==='bio'){ /* Bio: seringa só do Cientista; fraco contra Bio recebe metade a mais e ignora a defesa, resistente segura metade da defesa */
    normalizarKitBio();
    if(heroi!==3){btLog('Só o Cientista usa o Bio.');renderBatalhaMenu();return;}
    if((G.bioCargas||0)<=0){btLog('Sem Bio equipado. Use Equipar Bio para repor da mochila.');renderBatalhaMenu();return;}
    if(!alvo)return;
    G.bioCargas--;const idx=BT.alvo;
    btAnim('tiro',760,0.46,()=>{
-     const dano=danoNoInimigo(BT.inimigos[idx],ataqueHeroi(heroi,'bio'),'rifle',true);
+     const dano=danoNoInimigo(BT.inimigos[idx],ataqueHeroi(heroi,'bio',BT.inimigos[idx].resistenteBio?1:1.5),'rifle',true);
      aplicarDanoInimigo(idx,dano,'💊 '+nome+' Bio');},
      {armaTipo:null});
    aplicarEquip();atualizarHUD();return;}
@@ -4640,14 +4690,16 @@ function acaoHeroi(tipo,alvoAliado,alvoConfirmado){
      BT.cds[heroi]=BT.rodada+HABILIDADES[0].cd;}
    G.inv.granada--;
    const mult=tipo==='granadaAmpliada'?1.5:1;
+   const baseGranada=danoBaseHeroi(heroi); /* base de quem arremessa: dano base + bônus do nível */
    const centro=BT.alvo;
    btAnim('granada',1020,0.88,()=>{
-     /* granada é dano físico: 16 no alvo, 10 nos ao lado
-        (x1,5 ampliada), DEF física (defM) de cada um reduz */
-     aplicarDanoInimigo(centro,danoNoInimigo(BT.inimigos[centro],16*mult,'machado',false),'💣 '+nome+' granada'+(mult>1?' ampliada':''));
+     /* granada soma a base: normal 16+base no alvo e 10+metade
+        da base nos lados; ampliada 24+base e 15+metade (base
+        depois do multiplicador). DEF física reduz cada explosão */
+     aplicarDanoInimigo(centro,danoNoInimigo(BT.inimigos[centro],16*mult+baseGranada,'machado',false),'💣 '+nome+' granada'+(mult>1?' ampliada':''));
      for(const j of[centro-1,centro+1])
        if(BT.inimigos[j]&&BT.inimigos[j].hp>0)
-         aplicarDanoInimigo(j,danoNoInimigo(BT.inimigos[j],10*mult,'machado',false),'💣 respingo');},
+         aplicarDanoInimigo(j,danoNoInimigo(BT.inimigos[j],10*mult+Math.floor(baseGranada/2),'machado',false),'💣 respingo');},
      {armaTipo:null});}
  else if(tipo==='habilidade'){
    const hab=HABILIDADES[heroi];
@@ -14672,48 +14724,69 @@ const AMBIENTES={
 }
 /* ===== mapa progressivo dos 3 conveses =====
    Antes de entrar, o cômodo é INVISÍVEL no mapa (sem nome, sem
-   contorno). Entrou uma vez, revela a sala inteira com nome e fica
-   salvo em G.mapaDescobertos. Sem marcador de posição, sem tempo
-   real: o mapa só guarda o que já foi visitado. Inclui os cômodos
-   ainda em construção (superior) como espaço invisível. */
+   contorno). Entrou uma vez, revela a sala inteira com nome e
+   fica salvo em G.mapaDescobertos. Ao abrir, uma flechinha
+   verde mostra a sala e a direção do jogador naquele momento,
+   sem rastreamento em tempo real.
+
+   Regra única de lados do mapa, conforme o caminho jogado e as
+   letras N/O/L/S que o Everson marcou nos prints das salas:
+   Norte é a proa (topo), Sul é a popa, Oeste fica à direita do
+   desenho e Leste à esquerda. As linhas abaixo estão na ordem
+   da planta; nos conveses com espelharLados, cada linha de
+   salas frente a frente é desenhada invertida (direita e
+   esquerda trocam, corredor continua no meio). O Porão já
+   estava nesse sentido, então não espelha. Nada de ajuste sala
+   por sala: mudou a regra, muda num lugar só. */
 const MAPA_CONVESES={
- superior:{nome:'Superior',salas:[
-  {id:'motorSecundario',nome:'Motor secundário · proa',cartao:'amarelo',x:0,y:0,w:62,h:11},
-  {id:'banheiroM',nome:'Banheiro masculino',x:0,y:11,w:26,h:19},
-  {id:'banheiroF',nome:'Banheiro feminino',x:36,y:11,w:26,h:19},
-  {id:'corredorBanheiros',nome:'Corredor 2',x:26,y:11,w:10,h:19,corredor:true},
-  {id:'salaComum',nome:'Sala comum',cartao:'verde',x:0,y:30,w:62,h:14},
-  {id:'refeitorio',nome:'Refeitório',x:0,y:44,w:26,h:38},
-  {id:'cozinha',nome:'Cozinha',cartao:'verde',x:36,y:44,w:26,h:38},
-  {id:'corredorSuperior',nome:'Corredor 1',x:26,y:44,w:10,h:38,corredor:true},
-  {id:'escadariaSuperior',nome:'Escadaria superior · popa',x:0,y:82,w:62,h:18,corredor:true}]},
- principal:{nome:'Principal',salas:[
-  {id:'cabine',nome:'Cabine de comando · proa',cartao:'vermelho',x:0,y:0,w:62,h:9},
-  {id:'dormitorio',nome:'Dormitórios',cartao:'verde',x:0,y:9,w:26,h:12},
-  {id:'oficiais',nome:'Quartos dos oficiais',cartao:'amarelo',x:36,y:9,w:26,h:12},
-  {id:'corredor',nome:'Corredor 3',x:26,y:9,w:10,h:12,corredor:true},
-  {id:'seguranca',nome:'Sala de segurança',cartao:'azul',x:0,y:21,w:26,h:12},
-  {id:'capsulas',nome:'Cápsulas de escape',x:36,y:21,w:26,h:12},
-  {id:'corredor2',nome:'Corredor 4',x:26,y:21,w:10,h:12,corredor:true},
-  {id:'laboratorios',nome:'Laboratórios',x:0,y:33,w:26,h:12},
-  {id:'cultivo',nome:'Cultivo',x:36,y:33,w:26,h:12},
-  {id:'corredor3',nome:'Corredor 5',x:26,y:33,w:10,h:12,corredor:true},
-  {id:'energia',nome:'Controle de energia',cartao:'azul',x:0,y:45,w:26,h:12},
-  {id:'medico',nome:'Departamento médico',x:36,y:45,w:26,h:12},
-  {id:'corredor4',nome:'Corredor 6',x:26,y:45,w:10,h:12,corredor:true},
-  {id:'criogenia',nome:'Criogenia · 0-G',cartao:'azul',x:0,y:57,w:62,h:11,zeroG:true},
-  {id:'armas',nome:'Sala de armas',cartao:'azul',x:0,y:68,w:26,h:16},
-  {id:'vida',nome:'Sala da Vida',cartao:'azul',x:36,y:68,w:26,h:16},
-  {id:'corredor5',nome:'Corredor 7',x:26,y:68,w:10,h:16,corredor:true},
-  {id:'escadarias',nome:'Escadarias da popa',x:0,y:84,w:62,h:16,corredor:true}]},
- porao:{nome:'Porão',salas:[
-  {id:'motor',nome:'Motor principal · 0-G · proa',cartao:'vermelho',x:0,y:0,w:62,h:14,zeroG:true},
-  {id:'antecamara',nome:'Antecâmara blindada',cartao:'vermelho',x:0,y:14,w:62,h:14},
-  {id:'garagem',nome:'Garagem',x:0,y:28,w:62,h:17},
-  {id:'manutencao',nome:'Manutenção',x:0,y:45,w:26,h:25},
-  {id:'oficina',nome:'Oficina',x:36,y:45,w:26,h:25},
-  {id:'corredorPorao',nome:'Corredor 8',x:26,y:45,w:10,h:25,corredor:true},
-  {id:'carga',nome:'Carga · 0-G · popa',x:0,y:70,w:62,h:30,zeroG:true}]}
+ superior:{nome:'Superior',espelharLados:true,
+  linhas:[['motorSecundario'],['banheiroM','corredorBanheiros','banheiroF'],
+   ['salaComum'],['refeitorio','corredorSuperior','cozinha'],['escadariaSuperior']],
+  salas:[
+   {id:'motorSecundario',nome:'Motor secundário · proa',cartao:'amarelo'},
+   {id:'banheiroM',nome:'Banheiro masculino'},
+   {id:'banheiroF',nome:'Banheiro feminino'},
+   {id:'corredorBanheiros',nome:'Corredor 2',corredor:true},
+   {id:'salaComum',nome:'Sala comum',cartao:'verde'},
+   {id:'refeitorio',nome:'Refeitório'},
+   {id:'cozinha',nome:'Cozinha',cartao:'verde'},
+   {id:'corredorSuperior',nome:'Corredor 1',corredor:true},
+   {id:'escadariaSuperior',nome:'Escadaria superior · popa',corredor:true}]},
+ principal:{nome:'Principal',espelharLados:true,
+  linhas:[['cabine'],['dormitorio','corredor','oficiais'],
+   ['seguranca','corredor2','capsulas'],['laboratorios','corredor3','cultivo'],
+   ['energia','corredor4','medico'],['criogenia'],
+   ['armas','corredor5','vida'],['escadarias']],
+  salas:[
+   {id:'cabine',nome:'Cabine de comando · proa',cartao:'vermelho'},
+   {id:'dormitorio',nome:'Dormitórios',cartao:'verde'},
+   {id:'oficiais',nome:'Quartos dos oficiais',cartao:'amarelo'},
+   {id:'corredor',nome:'Corredor 3',corredor:true},
+   {id:'seguranca',nome:'Sala de segurança',cartao:'azul'},
+   {id:'capsulas',nome:'Cápsulas de escape'},
+   {id:'corredor2',nome:'Corredor 4',corredor:true},
+   {id:'laboratorios',nome:'Laboratórios'},
+   {id:'cultivo',nome:'Cultivo'},
+   {id:'corredor3',nome:'Corredor 5',corredor:true},
+   {id:'energia',nome:'Controle de energia',cartao:'azul'},
+   {id:'medico',nome:'Departamento médico'},
+   {id:'corredor4',nome:'Corredor 6',corredor:true},
+   {id:'criogenia',nome:'Criogenia · 0-G',cartao:'azul'},
+   {id:'armas',nome:'Sala de armas',cartao:'azul'},
+   {id:'vida',nome:'Sala da Vida',cartao:'azul'},
+   {id:'corredor5',nome:'Corredor 7',corredor:true},
+   {id:'escadarias',nome:'Escadarias da popa',corredor:true}]},
+ porao:{nome:'Porão',
+  linhas:[['motor'],['antecamara'],['garagem'],
+   ['manutencao','corredorPorao','oficina'],['carga']],
+  salas:[
+   {id:'motor',nome:'Motor principal · 0-G · proa',cartao:'vermelho'},
+   {id:'antecamara',nome:'Antecâmara blindada',cartao:'vermelho'},
+   {id:'garagem',nome:'Garagem'},
+   {id:'manutencao',nome:'Manutenção'},
+   {id:'oficina',nome:'Oficina'},
+   {id:'corredorPorao',nome:'Corredor 8',corredor:true},
+   {id:'carga',nome:'Carga · 0-G · popa'}]}
 };
 let mapaConves='principal';
 function mapaTotal(){return Object.values(MAPA_CONVESES).reduce((n,c)=>n+c.salas.length,0);}
@@ -14746,6 +14819,40 @@ function migrarMapaSaveAntigo(){
 let mapaSalaSel=null;
 function registrosDaSalaMapa(id){return HISTORIA.filter(r=>(r.mapaSala||r.sala)===id);}
 let mapaAbrirNaSala=false;
+/* Posição congelada no momento de abrir o mapa: uma flechinha
+   verde na sala atual, com a ponta na direção do personagem,
+   tipo GPS. Não
+   acompanha o jogador com o mapa aberto. Se um save antigo ainda
+   não tiver a sala atual revelada, abrir o mapa revela só ela,
+   sem mostrar nenhum vizinho. */
+let mapaPosicaoAtual=null;
+function capturarPosicaoMapa(){
+  revelarNoMapa(ambienteAtual);
+  mapaPosicaoAtual={ambiente:ambienteAtual,x:player.x,z:player.z,yaw:player.yaw};
+  return mapaPosicaoAtual;}
+function marcadorPosicaoMapa(id,corredorEstreito){
+  if(!mapaPosicaoAtual||mapaPosicaoAtual.ambiente!==id||!AMBIENTES[id])return null;
+  const A=AMBIENTES[id];
+  /* Mesma regra de lados do mapa: proa em cima, popa embaixo e
+     horizontal espelhada, para a flechinha apontar para o mesmo
+     lado que o jogador está virado na tela. */
+  const horiz=-mapaPosicaoAtual.z/Math.max(.1,A.hz);
+  const vert=mapaPosicaoAtual.x/Math.max(.1,A.hx);
+  let left=50+horiz*34,top=50+vert*34;
+  if(corredorEstreito){left=50;top=Math.max(16,Math.min(84,50+vert*36));}
+  else{
+    left=Math.max(16,Math.min(84,left));
+    top=Math.max(38,Math.min(84,top));
+    if(top<62&&left<68)top=62; /* não tapa nome nem descobertas */
+  }
+  const dx=-Math.cos(mapaPosicaoAtual.yaw); /* espelhado junto com a planta */
+  const dy=Math.sin(mapaPosicaoAtual.yaw);
+  const angulo=Math.atan2(dx,-dy)*180/Math.PI;
+  const m=document.createElement('span');
+  m.className='mapaVoce';m.setAttribute('aria-hidden','true');
+  m.style.left=left+'%';m.style.top=top+'%';
+  m.style.setProperty('--mapa-angulo',angulo+'deg');
+  return m;}
 function renderMapa(){
   $('mapaProg').textContent='Cômodos descobertos: '+mapaDescobertosCount()+' de '+mapaTotal()+
     ' · registros '+historiaAchados()+' de '+HISTORIA.length;
@@ -14754,41 +14861,70 @@ function renderMapa(){
     const b=document.createElement('button');b.textContent=conves.nome;
     b.className=id===mapaConves?'sel':'';b.setAttribute('aria-selected',id===mapaConves?'true':'false');
     b.onclick=()=>{mapaConves=id;renderMapa();};tabs.appendChild(b);}
-  /* Planta do arquivo do mapa: linhas proa->popa, salas frente a
-     frente com corredor no meio, largura total atravessando.
-     Comprimento fixo igual nos 3 andares (CSS .mapaPlan). */
-  const LAYOUT={
-   superior:[['motorSecundario'],['banheiroM','corredorBanheiros','banheiroF'],['salaComum'],
-     ['refeitorio','corredorSuperior','cozinha'],['escadariaSuperior']],
-   principal:[['cabine'],['dormitorio','corredor','oficiais'],['seguranca','corredor2','capsulas'],
-     ['laboratorios','corredor3','cultivo'],['energia','corredor4','medico'],['criogenia'],
-     ['armas','corredor5','vida'],['escadarias']],
-   porao:[['motor'],['antecamara'],['garagem'],['manutencao','corredorPorao','oficina'],['carga']]};
+  const conves=MAPA_CONVESES[mapaConves];
+  const linhas=conves.linhas.map(linha=>
+    conves.espelharLados&&linha.length===3?[linha[2],linha[1],linha[0]]:linha);
   const porId={};MAPA_CONVESES[mapaConves].salas.forEach(x=>porId[x.id]=x);
   const grade=$('mapaGrade');grade.innerHTML='';
+  /* Uma rosa dos ventos só para os três conveses, no preto fora
+     do contorno azul da nave, no canto superior direito: fora
+     de qualquer sala, sem montar em linha de junção. Igual nos
+     três andares, seguindo as letras que o Everson marcou nos
+     prints das salas: Norte para a proa no topo, Sul para a
+     popa, Oeste à direita e Leste à esquerda no desenho. */
+  const rosa=document.createElement('div');rosa.className='mapaRosa';
+  rosa.setAttribute('aria-label',
+    'Rosa dos ventos: norte para a proa, sul para a popa, oeste à direita e leste à esquerda');
+  rosa.innerHTML='<i></i><span class="n">N</span><span class="s">S</span>'+
+    '<span class="o">O</span><span class="l">L</span>';
+  const palco=document.createElement('div');palco.className='mapaPalco';
+  const casco=document.createElement('div');casco.className='mapaCasco';
   const plan=document.createElement('div');plan.className='mapaPlan';
-  for(const linha of LAYOUT[mapaConves])for(const id of linha){
+  /* Primeira linha mais alta: é a sala da ponta. O arco da
+     proa ocupa metade dela e a outra metade fica reta (50/50),
+     então a altura do arco é metade da fração dessa linha. */
+  const primeiraLinha=mapaConves==='principal'?1.45:1.25;
+  plan.style.gridTemplateRows=primeiraLinha+'fr'+
+    ' repeat('+(linhas.length-1)+',1fr)';
+  casco.style.setProperty('--mapa-arco',
+    (50*primeiraLinha/(primeiraLinha+linhas.length-1))+'%');
+  linhas.forEach((linha,li)=>{for(const [ci,id] of linha.entries()){
     const sala=porId[id];if(!sala)continue;
+    const ponta=li===0?' mapaPonta':'';
+    const bordas=(li===0?' bordaProa':'')+(li===linhas.length-1?' bordaPopa':'')+
+      (linha.length===1||ci===0?' bordaEsq':'')+(linha.length===1||ci===linha.length-1?' bordaDir':'');
     const vista=!!(G.mapaDescobertos&&G.mapaDescobertos[id]);
     if(!vista){ /* não visitada: preta, sem contorno, sem nome */
       const d=document.createElement('div');
-      d.className='mapaPreta'+(linha.length===1?' full':'');
+      d.className='mapaPreta'+(linha.length===1?' full':'')+ponta;
       plan.appendChild(d);continue;}
     const d=document.createElement('button');
     if(sala.corredor&&linha.length===3){
       d.className='mapaCorr'+(id===mapaSalaSel?' sel':'');
-      d.textContent='· '+sala.nome+' ·';
+      /* duas linhas centradas: nome em cima, número embaixo,
+         padronizado nos três conveses */
+      const partes=sala.nome.match(/^(.*?)(\d+)$/);
+      const nm=document.createElement('span');nm.className='mapaCorrNome';
+      nm.textContent=partes?partes[1].trim():sala.nome;d.appendChild(nm);
+      if(partes){const nb=document.createElement('b');nb.className='mapaCorrNum';
+        nb.textContent=partes[2];d.appendChild(nb);}
+      d.setAttribute('aria-label',sala.nome);
     }else{
-      d.className='mapaSala cartao-'+(sala.cartao||'none')+(linha.length===1?' full':'')+(id===mapaSalaSel?' sel':'');
+      d.className='mapaSala cartao-'+(sala.cartao||'none')+(linha.length===1?' full':'')+ponta+bordas+(id===mapaSalaSel?' sel':'');
       const b=document.createElement('b');b.textContent=sala.nome;d.appendChild(b);
       const regs=registrosDaSalaMapa(id);
       if(regs.length){const achados=regs.filter(r=>G.descobertas&&G.descobertas[r.id]).length;
         const sm=document.createElement('small');sm.textContent='📖 '+achados+'/'+regs.length;d.appendChild(sm);}
     }
-    d.title=sala.nome;
+    const marcador=marcadorPosicaoMapa(id,!!(sala.corredor&&linha.length===3));
+    if(marcador)d.appendChild(marcador);
+    d.title=sala.nome+(marcador?' · você está aqui':'');
     d.onclick=()=>{mapaSalaSel=id;renderMapa();};
-    plan.appendChild(d);}
-  grade.appendChild(plan);
+    plan.appendChild(d);}});
+  casco.appendChild(plan);
+  palco.appendChild(casco);
+  palco.appendChild(rosa); /* no preto fora do contorno da nave */
+  grade.appendChild(palco);
   renderMapaDetalhe();}
 function renderMapaDetalhe(){
   const box=$('mapaDetalhe');box.innerHTML='';
@@ -15243,7 +15379,7 @@ function drawRoom(now,entities){
    separadas); 12 restantes no superior. Sem nomear móvel, sem
    sinalizar comum; não lido bloqueado sem spoiler. */
 const HISTORIA_PARTES=[{"n": 1, "nome": "Já estavam dentro", "desc": "As criaturas já estavam dentro."}, {"n": 2, "nome": "Vieram do laboratório", "desc": "O rastro leva ao cultivo, e a culpa cai nos cientistas."}, {"n": 3, "nome": "Uns contra os outros", "desc": "A tripulação se volta contra ela mesma."}, {"n": 4, "nome": "A verdade no ar", "desc": "Radiação, microrganismos das algas e o ar caindo."}, {"n": 5, "nome": "Mortes e negação", "desc": "Mortes, e quem ainda não acredita."}, {"n": 6, "nome": "O futuro na Sala da Vida", "desc": "Os embriões que todos querem proteger."}, {"n": 7, "nome": "O coração da nave", "desc": "O motor, a cabine e o caminho para Titã."}];
-const HISTORIA=[{"id": 1, "parte": 1, "titulo": "💻 Dormitórios — alerta, 03:17", "texto": "03:17. Detectamos movimento dentro dos alojamentos. Nenhuma porta externa foi aberta. Não sabemos como entraram, mas uma coisa está clara: quando percebemos a presença deles, já estavam dentro da nave.", "sala": "dormitorio", "x": -1.55, "z": 3.43, "mapaSala": "dormitorio"}, {"id": 2, "parte": 1, "titulo": "📝 Bilhete no beliche", "texto": "Não consegui dormir. Ouvi alguma coisa arranhando o corredor. Fiquei imóvel, tentando não fazer barulho. O som parou quando prendi a respiração. Não sei se foi coincidência.", "sala": "dormitorio", "x": 1.62, "z": -3.38, "mapaSala": "dormitorio"}, {"id": 3, "parte": 1, "titulo": "💻 Oficiais — ordem interna", "texto": "Fechem as portas dos dormitórios e confiram pessoalmente quem ainda está vivo. Não abram para qualquer um. Se ouvirem alguém chamando pelo nome, tenham certeza de quem está do outro lado.", "sala": "oficiais", "x": -2.25, "z": 2.13, "mapaSala": "oficiais"}, {"id": 4, "parte": 1, "titulo": "📝 Oficiais — recado a lápis", "texto": "O cartão azul está no armário do vestiário do nosso banheiro, atrás das toalhas. Deixei ali porque não é seguro manter isso sobre a mesa. Não contem a ninguém.", "sala": "oficiais", "x": 2.95, "z": -3.42, "mapaSala": "oficiais"}, {"id": 5, "parte": 1, "titulo": "💻 Criogenia — protocolo quebrado", "texto": "Encontramos três câmaras vazias e outras duas ainda mornas. Alguém passou entre as pessoas que deveriam estar dormindo, mas nenhum sensor registrou a abertura das câmaras. Precisamos descobrir o que aconteceu.", "sala": "criogenia", "x": -3.31, "z": 1.85, "mapaSala": "criogenia"}, {"id": 6, "parte": 1, "titulo": "📝 Criogenia — anotação no vidro", "texto": "Havia condensação do lado de dentro da câmara. Parecia que alguma coisa tinha respirado ali. O pior é pensar que estava olhando para nós enquanto dormíamos.", "sala": "criogenia", "x": 3.42, "z": -1.85, "mapaSala": "criogenia"}, {"id": 7, "parte": 2, "titulo": "💻 Laboratórios — primeira suspeita", "texto": "Os primeiros sinais das criaturas foram encontrados neste setor. Alguns já estão acusando os cientistas, mas não tirem conclusões antes de conferir as datas dos registros. A origem pode ser diferente do que estão imaginando.", "sala": "laboratorios", "x": -2.45, "z": 3.43, "mapaSala": "laboratorios"}, {"id": 8, "parte": 2, "titulo": "📝 Laboratórios — bilhete rasgado", "texto": "Não foi um experimento. Procurem os registros da radiação espacial. Tentamos avisar sobre as alterações nos microrganismos, mas disseram que estávamos exagerando. Agora ninguém quer ouvir explicações.", "sala": "laboratorios", "x": 2.65, "z": 2.85, "mapaSala": "laboratorios"}, {"id": 9, "parte": 2, "titulo": "💻 Cultivo — origem do rastro", "texto": "Encontramos quitina nos tanques e uma película viva nos filtros. Os rastros começam no sistema de cultivo que produzia o oxigênio. As criaturas não nasceram de um experimento, mas tudo indica que vieram das alterações ocorridas ali.", "sala": "cultivo", "x": -3.43, "z": -2.95, "mapaSala": "cultivo"}, {"id": 10, "parte": 2, "titulo": "📝 Cultivo — anotação de turno", "texto": "Encontrei uma fibra que brilha no escuro. Ela se separa em filamentos e queima quando tentamos removê-la. Os microrganismos mudaram depois do incidente. Não faço ideia do que podem fazer dentro de um organismo humano.", "sala": "cultivo", "x": -3.0, "z": 3.15, "mapaSala": "cultivo"}, {"id": 11, "parte": 3, "titulo": "💻 Energia — quadro de carga", "texto": "Vários setores foram isolados à força. Cada grupo tenta proteger o próprio espaço, mas desligar a energia de um setor também pode deixar alguém preso do outro lado. Estamos começando a lutar uns contra os outros.", "sala": "energia", "x": 0.65, "z": 0.25, "mapaSala": "energia"}, {"id": 12, "parte": 3, "titulo": "📝 Energia — recado no console", "texto": "Ainda temos células de reserva. Se as luzes apagarem, não saiam correndo no escuro. Pelo que observamos, essas coisas conseguem localizar melhor quem faz barulho.", "sala": "energia", "x": 3.42, "z": -1.85, "mapaSala": "energia"}, {"id": 13, "parte": 3, "titulo": "📝 Médico — anotação apressada", "texto": "Os kits médicos prontos estão quase acabando. O restante precisa ser preparado com amostras, fibras e material da bancada. Não desperdicem suprimentos. Ainda podemos precisar deles para salvar alguém.", "sala": "medico", "x": -1.55, "z": -3.42, "mapaSala": "medico"}, {"id": 14, "parte": 3, "titulo": "💻 Segurança — câmeras, trecho 4", "texto": "As imagens mostram as criaturas primeiro. Depois vêm os gritos. Os disparos só começam mais tarde. Estão culpando os cientistas, mas as gravações deixam claro que eles não começaram o ataque.", "sala": "seguranca", "x": 0, "z": 0.55, "mapaSala": "seguranca"}, {"id": 15, "parte": 3, "titulo": "📝 Segurança — bilhete no armário", "texto": "Levaram quase tudo do armário, mas deixaram o machado de incêndio. Ele consegue cortar os tentáculos, mesmo quando ficam grudados na superfície. Não confiem no laser para tudo. É o machado que tem funcionado.", "sala": "seguranca", "x": -2.18, "z": -3.42, "mapaSala": "seguranca"}, {"id": 16, "parte": 3, "titulo": "💻 Armas — inventário", "texto": "A nave tinha apenas um equipamento laser disponível para uso geral. As outras armas foram distribuídas sem controle, e agora ninguém sabe exatamente com quem estão. A falta de organização virou mais um problema.", "sala": "armas", "x": -1.15, "z": 0.85, "mapaSala": "armas"}, {"id": 17, "parte": 3, "titulo": "📝 Armas — anotação no suporte vazio", "texto": "Quem pegou as armas, devolva o que puder. Hoje você pode estar do lado de quem atira. Amanhã pode ser você atrás de uma porta, esperando que alguém decida se ainda é humano.", "sala": "armas", "x": 3.42, "z": -0.35, "mapaSala": "armas"}, {"id": 18, "parte": 4, "titulo": "💻 Laboratórios — a verdade, enfim", "texto": "A explosão cósmica provocou um aumento temporário da radiação espacial. Os microrganismos presentes nos cultivos de algas foram atingidos e sofreram alterações rápidas. Não houve experimento humano. As criaturas surgiram dessas mudanças.", "sala": "laboratorios", "x": 1.65, "z": 0.35, "mapaSala": "laboratorios"}, {"id": 19, "parte": 4, "titulo": "💻 Cultivo — pulmão ferido", "texto": "As algas produzem o oxigênio que mantém todos vivos, mas dependem dos microrganismos para se desenvolver. Agora os cultivos estão adoecendo. Se continuarem assim, a produção de oxigênio vai cair cada vez mais.", "sala": "cultivo", "x": -3.6, "z": 0, "mapaSala": "cultivo"}, {"id": 20, "parte": 4, "titulo": "📝 Médico — prontuário resumido", "texto": "Muitos morreram nos ataques das criaturas. Outros foram atingidos por disparos feitos por pessoas da própria tripulação. Também houve casos de infecção, agravados pelo estado dos cultivos. O pânico terminou o que os ataques começaram.", "sala": "medico", "x": -2.45, "z": 3.43, "mapaSala": "medico"}, {"id": 21, "parte": 5, "titulo": "💻 Cápsulas — instrução de emergência", "texto": "Antes de entrar nas cápsulas, vistam os trajes. A saída coloca vocês em zero-G. Mas há outra decisão: o que fazer com os embriões da Sala da Vida? Fugir e salvar apenas a própria vida não garante que a missão continue.", "sala": "capsulas", "x": -2.45, "z": 3.43, "mapaSala": "capsulas"}, {"id": 22, "parte": 5, "titulo": "📝 Cápsulas — anotação no suporte", "texto": "Vesti o traje e comecei a chorar dentro do capacete. Fiquei ali por um tempo, sem conseguir me mexer. Depois passou. Se você está lendo isto, vista o seu e continue.", "sala": "capsulas", "x": 3.42, "z": 1.65, "mapaSala": "capsulas"}, {"id": 23, "parte": 5, "titulo": "💻 Banheiro masculino — aviso no painel", "texto": "O sistema de água e o de ar fazem parte de um circuito fechado. O que acontece nos cultivos pode afetar mais do que imaginamos. O cartão amarelo está na pia.", "sala": "banheiroM", "x": -0.95, "z": -3.3, "mapaSala": "banheiroM"}, {"id": 24, "parte": 5, "titulo": "📝 Banheiro masculino — bilhete molhado", "texto": "A água é reciclada, assim como o ar. Se perceber alguma coisa diferente na água, não beba antes de verificar. E avise alguém. Não dá para continuar ignorando os sinais.", "sala": "banheiroM", "x": 2.76, "z": -2.775, "mapaSala": "banheiroM"}, {"id": 25, "parte": 5, "titulo": "💻 Sala comum — quadro de avisos", "texto": "“Não acreditem nos cientistas.”\n\nAlguém escreveu logo abaixo:\n\n“Eles mostraram os registros da radiação. Nós é que não quisemos ouvir.”", "sala": "salaComum", "x": -3.6, "z": 2.9, "mapaSala": "salaComum"}, {"id": 26, "parte": 5, "titulo": "📝 Sala comum — anotação na mesa", "texto": "A festa de chegada a Titã continua marcada. Não cancelem. Sei que parece absurdo pensar nisso agora, mas precisamos ter alguma coisa pela qual continuar.", "sala": "salaComum", "x": -2.55, "z": -1.55, "mapaSala": "salaComum"}, {"id": 27, "parte": 5, "titulo": "📝 Cozinha — lista riscada", "texto": "As rações estão sendo contadas. Alguns nomes foram riscados da lista. Guardem o que puderem, inclusive os alimentos que ainda podem ser usados para recuperar alguém. Não desperdicem nada.", "sala": "cozinha", "x": 0.2, "z": -3.38, "mapaSala": "cozinha"}, {"id": 28, "parte": 5, "titulo": "📝 Cozinha — recado na despensa", "texto": "Deixem uma parte guardada para quem ainda vai acordar. Eles vão despertar com fome, sem saber o que aconteceu aqui. Pelo menos podemos deixar alguma coisa para receber essas pessoas.", "sala": "cozinha", "x": 3.45, "z": 2.85, "mapaSala": "cozinha"}, {"id": 29, "parte": 5, "titulo": "📝 Refeitório — anotação na mesa do fundo", "texto": "A bandeja de quem não voltou continua na mesa do fundo. Ninguém teve coragem de retirar. O cartão verde está embaixo do guardanapo.", "sala": "refeitorio", "x": -0.55, "z": -1.1, "mapaSala": "refeitorio"}, {"id": 30, "parte": 5, "titulo": "📝 Refeitório — bilhete na prateleira", "texto": "Já não comemos juntos. Cada um pega sua bandeja e vai para algum canto. Continuamos culpando os cientistas, mas isso não vai trazer ninguém de volta.", "sala": "refeitorio", "x": 3.45, "z": -0.55, "mapaSala": "refeitorio"}, {"id": 31, "parte": 6, "titulo": "💻 Sala da Vida — manifesto", "texto": "Esta sala guarda os embriões humanos que serão desenvolvidos em Titã. Eles representam a continuidade da humanidade. Mesmo quando tudo desmoronou e começamos a brigar entre nós, havia uma coisa em que todos concordavam: ninguém toca nesta sala.", "sala": "vida", "x": -2.45, "z": 3.43, "mapaSala": "vida"}, {"id": 32, "parte": 6, "titulo": "📝 Sala da Vida — anotação no tubo", "texto": "Não usem granadas aqui. Cada cápsula guarda uma criança que ainda nem teve a chance de existir. Protejam esta sala como protegeriam alguém da própria família.", "sala": "vida", "x": -3.42, "z": 2.15, "mapaSala": "vida"}, {"id": 33, "parte": 6, "titulo": "📝 Sala da Vida — recado na parede", "texto": "Se nós não conseguirmos chegar a Titã, eles ainda podem chegar. É nisso que tento pensar quando o desespero aparece. Talvez ainda exista um futuro, mesmo que não seja para nós.", "sala": "vida", "x": 2.75, "z": -3.6, "mapaSala": "vida"}, {"id": 34, "parte": 7, "titulo": "💻 Escadarias — mapa rápido", "texto": "A popa conecta os três conveses. Por aqui é possível descer em direção ao motor. É obrigatório usar traje para seguir por esse caminho. Sem ele, não tentem.", "sala": "escadarias", "x": -1.55, "z": -1.15, "mapaSala": "escadarias"}, {"id": 35, "parte": 7, "titulo": "📝 Escadarias — anotação no corrimão", "texto": "A popa é uma passagem, não um esconderijo. Quem descer para o porão terá de voltar por aqui ou encontrar o caminho pelos dutos dos mecânicos. Não fiquem parados neste lugar.", "sala": "escadarias", "x": -1.28, "z": 1.15, "mapaSala": "escadarias"}, {"id": 36, "parte": 7, "titulo": "💻 Carga — manifesto", "texto": "A carga foi preparada para transporte em zero-G. Encontramos ninhos entre as caixas e ovos sobre as pilhas. As criaturas também aprenderam a se deslocar e caçar nesse ambiente. Só entrem usando traje.", "sala": "carga", "x": -3.28, "z": 2.3, "mapaSala": "carga"}, {"id": 37, "parte": 7, "titulo": "📝 Carga — anotação na caixa", "texto": "Há marcas de quitina nas caixas. Elas estão consumindo parte do que guardamos para a viagem e se escondendo entre a carga flutuante. Não sabemos quantas estão aqui.", "sala": "carga", "x": -2.4, "z": 1.5, "mapaSala": "carga"}, {"id": 38, "parte": 7, "titulo": "💻 Oficina — ordem de serviço", "texto": "A equipe tentou reparar a contenção enquanto as criaturas atacavam as portas. Ainda é possível preparar kits médicos e munição usando as amostras e as fibras disponíveis na bancada. O trabalho precisa continuar.", "sala": "oficina", "x": 2.55, "z": -3.43, "mapaSala": "oficina"}, {"id": 39, "parte": 7, "titulo": "📝 Oficina — recado no armário", "texto": "Peças em bom estado ainda podem virar kits médicos, células de energia ou servir para consertos. Estávamos trabalhando enquanto ouvíamos tiros do outro lado da parede. Ninguém sabia se conseguiríamos terminar.", "sala": "oficina", "x": -3.42, "z": -1.05, "mapaSala": "oficina"}, {"id": 40, "parte": 7, "titulo": "📝 Manutenção — recado na bancada", "texto": "Se ouvir um duto roncar, não pense logo que é o motor. Há alguma coisa viva nos caminhos por onde deveriam passar apenas os cabos. Ela conhece os dutos e consegue chegar perto dos alojamentos.", "sala": "manutencao", "x": 1.35, "z": -3.31, "mapaSala": "manutencao"}, {"id": 41, "parte": 7, "titulo": "📝 Manutenção — anotação no armário aberto", "texto": "O duto range sempre no mesmo horário. Deixei o armário aberto para que alguém possa pegar o que precisar. Não sei se vou voltar para buscar minhas coisas.", "sala": "manutencao", "x": -2.45, "z": 3.42, "mapaSala": "manutencao"}, {"id": 42, "parte": 7, "titulo": "💻 Garagem — registro de barricada", "texto": "Os veículos estavam preparados para a viagem até Titã. Agora a garagem virou uma barricada. O cartão vermelho está no centro do local, guardado por aquilo que permanece ali. Não tentem pegá-lo sem cuidado.", "sala": "garagem", "x": -1.85, "z": -1.55, "mapaSala": "garagem"}, {"id": 43, "parte": 7, "titulo": "📝 Garagem — anotação na moto", "texto": "A moto estava revisada e com o tanque cheio para a viagem até Titã. Nunca imaginei que acabaria sendo usada como parte de uma barricada. Pelo menos ainda serve para alguma coisa.", "sala": "garagem", "x": -3.42, "z": -2.85, "mapaSala": "garagem"}, {"id": 44, "parte": 7, "titulo": "💻 Corredor 1 — registro", "texto": "O atalho próximo ao motor secundário permite descer até o convés principal. Os cartões foram deixados em seus respectivos lugares. Quem estiver procurando deve conseguir encontrá-los seguindo as pistas com calma.", "sala": "corredorSuperior", "x": 0.45, "z": -1.4, "mapaSala": "corredorSuperior"}, {"id": 45, "parte": 7, "titulo": "📝 Corredor 1 — anotação na parede", "texto": "Se você se perdeu, conte os corredores. O número deve confirmar se está seguindo na direção certa. Não confie apenas na memória.", "sala": "corredorSuperior", "x": -0.95, "z": -1.38, "mapaSala": "corredorSuperior"}, {"id": 46, "parte": 7, "titulo": "💻 Motor secundário — log", "texto": "Os motores auxiliares ficam acima da cabine e ajudam a manter o rumo da nave. Com o cartão amarelo, é possível usar o atalho que desce próximo aos dormitórios.", "sala": "motorSecundario", "x": -0.9, "z": -2.41, "mapaSala": "motorSecundario"}, {"id": 47, "parte": 7, "titulo": "📝 Motor secundário — anotação no armário", "texto": "O caminho termina perto da cabine, mas a porta continua fechada sem o cartão vermelho. Não adianta bater ou forçar. Se não tiver o acesso, terá de seguir pelo caminho mais longo.", "sala": "motorSecundario", "x": 2.05, "z": 2.53, "mapaSala": "motorSecundario"}, {"id": 48, "parte": 7, "titulo": "💻 Antecâmara — aviso", "texto": "Esta área faz parte do acesso ao motor principal e mantém uma separação física entre o setor da tripulação e o coração mecânico da nave. Verifiquem as condições antes de prosseguir. Não entrem sem o equipamento adequado.", "sala": "antecamara", "x": 2.45, "z": -3.31, "mapaSala": "antecamara"}, {"id": 49, "parte": 7, "titulo": "📝 Antecâmara — anotação na caixa", "texto": "A blindagem continua no lugar, mas isso não significa que o caminho esteja seguro. Confiram os equipamentos e não deixem nada para trás. Quem precisar passar por aqui deve estar preparado.", "sala": "antecamara", "x": 3.42, "z": 2.75, "mapaSala": "antecamara"}, {"id": 50, "parte": 7, "titulo": "💻 Motor principal — log", "texto": "Foram registradas falhas no motor principal. A equipe precisa verificar os sistemas e restabelecer seu funcionamento antes que a nave perca a capacidade de seguir viagem. Sem resolver o problema, Titã será apenas um destino na tela.", "sala": "motor", "x": 0, "z": -0.35, "mapaSala": "motor"}, {"id": 51, "parte": 7, "titulo": "📝 Motor principal — anotação", "texto": "Religar, selar ou fugir. Alguém precisa tomar uma decisão. Os embriões também dependem do que fizermos aqui. Eu já sei o que precisa ser feito, só ainda não encontrei coragem para começar.", "sala": "motor", "x": 3.28, "z": 2.05, "mapaSala": "motor"}, {"id": 52, "parte": 7, "titulo": "💻 Cabine — registro de rota", "texto": "Rumo a Titan. Não existe porto de volta. Precisamos chegar com pessoas, oxigênio, motor e Sala da Vida em condições de continuar a missão. Levar apenas o casco até lá não significa cumprir nosso objetivo.", "sala": "cabine", "x": -1.55, "z": 0, "mapaSala": "cabine"}, {"id": 53, "parte": 7, "titulo": "📝 Cabine — anotação no console", "texto": "Se a rota se desviar, Titã continua sendo o destino. Sente-se, respire por um minuto e tente organizar os pensamentos. Depois, continue. Ainda não acabou.", "sala": "cabine", "x": 3.38, "z": 1.65, "mapaSala": "cabine"}];
+const HISTORIA=[{"id": 1, "parte": 1, "titulo": "💻 Dormitórios — alerta, 03:17", "texto": "03:17. Detectamos movimento dentro dos alojamentos. Nenhuma porta externa foi aberta. Não sabemos como entraram, mas uma coisa está clara: quando percebemos a presença deles, já estavam dentro da nave.", "sala": "dormitorio", "x": -1.55, "z": 3.43, "mapaSala": "dormitorio"}, {"id": 2, "parte": 1, "titulo": "📝 Bilhete no beliche", "texto": "Não consegui dormir. Ouvi alguma coisa arranhando o corredor. Fiquei imóvel, tentando não fazer barulho. O som parou quando prendi a respiração. Não sei se foi coincidência.", "sala": "dormitorio", "x": 1.62, "z": -3.38, "mapaSala": "dormitorio"}, {"id": 3, "parte": 1, "titulo": "💻 Oficiais — ordem interna", "texto": "Fechem as portas dos dormitórios e confiram pessoalmente quem ainda está vivo. Não abram para qualquer um. Se ouvirem alguém chamando pelo nome, tenham certeza de quem está do outro lado.", "sala": "oficiais", "x": -2.25, "z": 2.13, "mapaSala": "oficiais"}, {"id": 4, "parte": 1, "titulo": "📝 Oficiais — recado a lápis", "texto": "O cartão azul está no armário do vestiário do nosso banheiro, atrás das toalhas. Deixei ali porque não é seguro manter isso sobre a mesa. Não contem a ninguém.", "sala": "oficiais", "x": 2.95, "z": -3.42, "mapaSala": "oficiais"}, {"id": 5, "parte": 1, "titulo": "💻 Criogenia — protocolo quebrado", "texto": "Encontramos três câmaras vazias e outras duas ainda mornas. Alguém passou entre as pessoas que deveriam estar dormindo, mas nenhum sensor registrou a abertura das câmaras. Precisamos descobrir o que aconteceu.", "sala": "criogenia", "x": -3.31, "z": 1.85, "mapaSala": "criogenia"}, {"id": 6, "parte": 1, "titulo": "📝 Criogenia — anotação no vidro", "texto": "Havia condensação do lado de dentro da câmara. Parecia que alguma coisa tinha respirado ali. O pior é pensar que estava olhando para nós enquanto dormíamos.", "sala": "criogenia", "x": 3.42, "z": -1.85, "mapaSala": "criogenia"}, {"id": 7, "parte": 2, "titulo": "💻 Laboratórios — primeira suspeita", "texto": "Os primeiros sinais das criaturas foram encontrados neste setor. Alguns já estão acusando os cientistas, mas não tirem conclusões antes de conferir as datas dos registros. A origem pode ser diferente do que estão imaginando.", "sala": "laboratorios", "x": -2.45, "z": 3.43, "mapaSala": "laboratorios"}, {"id": 8, "parte": 2, "titulo": "📝 Laboratórios — bilhete rasgado", "texto": "Não foi um experimento. Procurem os registros da radiação espacial. Tentamos avisar sobre as alterações nos microrganismos, mas disseram que estávamos exagerando. Agora ninguém quer ouvir explicações.", "sala": "laboratorios", "x": 2.65, "z": 2.85, "mapaSala": "laboratorios"}, {"id": 9, "parte": 2, "titulo": "💻 Cultivo — origem do rastro", "texto": "Encontramos quitina nos tanques e uma película viva nos filtros. Os rastros começam no sistema de cultivo que produzia o oxigênio. As criaturas não nasceram de um experimento, mas tudo indica que vieram das alterações ocorridas ali.", "sala": "cultivo", "x": -3.43, "z": -2.95, "mapaSala": "cultivo"}, {"id": 10, "parte": 2, "titulo": "📝 Cultivo — anotação de turno", "texto": "Encontrei uma fibra que brilha no escuro. Ela se separa em filamentos e queima quando tentamos removê-la. Os microrganismos mudaram depois do incidente. Não faço ideia do que podem fazer dentro de um organismo humano.", "sala": "cultivo", "x": -3.0, "z": 3.15, "mapaSala": "cultivo"}, {"id": 11, "parte": 3, "titulo": "💻 Energia — quadro de carga", "texto": "Vários setores foram isolados à força. Cada grupo tenta proteger o próprio espaço, mas desligar a energia de um setor também pode deixar alguém preso do outro lado. Estamos começando a lutar uns contra os outros.", "sala": "energia", "x": 0.65, "z": 0.25, "mapaSala": "energia"}, {"id": 12, "parte": 3, "titulo": "📝 Energia — recado no console", "texto": "Ainda temos células de reserva. Se as luzes apagarem, não saiam correndo no escuro. Pelo que observamos, essas coisas conseguem localizar melhor quem faz barulho.", "sala": "energia", "x": 3.42, "z": -1.85, "mapaSala": "energia"}, {"id": 13, "parte": 3, "titulo": "📝 Médico — anotação apressada", "texto": "Os kits médicos prontos estão quase acabando. O restante precisa ser preparado com amostras, fibras e material da bancada. Não desperdicem suprimentos. Ainda podemos precisar deles para salvar alguém.", "sala": "medico", "x": -1.55, "z": -3.42, "mapaSala": "medico"}, {"id": 14, "parte": 3, "titulo": "💻 Segurança — câmeras, trecho 4", "texto": "As imagens mostram as criaturas primeiro. Depois vêm os gritos. Os disparos só começam mais tarde. Estão culpando os cientistas, mas as gravações deixam claro que eles não começaram o ataque.", "sala": "seguranca", "x": 0, "z": 0.55, "mapaSala": "seguranca"}, {"id": 15, "parte": 3, "titulo": "📝 Segurança — bilhete no armário", "texto": "Levaram quase tudo do armário, mas deixaram o machado de incêndio. Ele consegue cortar os tentáculos, mesmo quando ficam grudados na superfície. Não confiem no laser para tudo. É o machado que tem funcionado.", "sala": "seguranca", "x": -2.18, "z": -3.42, "mapaSala": "seguranca"}, {"id": 16, "parte": 3, "titulo": "💻 Armas — inventário", "texto": "A nave tinha apenas um equipamento laser disponível para uso geral. As outras armas foram distribuídas sem controle, e agora ninguém sabe exatamente com quem estão. A falta de organização virou mais um problema.", "sala": "armas", "x": -1.15, "z": 0.85, "mapaSala": "armas"}, {"id": 17, "parte": 3, "titulo": "📝 Armas — anotação no suporte vazio", "texto": "Quem pegou as armas, devolva o que puder. Hoje você pode estar do lado de quem atira. Amanhã pode ser você atrás de uma porta, esperando que alguém decida se ainda é humano.", "sala": "armas", "x": 3.42, "z": -0.35, "mapaSala": "armas"}, {"id": 18, "parte": 4, "titulo": "💻 Laboratórios — a verdade, enfim", "texto": "A explosão cósmica provocou um aumento temporário da radiação espacial. Os microrganismos presentes nos cultivos de algas foram atingidos e sofreram alterações rápidas. Não houve experimento humano. As criaturas surgiram dessas mudanças.", "sala": "laboratorios", "x": 1.65, "z": 0.35, "mapaSala": "laboratorios"}, {"id": 19, "parte": 4, "titulo": "💻 Cultivo — pulmão ferido", "texto": "As algas produzem o oxigênio que mantém todos vivos, mas dependem dos microrganismos para se desenvolver. Agora os cultivos estão adoecendo. Se continuarem assim, a produção de oxigênio vai cair cada vez mais.", "sala": "cultivo", "x": -3.6, "z": 0, "mapaSala": "cultivo"}, {"id": 20, "parte": 4, "titulo": "📝 Médico — prontuário resumido", "texto": "Muitos morreram nos ataques das criaturas. Outros foram atingidos por disparos feitos por pessoas da própria tripulação. Também houve casos de infecção, agravados pelo estado dos cultivos. O pânico terminou o que os ataques começaram.", "sala": "medico", "x": -2.45, "z": 3.43, "mapaSala": "medico"}, {"id": 21, "parte": 5, "titulo": "💻 Cápsulas — instrução de emergência", "texto": "Antes de entrar nas cápsulas, vistam os trajes. A saída coloca vocês em zero-G. Mas há outra decisão: o que fazer com os embriões da Sala da Vida? Fugir e salvar apenas a própria vida não garante que a missão continue.", "sala": "capsulas", "x": -2.45, "z": 3.43, "mapaSala": "capsulas"}, {"id": 22, "parte": 5, "titulo": "📝 Cápsulas — anotação no suporte", "texto": "Vesti o traje e comecei a chorar dentro do capacete. Fiquei ali por um tempo, sem conseguir me mexer. Depois passou. Se você está lendo isto, vista o seu e continue.", "sala": "capsulas", "x": 3.42, "z": 1.65, "mapaSala": "capsulas"}, {"id": 23, "parte": 5, "titulo": "💻 Banheiro masculino — aviso no painel", "texto": "O sistema de água e o de ar fazem parte de um circuito fechado. O que acontece nos cultivos pode afetar mais do que imaginamos. O cartão amarelo está na pia.", "sala": "banheiroM", "x": -0.95, "z": -3.3, "mapaSala": "banheiroM"}, {"id": 24, "parte": 5, "titulo": "📝 Banheiro feminino — bilhete molhado", "texto": "A água é reciclada, assim como o ar. Se perceber alguma coisa diferente na água, não beba antes de verificar. E avise alguém. Não dá para continuar ignorando os sinais.", "sala": "banheiroF", "x": 2.76, "z": -2.775, "mapaSala": "banheiroF"}, {"id": 25, "parte": 5, "titulo": "💻 Sala comum — quadro de avisos", "texto": "“Não acreditem nos cientistas.”\n\nAlguém escreveu logo abaixo:\n\n“Eles mostraram os registros da radiação. Nós é que não quisemos ouvir.”", "sala": "salaComum", "x": -3.6, "z": 2.9, "mapaSala": "salaComum"}, {"id": 26, "parte": 5, "titulo": "📝 Sala comum — anotação na mesa", "texto": "A festa de chegada a Titã continua marcada. Não cancelem. Sei que parece absurdo pensar nisso agora, mas precisamos ter alguma coisa pela qual continuar.", "sala": "salaComum", "x": -2.55, "z": -1.55, "mapaSala": "salaComum"}, {"id": 27, "parte": 5, "titulo": "📝 Cozinha — lista riscada", "texto": "As rações estão sendo contadas. Alguns nomes foram riscados da lista. Guardem o que puderem, inclusive os alimentos que ainda podem ser usados para recuperar alguém. Não desperdicem nada.", "sala": "cozinha", "x": 0.2, "z": -3.38, "mapaSala": "cozinha"}, {"id": 28, "parte": 5, "titulo": "📝 Cozinha — recado na despensa", "texto": "Deixem uma parte guardada para quem ainda vai acordar. Eles vão despertar com fome, sem saber o que aconteceu aqui. Pelo menos podemos deixar alguma coisa para receber essas pessoas.", "sala": "cozinha", "x": 3.45, "z": 2.85, "mapaSala": "cozinha"}, {"id": 29, "parte": 5, "titulo": "📝 Refeitório — anotação na mesa do fundo", "texto": "A bandeja de quem não voltou continua na mesa do fundo. Ninguém teve coragem de retirar. O cartão verde está embaixo do guardanapo.", "sala": "refeitorio", "x": -0.55, "z": -1.1, "mapaSala": "refeitorio"}, {"id": 30, "parte": 5, "titulo": "📝 Refeitório — bilhete na prateleira", "texto": "Já não comemos juntos. Cada um pega sua bandeja e vai para algum canto. Continuamos culpando os cientistas, mas isso não vai trazer ninguém de volta.", "sala": "refeitorio", "x": 3.45, "z": -0.55, "mapaSala": "refeitorio"}, {"id": 31, "parte": 6, "titulo": "💻 Sala da Vida — manifesto", "texto": "Esta sala guarda os embriões humanos que serão desenvolvidos em Titã. Eles representam a continuidade da humanidade. Mesmo quando tudo desmoronou e começamos a brigar entre nós, havia uma coisa em que todos concordavam: ninguém toca nesta sala.", "sala": "vida", "x": -2.45, "z": 3.43, "mapaSala": "vida"}, {"id": 32, "parte": 6, "titulo": "📝 Sala da Vida — anotação no tubo", "texto": "Não usem granadas aqui. Cada cápsula guarda uma criança que ainda nem teve a chance de existir. Protejam esta sala como protegeriam alguém da própria família.", "sala": "vida", "x": -3.42, "z": 2.15, "mapaSala": "vida"}, {"id": 33, "parte": 6, "titulo": "📝 Sala da Vida — recado na parede", "texto": "Se nós não conseguirmos chegar a Titã, eles ainda podem chegar. É nisso que tento pensar quando o desespero aparece. Talvez ainda exista um futuro, mesmo que não seja para nós.", "sala": "vida", "x": 2.75, "z": -3.6, "mapaSala": "vida"}, {"id": 34, "parte": 7, "titulo": "💻 Escadarias — mapa rápido", "texto": "A popa conecta os três conveses. Por aqui é possível descer em direção ao motor. É obrigatório usar traje para seguir por esse caminho. Sem ele, não tentem.", "sala": "escadarias", "x": -1.55, "z": -1.15, "mapaSala": "escadarias"}, {"id": 35, "parte": 7, "titulo": "📝 Escadarias — anotação no corrimão", "texto": "A popa é uma passagem, não um esconderijo. Quem descer para o porão terá de voltar por aqui ou encontrar o caminho pelos dutos dos mecânicos. Não fiquem parados neste lugar.", "sala": "escadarias", "x": -1.28, "z": 1.15, "mapaSala": "escadarias"}, {"id": 36, "parte": 7, "titulo": "💻 Carga — manifesto", "texto": "A carga foi preparada para transporte em zero-G. Encontramos ninhos entre as caixas e ovos sobre as pilhas. As criaturas também aprenderam a se deslocar e caçar nesse ambiente. Só entrem usando traje.", "sala": "carga", "x": -3.28, "z": 2.3, "mapaSala": "carga"}, {"id": 37, "parte": 7, "titulo": "📝 Carga — anotação na caixa", "texto": "Há marcas de quitina nas caixas. Elas estão consumindo parte do que guardamos para a viagem e se escondendo entre a carga flutuante. Não sabemos quantas estão aqui.", "sala": "carga", "x": -2.4, "z": 1.5, "mapaSala": "carga"}, {"id": 38, "parte": 7, "titulo": "💻 Oficina — ordem de serviço", "texto": "A equipe tentou reparar a contenção enquanto as criaturas atacavam as portas. Ainda é possível preparar kits médicos e munição usando as amostras e as fibras disponíveis na bancada. O trabalho precisa continuar.", "sala": "oficina", "x": 2.55, "z": -3.43, "mapaSala": "oficina"}, {"id": 39, "parte": 7, "titulo": "📝 Oficina — recado no armário", "texto": "Peças em bom estado ainda podem virar kits médicos, células de energia ou servir para consertos. Estávamos trabalhando enquanto ouvíamos tiros do outro lado da parede. Ninguém sabia se conseguiríamos terminar.", "sala": "oficina", "x": -3.42, "z": -1.05, "mapaSala": "oficina"}, {"id": 40, "parte": 7, "titulo": "📝 Manutenção — recado na bancada", "texto": "Se ouvir um duto roncar, não pense logo que é o motor. Há alguma coisa viva nos caminhos por onde deveriam passar apenas os cabos. Ela conhece os dutos e consegue chegar perto dos alojamentos.", "sala": "manutencao", "x": 1.35, "z": -3.31, "mapaSala": "manutencao"}, {"id": 41, "parte": 7, "titulo": "📝 Manutenção — anotação no armário aberto", "texto": "O duto range sempre no mesmo horário. Deixei o armário aberto para que alguém possa pegar o que precisar. Não sei se vou voltar para buscar minhas coisas.", "sala": "manutencao", "x": -2.45, "z": 3.42, "mapaSala": "manutencao"}, {"id": 42, "parte": 7, "titulo": "💻 Garagem — registro de barricada", "texto": "Os veículos estavam preparados para a viagem até Titã. Agora a garagem virou uma barricada. O cartão vermelho está no centro do local, guardado por aquilo que permanece ali. Não tentem pegá-lo sem cuidado.", "sala": "garagem", "x": -1.85, "z": -1.55, "mapaSala": "garagem"}, {"id": 43, "parte": 7, "titulo": "📝 Garagem — anotação na moto", "texto": "A moto estava revisada e com o tanque cheio para a viagem até Titã. Nunca imaginei que acabaria sendo usada como parte de uma barricada. Pelo menos ainda serve para alguma coisa.", "sala": "garagem", "x": -3.42, "z": -2.85, "mapaSala": "garagem"}, {"id": 44, "parte": 7, "titulo": "💻 Corredor 1 — registro", "texto": "O atalho próximo ao motor secundário permite descer até o convés principal. Os cartões foram deixados em seus respectivos lugares. Quem estiver procurando deve conseguir encontrá-los seguindo as pistas com calma.", "sala": "corredorSuperior", "x": 0.45, "z": -1.4, "mapaSala": "corredorSuperior"}, {"id": 45, "parte": 7, "titulo": "📝 Corredor 1 — anotação na parede", "texto": "Se você se perdeu, conte os corredores. O número deve confirmar se está seguindo na direção certa. Não confie apenas na memória.", "sala": "corredorSuperior", "x": -0.95, "z": -1.38, "mapaSala": "corredorSuperior"}, {"id": 46, "parte": 7, "titulo": "💻 Motor secundário — log", "texto": "Os motores auxiliares ficam acima da cabine e ajudam a manter o rumo da nave. Com o cartão amarelo, é possível usar o atalho que desce próximo aos dormitórios.", "sala": "motorSecundario", "x": -0.9, "z": -2.41, "mapaSala": "motorSecundario"}, {"id": 47, "parte": 7, "titulo": "📝 Motor secundário — anotação no armário", "texto": "O caminho termina perto da cabine, mas a porta continua fechada sem o cartão vermelho. Não adianta bater ou forçar. Se não tiver o acesso, terá de seguir pelo caminho mais longo.", "sala": "motorSecundario", "x": 2.05, "z": 2.53, "mapaSala": "motorSecundario"}, {"id": 48, "parte": 7, "titulo": "💻 Antecâmara — aviso", "texto": "Esta área faz parte do acesso ao motor principal e mantém uma separação física entre o setor da tripulação e o coração mecânico da nave. Verifiquem as condições antes de prosseguir. Não entrem sem o equipamento adequado.", "sala": "antecamara", "x": 2.45, "z": -3.31, "mapaSala": "antecamara"}, {"id": 49, "parte": 7, "titulo": "📝 Antecâmara — anotação na caixa", "texto": "A blindagem continua no lugar, mas isso não significa que o caminho esteja seguro. Confiram os equipamentos e não deixem nada para trás. Quem precisar passar por aqui deve estar preparado.", "sala": "antecamara", "x": 3.42, "z": 2.75, "mapaSala": "antecamara"}, {"id": 50, "parte": 7, "titulo": "💻 Motor principal — log", "texto": "Foram registradas falhas no motor principal. A equipe precisa verificar os sistemas e restabelecer seu funcionamento antes que a nave perca a capacidade de seguir viagem. Sem resolver o problema, Titã será apenas um destino na tela.", "sala": "motor", "x": 0, "z": -0.35, "mapaSala": "motor"}, {"id": 51, "parte": 7, "titulo": "📝 Motor principal — anotação", "texto": "Religar, selar ou fugir. Alguém precisa tomar uma decisão. Os embriões também dependem do que fizermos aqui. Eu já sei o que precisa ser feito, só ainda não encontrei coragem para começar.", "sala": "motor", "x": 3.28, "z": 2.05, "mapaSala": "motor"}, {"id": 52, "parte": 7, "titulo": "💻 Cabine — registro de rota", "texto": "Rumo a Titan. Não existe porto de volta. Precisamos chegar com pessoas, oxigênio, motor e Sala da Vida em condições de continuar a missão. Levar apenas o casco até lá não significa cumprir nosso objetivo.", "sala": "cabine", "x": -1.55, "z": 0, "mapaSala": "cabine"}, {"id": 53, "parte": 7, "titulo": "📝 Cabine — anotação no console", "texto": "Se a rota se desviar, Titã continua sendo o destino. Sente-se, respire por um minuto e tente organizar os pensamentos. Depois, continue. Ainda não acabou.", "sala": "cabine", "x": 3.38, "z": 1.65, "mapaSala": "cabine"}];
 let containerPerto=null,registroPerto=null;
 const TIPOS_CONTAINER=['painel','armario','prateleira','caixa','caixaTorta','mesaComputador','consoleEnergia','bancadaLaboratorio','caixaLuvas','bancadaOficina','maquinaCNC','impressora3D','dutoMecanicos','geradorEnergia','suporteArmas','trajeParede','bancadaCabine','postoPilotagem','conjuntoCopilotos','motorPrincipal','comportaCabine','veiculoTitan','motoTitan','mesaRefeitorio','balcaoServir','dispensadorComida','bancadaCozinha','ilhaCozinha','geladeiraCozinha','despensaCozinha','sofaSala','poltronaSala','mesaCentroSala','estanteSala','bancoJanela','plantaSala','mesaLateralSala','cabineVaso','mictorio','bancadaPias','boxChuveiro','armarioVestiario','bancoVestiario','motorAuxiliar','comportaAtalho','caixaFlutuanteZeroG'];
 const containersCache={};
@@ -15789,14 +15925,13 @@ function desenharMarcadoresObrigatorios(now,somenteCartoes){
     discreto sobre o objeto, sem marcador grande nem ícone —
     quem vasculha acha; item comum/história não brilha. Vermelho
     só depois do chefe derrotado (obrigatorioDoContainer).
-    Cartão de acesso brilha mais forte na cor dele (pedido do
-    playtest 30/12): o jogador olha o chefe caminhar e o cartão
-    fica fora da linha de visão, então a luzinha já existente,
-    ainda mais intensificada depois da vitória e até pegar o
-    cartão, com reflexo suave no chão e cartão flutuando,
-    chama o olho ao entrar no campo de visão, sem anel nem
-    círculo marcador. somenteCartoes redesenha só os cartões
-    depois do véu da luz piscando, pra não apagarem no piscar. */
+    Cartão de acesso tem só uma luzinha discreta na cor dele
+    (playtest 30/12: o brilho anterior parecia uma estrela e
+    apagava a pia/mesa ao redor). Reflexo pequeno no chão e
+    cartão flutuando chamam o olho sem virar fonte de luz da
+    sala, sem anel nem círculo marcador. somenteCartoes é a
+    ÚNICA passada dos cartões, depois do véu da luz piscando,
+    pra não apagarem no piscar nem desenharem duas vezes. */
  for(const c of containersDaSala(ambienteAtual)){
   const primeiroMachado=c.id==='corredorSuperior:caixa:3.28,-1.05'&&
     !(G.lootFixoPegos&&G.lootFixoPegos[c.id])&&!(G.vasculhados&&G.vasculhados[c.id]);
@@ -15813,36 +15948,36 @@ function desenharMarcadoresObrigatorios(now,somenteCartoes){
     computadorMotor?{cor:'#57e6a9'}:null);
   if(!o)continue;
   const ehCartao=o.tipo==='cartao';
-  if(somenteCartoes&&!ehCartao)continue;
+  if(somenteCartoes!==ehCartao)continue; /* cartão só na passada pós-véu: uma vez por quadro */
   const desenhar=()=>{const s=project(c.x,0.55,c.z);
    const pulso=0.5+0.5*Math.sin(now/420+c.x*7+c.z);
    if(ehCartao){const cor=o.cor,chao=project(c.x,0,c.z);
     ctx.save();ctx.globalCompositeOperation='lighter';
-    /* reflexo suave e intenso da luz do cartão no chão, sem
+    /* reflexo pequeno e fraco da luz do cartão no chão, sem
        borda, anel ou círculo marcador */
-    const rr=86+22*pulso;
+    const rr=38+8*pulso;
     ctx.save();ctx.translate(chao.x,chao.y+4);ctx.scale(1,0.34);
     const gr=ctx.createRadialGradient(0,0,1,0,0,rr);
-    gr.addColorStop(0,cor);gr.addColorStop(0.45,cor);
+    gr.addColorStop(0,cor);gr.addColorStop(0.35,cor);
     gr.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.globalAlpha=0.58+0.32*pulso;ctx.fillStyle=gr;
+    ctx.globalAlpha=0.16+0.10*pulso;ctx.fillStyle=gr;
     ctx.beginPath();ctx.arc(0,0,rr,0,7);ctx.fill();ctx.restore();
-    /* luzinha já existente, ainda mais forte atrás do cartão
-       depois da vitória, até ele ser pego */
-    const rh=82+22*pulso,gh=ctx.createRadialGradient(s.x,s.y-30,1,s.x,s.y-30,rh);
-    gh.addColorStop(0,cor);gh.addColorStop(0.38,cor);
+    /* luzinha discreta atrás do cartão, só pra ele ser achável
+       sem estourar a tela nem apagar o móvel ao redor */
+    const rh=34+8*pulso,gh=ctx.createRadialGradient(s.x,s.y-30,1,s.x,s.y-30,rh);
+    gh.addColorStop(0,cor);gh.addColorStop(0.32,cor);
     gh.addColorStop(1,'rgba(0,0,0,0)');
-    ctx.globalAlpha=0.68+0.30*pulso;ctx.fillStyle=gh;
+    ctx.globalAlpha=0.20+0.12*pulso;ctx.fillStyle=gh;
     ctx.beginPath();ctx.arc(s.x,s.y-30,rh,0,7);ctx.fill();
     /* o cartão flutuando e balançando de leve, borda e faixa na
        cor dele: verde, amarelo, azul ou vermelho */
-    const flutua=Math.sin(now/520+c.x*7+c.z)*4;
+    const flutua=Math.sin(now/520+c.x*7+c.z)*2.5;
     ctx.globalCompositeOperation='source-over';
     ctx.translate(s.x,s.y-34+flutua);ctx.rotate(-0.08);
-    ctx.shadowColor=cor;ctx.shadowBlur=44;
-    ctx.globalAlpha=0.98;ctx.fillStyle='#0b1622';ctx.strokeStyle=cor;ctx.lineWidth=3.4;
+    ctx.shadowColor=cor;ctx.shadowBlur=12;
+    ctx.globalAlpha=0.98;ctx.fillStyle='#0b1622';ctx.strokeStyle=cor;ctx.lineWidth=2.6;
     ctx.beginPath();ctx.roundRect(-17,-11,34,22,4);ctx.fill();ctx.stroke();
-    ctx.shadowBlur=20;ctx.globalAlpha=1;ctx.fillStyle=cor;
+    ctx.shadowBlur=6;ctx.globalAlpha=1;ctx.fillStyle=cor;
     ctx.fillRect(-17,-11,34,6); /* faixa da cor do cartão */
     ctx.shadowBlur=0;
     ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(-12,-1,9,7); /* chip */
@@ -16005,13 +16140,20 @@ function aplicarLoot(id,qtd=1){
      G.kitsMaoMedica=(G.kitsMaoMedica||0)+vaiMao;resto-=vaiMao;}
    marcarItemAchado('kit');
    return ROTULO_LOOT.kit+(qtd>1?' ×'+qtd:'')+(resto>0?' (limite máximo atingido)':'');}
+ if(id==='granada'){ /* mochila guarda no máximo 6; save antigo acima disso não perde */
+   const cabe=Math.max(0,6-(G.inv.granada||0));
+   const entra=Math.min(qtd,cabe);
+   G.inv.granada=(G.inv.granada||0)+entra;
+   if(entra>0)marcarItemAchado('granada');
+   return ROTULO_LOOT.granada+(qtd>1?' ×'+qtd:'')+(entra<qtd?' (limite máximo atingido)':'');}
  G.inv[id]=(G.inv[id]||0)+qtd;if(!G.itensAchados)G.itensAchados={};G.itensAchados[id]=true;
  if(id==='machado'){if(!G.itensAchados)G.itensAchados={};G.itensAchados.machado=true;
    if(!temMachado(G.personagem)&&!armaDoLider())equiparMachadoEm(G.personagem);}
  return ROTULO_LOOT[id]+(qtd>1?' ×'+qtd:'');}
 /* probabilidades EXATAS caixa/armário; munição só depois do 1º rifle
-   e granada aleatória no máximo 2 (total 6): item bloqueado sai da
-   tabela e o resto renormaliza. Após 3 vazios seguidos, o próximo
+   e granada só sai da tabela com 6 na mochila (limite de slot):
+   item bloqueado sai da tabela e o resto renormaliza, sem os 7%
+   virarem nada escondido. Após 3 vazios seguidos, o próximo
    vem com item (pity: vazio sai da tabela). */
 const TABELA_LOOT_ALEATORIO={
  caixa:[['vazio',45],['kit',15],['bateria',15],['pente',18],['granada',7]],
@@ -16021,7 +16163,7 @@ function tabelaLootDisponivel(classe){
  return TABELA_LOOT_ALEATORIO[classe].filter(([id])=>
    !(id==='vazio'&&(G.lootVaziosSeguidos||0)>=3)&&
    !(id==='pente'&&!temRifle)&&
-   !(id==='granada'&&(G.granadasAleatorias||0)>=2));}
+   !(id==='granada'&&(G.inv.granada||0)>=6));}
 function escolherLootAleatorio(classe,valor=Math.random()){
  const tabela=tabelaLootDisponivel(classe);
  const total=tabela.reduce((a,x)=>a+x[1],0);let alvo=valor*total;
@@ -16032,7 +16174,6 @@ function sortearLootAleatorio(c,valor=Math.random()){
  const id=escolherLootAleatorio(classe,valor);
  if(!id){G.lootVaziosSeguidos=(G.lootVaziosSeguidos||0)+1;return null;}
  G.lootVaziosSeguidos=0;
- if(id==='granada')G.granadasAleatorias=(G.granadasAleatorias||0)+1;
  return {id,qtd:1};}
 function vasculharContainer(c){
  /* retorno imediato do clique: botão muda na hora, personagem vira
@@ -16124,6 +16265,10 @@ function concluirVasculhar(){
       continua fechado até derrotar o chefe da sala */
    lootBloqueadoChefe=true;
    mensagemEspecial='🔒 O monstro está bloqueando a passagem.';}
+  else if(fixo&&fixo.id==='granada'&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id])&&(G.inv.granada||0)>=6){
+   /* mochila cheia de granada: loot fixo não some nem é consumido;
+      jogador usa uma e volta para pegar */
+   mensagemEspecial='🎒 Limite máximo atingido: 6 granadas na mochila. Use uma e volte para pegar.';}
   else{
    G.vasculhados[c.id]=true; /* cada caixa/armário abre uma vez, salvo */
    if(fixo&&!(G.lootFixoPegos&&G.lootFixoPegos[c.id])){
@@ -16547,7 +16692,7 @@ function abrirCraft(){if(!pertoGlovebox()){setMsg('🧤 Chegue mais perto da cai
  if(!(G.tutoriaisVistos&&G.tutoriaisVistos.craft)){mostrarTutorial('craft');return true;}
  abrirModal('craft');return true;}
 function abrirModal(id){if(gameOverAtivo||cenaFinal||modalAberto==='intro'||modalAberto==='atualizacao')return;if(modalAberto==='preBatalha'){if(id==='mochila')abrirMochilaPreparacao();return;}if(balaoFalaRecrutamento)return;if(vasculhando&&id!=='registro')return;cancelarDestinoToque();if(id!=='registro')cancelarFechamentoRegistro();modalAberto=id;entradaMag=0;for(const m of['mochila','historia','registro','mapa','craft','config'])$(m).style.display=m===id?'flex':'none';
-  if(id==='mochila')renderMochila();if(id==='historia'){G.historiaNaoVistos={};atualizarPergaminhoNovo();salvar();renderHistoria();}if(id==='mapa'){if(!mapaAbrirNaSala)for(const [cid,cv] of Object.entries(MAPA_CONVESES))if(cv.salas.some(x=>x.id===ambienteAtual))mapaConves=cid;mapaAbrirNaSala=false;renderMapa();}if(id==='craft')renderCraft();if(id==='config'){$('configConfirmar').style.display='none';$('configReiniciarBox').style.display='block';$('configBackupConfirmar').style.display='none';backupImportadoPendente=null;statusBackupSave('');}}
+  if(id==='mochila')renderMochila();if(id==='historia'){G.historiaNaoVistos={};atualizarPergaminhoNovo();salvar();renderHistoria();}if(id==='mapa'){capturarPosicaoMapa();if(!mapaAbrirNaSala)for(const [cid,cv] of Object.entries(MAPA_CONVESES))if(cv.salas.some(x=>x.id===ambienteAtual))mapaConves=cid;mapaAbrirNaSala=false;renderMapa();}if(id==='craft')renderCraft();if(id==='config'){$('configConfirmar').style.display='none';$('configReiniciarBox').style.display='block';$('configBackupConfirmar').style.display='none';backupImportadoPendente=null;statusBackupSave('');}}
 function fecharModais(){if(gameOverAtivo)return; /* só o botão do game over sai dele */
 if(cenaFinal)return;if(modalAberto==='atualizacao'){fecharTelaAtualizacao();return;}if(modalAberto==='tutorial'){fecharTutorial();return;}if(modalAberto==='intro')return; /* abertura só sai escolhendo o modo */if(modalAberto==='mochila'&&mochilaDaPreparacao){voltarMochilaPreparacao();return;}if(modalAberto==='preBatalha'){cancelarPreparacaoBatalha();return;}if(balaoFalaRecrutamento){concluirBalaoFalaRecrutamento();return;}const eraModal=modalAberto;cancelarFechamentoRegistro();modalAberto=null;if(eraModal&&eraModal!=='gameOver')emboscadaGracaAte=performance.now()+3000;tutorialAtual=null;for(const id of['mochila','historia','registro','mapa','craft','final','semTraje','config','tutorial','atualizacao','gameOver','preBatalha','intro'])$(id).style.display='none';atualizarInteragir();setTimeout(processarFilaTutoriais,60);}
 $('analiseFechar').onclick=()=>{$('analiseModal').style.display='none';};
@@ -17711,7 +17856,7 @@ window.__proto={G,player,abrirModal,fecharModais,
   containers:()=>Object.fromEntries(Object.keys(AMBIENTES).map(s=>[s,containersDaSala(s).length])),
   containerPerto:()=>containerPerto?containerPerto.id:null,vasculhar:()=>vasculharContainer(containerPerto),craft:{perto:pertoGlovebox,abrir:abrirCraft,fazer:fazerCraft,receitas:RECEITAS_CRAFT},
   feedbackVasculhar:()=>({vasculhando:!!vasculhando,resultado:resultadoVasculhar?resultadoVasculhar.texto:null,...feedbackVasculhar}),
-  controleZeroG,caixasDeriva,mapa:()=>({descobertos:{...(G.mapaDescobertos||{})},count:mapaDescobertosCount(),total:mapaTotal(),conves:mapaConves,salaSel:mapaSalaSel}),renderMapa,selecionarSalaMapa,comporta:()=>comportaPerto?comportaPerto.id:null,acionarComporta,
+  controleZeroG,caixasDeriva,mapa:()=>({descobertos:{...(G.mapaDescobertos||{})},count:mapaDescobertosCount(),total:mapaTotal(),conves:mapaConves,salaSel:mapaSalaSel,posicao:mapaPosicaoAtual?{...mapaPosicaoAtual}:null}),renderMapa,selecionarSalaMapa,comporta:()=>comportaPerto?comportaPerto.id:null,acionarComporta,
   reiniciarJogo,backupSave:{montar:montarBackupSave,validar:validarBackupSave,resumo:resumoBackupSave,exportar:exportarBackupSave},emboscada:()=>({...EMBOSCADA}),dispararEmboscada,atualizarEmboscada,oxigenio:{pausado:oxigenioPausado,atualizar:atualizarOxigenio},ocioso:{pausado:exploracaoOciosa,oculta:paginaOculta,registrar:registrarInteracaoJogador,limiteMs:PAUSA_OCIOSO_MS,ultima:()=>ultimaInteracaoJogador},registroModalMs:REGISTRO_MODAL_MS,restaurarUltimoSave,gameOverOxigenio,verificarBateriaZeroG,derivaSemTraje:()=>derivaSemTrajeT,modalSemTraje:()=>modalSemTrajePendente,autosave:()=>({batalhaAtiva,preBatalha:!!preBatalha,posBatalhaBloqueado:autosavePosBatalhaBloqueado,
     acumuladoMs:Math.round(autosaveAcumuladoMs),intervaloMs:AUTOSAVE_EXPLORACAO_MS,preparacaoAberta:preparacaoBatalhaAberta,snapshotOrigem:preBatalha?preBatalha.origem||null:null}),
   iniciarBatalha,restaurarPreBatalha,encerrarBatalha,atacarBatalha,trocarLider,mostrarTutorial,fecharTutorial,mostrarGameOver,TUTORIAIS,
