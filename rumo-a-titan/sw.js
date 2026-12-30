@@ -7,7 +7,7 @@
 // Ao publicar uma versão nova, troque o número da versão abaixo
 // e suba este sw.js junto do index.html: é a troca dele que faz
 // o aviso "Nova versão disponível" aparecer para o jogador.
-const VERSION = 'darkevers-rumo-a-titan-v41';
+const VERSION = 'darkevers-rumo-a-titan-v43';
 const CORE = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
