@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Prancheta</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#1f4e79}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.barra{display:flex;gap:6px;overflow-x:auto;padding:6px;flex:none;align-items:center;color:#fff}
+button{flex:none;min-width:58px;min-height:46px;border:0;border-radius:10px;background:#fff;color:#123;font-size:12px;padding:3px 7px}
+button b{display:block;font-size:20px;line-height:22px}
+button.on{background:#ffd23f}
+.cor{min-width:36px;width:36px;min-height:36px;border-radius:50%;border:3px solid #fff}
+.cor.on{border-color:#ffd23f;transform:scale(1.15)}
+input[type=color]{flex:none;width:44px;height:40px;border:0}
+input[type=range]{flex:none;width:120px}
+#area{flex:1;position:relative;background:#fff;touch-action:none;overflow:hidden}
+#area.grade{background-image:linear-gradient(#cfe0f0 1px,transparent 1px),linear-gradient(90deg,#cfe0f0 1px,transparent 1px);background-size:20px 20px}
+canvas{position:absolute;left:0;top:0}
+#info{position:absolute;left:8px;top:8px;background:#123c;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="barra" id="ferramentas"></div>
+<div id="area" class="grade"><canvas id="c"></canvas><canvas id="p"></canvas><div id="info">Desenhe com o dedo</div></div>
+<div class="barra" id="cores"><input type="color" id="livre" aria-label="Outra cor"><input type="range" id="esp" min="1" max="40" value="5" aria-label="Espessura"></div>
+<div class="barra" id="acoes"></div>
+<script>
+const $=id=>document.getElementById(id),area=$('area'),c=$('c'),p=$('p'),x=c.getContext('2d',{willReadFrequently:true}),o=p.getContext('2d'),info=$('info');
+let W,H,D=Math.min(devicePixelRatio||1,2),tool='lapis',cor='#111111',esp=5,grade=true,ima=false,mira=false,cheio=false;
+let ini=null,ult=null,arco=null,id=null,des=[],ref=[];
+
+function medir(){
+  const old=document.createElement('canvas');old.width=c.width;old.height=c.height;
+  if(c.width)old.getContext('2d').drawImage(c,0,0);
+  W=Math.max(area.clientWidth,W||0);H=Math.max(area.clientHeight,H||0);
+  for(const k of[c,p]){k.width=W*D;k.height=H*D;k.style.width=W+'px';k.style.height=H+'px';k.getContext('2d').setTransform(D,0,0,D,0,0)}
+  if(old.width){x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(old,0,0);x.restore()}
+  des=[];ref=[];
+}
+function estilo(g){
+  g.lineWidth=esp;g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=cor;
+  g.globalCompositeOperation=tool==='borracha'&&g===x?'destination-out':'source-over';
+  if(tool==='borracha'){g.lineWidth=esp*3;if(g===o)g.strokeStyle='#999'}
+}
+const foto=()=>x.getImageData(0,0,c.width,c.height);
+function salvarPasso(){des.push(foto());if(des.length>15)des.shift();ref=[]}
+
+function ponto(e){
+  const r=area.getBoundingClientRect();
+  let a=e.clientX-r.left,b=e.clientY-r.top-(mira?60:0);
+  if(ima&&!['lapis','borracha','balde'].includes(tool)){a=Math.round(a/20)*20;b=Math.round(b/20)*20}
+  return{x:a,y:b};
+}
+function linhaReta(a,b){
+  if(!ima)return b;
+  const d=Math.hypot(b.x-a.x,b.y-a.y),s=Math.PI/12,t=Math.round(Math.atan2(b.y-a.y,b.x-a.x)/s)*s;
+  return{x:a.x+d*Math.cos(t),y:a.y+d*Math.sin(t)};
+}
+function forma(g,a,b){
+  estilo(g);g.beginPath();
+  let dx=b.x-a.x,dy=b.y-a.y,txt='';
+  const med=(w,h)=>Math.round(Math.abs(w))+' × '+Math.round(Math.abs(h));
+  if(tool==='linha'){
+    b=linhaReta(a,b);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);
+    txt='Comprimento '+Math.round(Math.hypot(b.x-a.x,b.y-a.y))+', ângulo '+Math.round((Math.atan2(a.y-b.y,b.x-a.x)*180/Math.PI+360)%360)+'°';
+  }else if(tool==='ret'||tool==='quad'){
+    if(tool==='quad'){const l=Math.max(Math.abs(dx),Math.abs(dy));dx=l*(Math.sign(dx)||1);dy=l*(Math.sign(dy)||1)}
+    g.rect(a.x,a.y,dx,dy);txt=med(dx,dy);
+  }else if(tool==='tri'||tool==='trir'){
+    g.moveTo(tool==='tri'?a.x+dx/2:a.x,a.y);g.lineTo(b.x,b.y);g.lineTo(a.x,b.y);g.closePath();txt=med(dx,dy);
+  }else if(tool==='circ'){
+    const r=Math.hypot(dx,dy);g.arc(a.x,a.y,r,0,7);txt='Raio '+Math.round(r);
+  }else if(tool==='raios'){
+    const r=Math.hypot(dx,dy),t=Math.atan2(dy,dx);
+    for(let i=0;i<12;i++){const k=t+i*Math.PI/6;g.moveTo(a.x,a.y);g.lineTo(a.x+r*Math.cos(k),a.y+r*Math.sin(k))}
+    txt='12 raios de '+Math.round(r);
+  }
+  if(cheio&&!['linha','raios'].includes(tool))g.fill();
+  g.stroke();info.textContent=txt;
+}
+function curva(g,a,b,m){
+  estilo(g);g.beginPath();g.moveTo(a.x,a.y);
+  g.quadraticCurveTo(2*m.x-(a.x+b.x)/2,2*m.y-(a.y+b.y)/2,b.x,b.y);g.stroke();
+}
+function balde(q){
+  const w=c.width,h=c.height,sx=Math.floor(q.x*D),sy=Math.floor(q.y*D);
+  if(sx<0||sy<0||sx>=w||sy>=h)return;
+  salvarPasso();
+  const img=foto(),d=img.data,i0=(sy*w+sx)*4,al=d.slice(i0,i0+4),m=new Uint8Array(w*h),f=[sy*w+sx];
+  const n=[1,3,5].map(i=>parseInt(cor.substr(i,2),16));
+  const igual=i=>Math.abs(d[i*4+3]-al[3])<80&&(al[3]<80||[0,1,2].every(k=>Math.abs(d[i*4+k]-al[k])<50));
+  const viz=i=>[i%w?i-1:-1,i%w<w-1?i+1:-1,i-w,i+w<w*h?i+w:-1];
+  m[f[0]]=1;
+  while(f.length){const i=f.pop();for(const j of viz(i))if(j>=0&&!m[j]&&igual(j)){m[j]=1;f.push(j)}}
+  let borda=[];
+  for(let i=0;i<w*h;i++)if(m[i]){d.set([...n,255],i*4);borda.push(i)}
+  for(let v=0;v<2;v++){
+    const prox=[];
+    for(const i of borda)for(const j of viz(i))if(j>=0&&!m[j]){
+      m[j]=1;prox.push(j);const k=j*4,a=d[k+3]/255;
+      for(let t=0;t<3;t++)d[k+t]=d[k+t]*a+n[t]*(1-a);
+      d[k+3]=255;
+    }
+    borda=prox;
+  }
+  x.putImageData(img,0,0);
+}
+const limparPrevia=()=>o.clearRect(0,0,W,H);
+function marca(q){if(mira){o.save();o.strokeStyle='#e11';o.lineWidth=1;o.beginPath();o.arc(q.x,q.y,9,0,7);o.moveTo(q.x-14,q.y);o.lineTo(q.x+14,q.y);o.moveTo(q.x,q.y-14);o.lineTo(q.x,q.y+14);o.stroke();o.restore()}}
+
+area.onpointerdown=e=>{
+  if(id!==null)return;id=e.pointerId;area.setPointerCapture(id);
+  ini=ult=ponto(e);
+  if(tool==='lapis'||tool==='borracha'){salvarPasso();traco(ini,ini)}
+  marca(ini);
+};
+function traco(a,b){estilo(x);x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x+.01,b.y);x.stroke()}
+area.onpointermove=e=>{
+  if(e.pointerId!==id)return;
+  const q=ponto(e);limparPrevia();
+  if(tool==='lapis'||tool==='borracha')traco(ult,q);
+  else if(tool==='arco'&&arco)curva(o,arco.a,arco.b,q);
+  else if(tool==='arco'){estilo(o);o.beginPath();o.moveTo(ini.x,ini.y);o.lineTo(q.x,q.y);o.stroke()}
+  else if(tool!=='balde')forma(o,ini,q);
+  marca(q);ult=q;
+};
+area.onpointerup=e=>{
+  if(e.pointerId!==id)return;id=null;
+  const q=ponto(e),longe=Math.hypot(q.x-ini.x,q.y-ini.y)>4;
+  limparPrevia();
+  if(tool==='balde')balde(q);
+  else if(tool==='arco'){
+    if(arco){salvarPasso();curva(x,arco.a,arco.b,q);arco=null;info.textContent='Arco pronto'}
+    else if(longe){arco={a:ini,b:q};o.setLineDash([6,6]);estilo(o);o.beginPath();o.moveTo(ini.x,ini.y);o.lineTo(q.x,q.y);o.stroke();o.setLineDash([]);info.textContent='Agora arraste para curvar'}
+  }else if(tool!=='lapis'&&tool!=='borracha'&&longe){salvarPasso();forma(x,ini,q)}
+};
+area.onpointercancel=()=>{id=null;limparPrevia()};
+
+function botao(pai,ic,nome,fn){const b=document.createElement('button');b.innerHTML='<b>'+ic+'</b>'+nome;b.onclick=()=>fn(b);$(pai).appendChild(b);return b}
+[['lapis','✏️','Lápis'],['balde','🪣','Balde'],['borracha','🧽','Borracha'],['linha','╱','Linha'],['ret','▭','Retângulo'],['quad','□','Quadrado'],['tri','△','Triângulo'],['trir','◺','Tri. reto'],['circ','○','Círculo'],['arco','◠','Arco'],['raios','✳','Raios']].forEach(([k,i,n],z)=>{
+  const b=botao('ferramentas',i,n,b=>{tool=k;arco=null;limparPrevia();info.textContent=k==='arco'?'Arraste de uma ponta à outra':n;[...$('ferramentas').children].forEach(a=>a.classList.toggle('on',a===b))});
+  if(!z)b.className='on';
+});
+function usar(v,b){cor=v;document.querySelectorAll('.cor').forEach(a=>a.classList.toggle('on',a===b))}
+['#111111','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#8e24aa','#8d5524','#ffffff'].forEach((v,i)=>{
+  const b=document.createElement('button');b.className='cor'+(i?'':' on');b.style.background=v;b.setAttribute('aria-label','Cor '+v);
+  b.onclick=()=>usar(v,b);$('cores').insertBefore(b,$('livre'));
+});
+$('livre').oninput=e=>usar(e.target.value);
+$('esp').oninput=e=>{esp=+e.target.value;info.textContent='Espessura '+esp};
+function voltar(de,para){const s=de.pop();if(s){para.push(foto());x.putImageData(s,0,0)}}
+const liga=(b,v)=>b.classList.toggle('on',v);
+botao('acoes','↶','Desfazer',()=>voltar(des,ref));
+botao('acoes','↷','Refazer',()=>voltar(ref,des));
+botao('acoes','#','Grade',b=>{grade=!grade;liga(b,grade);area.classList.toggle('grade',grade)}).className='on';
+botao('acoes','🧲','Ímã',b=>liga(b,ima=!ima));
+botao('acoes','⊕','Mira',b=>liga(b,mira=!mira));
+botao('acoes','■','Cheio',b=>liga(b,cheio=!cheio));
+botao('acoes','🗑️','Limpar',b=>{
+  if(b.dataset.ok){salvarPasso();x.clearRect(0,0,W,H);arco=null;limparPrevia()}
+  else{b.dataset.ok=1;liga(b,true);info.textContent='Toque de novo para limpar';setTimeout(()=>{delete b.dataset.ok;liga(b,false)},2000)}
+});
+botao('acoes','💾','Salvar',()=>{
+  const s=document.createElement('canvas');s.width=c.width;s.height=c.height;
+  const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,s.height);g.drawImage(c,0,0);
+  const a=document.createElement('a');a.href=s.toDataURL();a.download='desenho.png';a.click();
+});
+medir();addEventListener('resize',medir);
+</script>
+<script>
+// Ímã: gruda em pontos já desenhados
+let pts=[];
+const pGrade=ponto,pReta=linhaReta,pPasso=salvarPasso,pVolta=voltar,pSoltar=area.onpointerup;
+ponto=e=>{
+  if(ima&&!['lapis','borracha','balde'].includes(tool)){
+    const r=area.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top-(mira?60:0);
+    const d=p=>Math.hypot(p.x-a,p.y-b);
+    const q=pts.filter(p=>d(p)<18).sort((m,n)=>d(m)-d(n))[0];
+    if(q)return{x:q.x,y:q.y,preso:true};
+  }
+  return pGrade(e);
+};
+linhaReta=(a,b)=>b.preso?b:pReta(a,b);
+salvarPasso=()=>{pPasso();des.at(-1).pts=[...pts]};
+voltar=(de,para)=>{
+  const s=de.at(-1);if(!s)return;
+  const atual=pts;pVolta(de,para);
+  para.at(-1).pts=atual;pts=[...(s.pts||[])];
+};
+area.onpointerup=e=>{
+  if(e.pointerId!==id)return;
+  const a=ini,q=ponto(e),t=tool,ar=arco,antes=des.at(-1);
+  pSoltar(e);
+  if(des.at(-1)===antes||t==='balde')return;
+  let dx=q.x-a.x,dy=q.y-a.y;
+  if(t==='quad'){const l=Math.max(Math.abs(dx),Math.abs(dy));dx=l*(Math.sign(dx)||1);dy=l*(Math.sign(dy)||1)}
+  const P=(x,y)=>({x,y});
+  if(t==='linha')pts.push(a,linhaReta(a,q));
+  if(t==='ret'||t==='quad')pts.push(a,P(a.x+dx,a.y),P(a.x,a.y+dy),P(a.x+dx,a.y+dy));
+  if(t==='tri')pts.push(P(a.x+dx/2,a.y),q,P(a.x,q.y));
+  if(t==='trir')pts.push(a,q,P(a.x,q.y));
+  if(t==='circ'||t==='raios')pts.push(a);
+  if(t==='arco'&&ar)pts.push(ar.a,ar.b);
+};
+const bl=[...$('acoes').children].find(b=>b.textContent.includes('Limpar')),limpa=bl.onclick;
+bl.onclick=e=>{const ok=bl.dataset.ok;limpa(e);if(ok)pts=[]};
+</script>
+<script>
+// Coluna com 5 tons: claro em cima, escuro embaixo
+(()=>{
+const col=document.createElement('div');
+col.style.cssText='position:fixed;display:none;flex-direction:column;gap:6px;padding:6px;background:#1f4e79;border-radius:26px;z-index:20';
+document.body.appendChild(col);
+let dono=null;
+const fechar=()=>{col.style.display='none';dono=null};
+const mistura=(h,f)=>'#'+[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16);return Math.round(f>0?v+(255-v)*f:v*(1+f)).toString(16).padStart(2,'0')}).join('');
+document.querySelectorAll('.cor').forEach(b=>{
+  const base=b.getAttribute('aria-label').slice(4);
+  const tons=base==='#111111'?['#cccccc','#999999','#666666','#333333','#000000']
+    :base==='#ffffff'?['#ffffff','#e6e6e6','#cccccc','#b3b3b3','#999999']
+    :[.65,.35,0,-.25,-.5].map(f=>mistura(base,f));
+  let atual=base;
+  b.onclick=()=>{
+    if(dono===b)return fechar();
+    usar(atual,b);dono=b;col.innerHTML='';
+    tons.forEach(t=>{
+      const s=document.createElement('button');s.className='cor'+(t===atual?' on':'');s.style.background=t;s.setAttribute('aria-label','Tom '+t);
+      s.onclick=()=>{atual=t;b.style.background=t;usar(t,b);fechar()};
+      col.appendChild(s);
+    });
+    const r=b.getBoundingClientRect();
+    col.style.display='flex';
+    col.style.left=Math.max(4,Math.min(r.left-6,innerWidth-54))+'px';
+    col.style.bottom=(innerHeight-r.top+6)+'px';
+  };
+});
+addEventListener('pointerdown',e=>{if(!col.contains(e.target)&&e.target!==dono)fechar()},true);
+$('cores').addEventListener('scroll',fechar);
+})();
+</script>
+<script>
+// 3 grossuras em coluna, abrindo no botão do lápis ou da borracha
+(()=>{
+const escolha={lapis:1,borracha:1},valor={lapis:[2,6,14],borracha:[3,8,18]};
+const col=document.createElement('div');
+col.style.cssText='position:fixed;display:none;flex-direction:column;gap:6px;padding:6px;background:#1f4e79;border-radius:14px;z-index:20';
+document.body.appendChild(col);
+let dono=null;
+const fechar=()=>{col.style.display='none';dono=null};
+const grupo=()=>tool==='borracha'?'borracha':'lapis';
+const aplicar=()=>{esp=valor[grupo()][escolha[grupo()]]};
+function abrir(b){
+  const g=grupo();dono=b;col.innerHTML='';
+  ['Fina','Média','Grossa'].forEach((n,i)=>{
+    const s=document.createElement('button');
+    s.innerHTML='<b style="font-size:'+[10,18,28][i]+'px">●</b>'+n;
+    s.className=i===escolha[g]?'on':'';
+    s.onclick=()=>{escolha[g]=i;aplicar();fechar();info.textContent=(g==='borracha'?'Borracha ':'Ponta ')+n.toLowerCase()};
+    col.appendChild(s);
+  });
+  const r=b.getBoundingClientRect();
+  col.style.display='flex';
+  col.style.left=Math.max(4,Math.min(r.left-6,innerWidth-74))+'px';
+  col.style.top=(r.bottom+6)+'px';
+}
+$('esp').remove();
+[...$('ferramentas').children].forEach(b=>{
+  const antes=b.onclick,temPonta=/Lápis|Borracha/.test(b.textContent);
+  b.onclick=e=>{
+    const aberto=dono===b;
+    antes(e);aplicar();fechar();
+    if(temPonta&&!aberto)abrir(b);
+  };
+});
+addEventListener('pointerdown',e=>{if(!col.contains(e.target)&&!(dono&&dono.contains(e.target)))fechar()},true);
+$('ferramentas').addEventListener('scroll',fechar);
+aplicar();
+})();
+</script>
+<script>
+// Balão de confirmação do Limpar
+(()=>{
+const botaoLimpar=[...$('acoes').children].find(b=>b.textContent.includes('Limpar'));
+const apagar=botaoLimpar.onclick;
+const fundo=document.createElement('div');
+fundo.style.cssText='position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0008;z-index:30';
+fundo.innerHTML='<div style="background:#fff;border-radius:20px;padding:22px;width:min(300px,86vw);text-align:center;color:#123"><div style="font-size:44px">🗑️</div><p style="font-size:22px;font-weight:700;margin:6px 0 18px">Apagar todo o desenho?</p><div style="display:flex;gap:12px"><button style="flex:1;font-size:18px;min-height:56px;background:#e0e7ef">Não</button><button style="flex:1;font-size:18px;min-height:56px;background:#d32f2f;color:#fff">Sim, apagar</button></div></div>';
+document.body.appendChild(fundo);
+const [nao,sim]=fundo.querySelectorAll('button');
+const fechar=()=>fundo.style.display='none';
+botaoLimpar.onclick=()=>fundo.style.display='flex';
+nao.onclick=fechar;
+sim.onclick=()=>{
+  botaoLimpar.dataset.ok=1;apagar();delete botaoLimpar.dataset.ok;
+  fechar();info.textContent='Desenho apagado';
+};
+})();
+</script>
+<script>
+// Zoom: pinça com dois dedos ou botões
+(()=>{
+const folha=document.createElement('div');
+folha.id='folha';folha.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0';
+area.insertBefore(folha,info);folha.append(c,p);
+const css=document.createElement('style');
+css.textContent='#area.grade{background-image:none}#area.grade #folha{background-image:linear-gradient(#cfe0f0 1px,transparent 1px),linear-gradient(90deg,#cfe0f0 1px,transparent 1px);background-size:20px 20px}';
+document.head.appendChild(css);
+let z=1,px=0,py=0,pinca=null,travado=false;
+const dedos=new Map();
+function ver(){
+  z=Math.min(6,Math.max(1,z));
+  px=Math.min(0,Math.max(area.clientWidth-W*z,px));
+  py=Math.min(0,Math.max(area.clientHeight-H*z,py));
+  folha.style.width=W+'px';folha.style.height=H+'px';
+  folha.style.transform='translate('+px+'px,'+py+'px) scale('+z+')';
+}
+function ampliar(nz,cx,cy){
+  nz=Math.min(6,Math.max(1,nz));
+  px=cx-(cx-px)*nz/z;py=cy-(cy-py)*nz/z;z=nz;ver();
+  info.textContent='Zoom '+Math.round(z*100)+'%';
+}
+const pontoAntes=ponto;
+ponto=e=>{
+  const r=area.getBoundingClientRect(),m=mira?60:0;
+  return pontoAntes({clientX:r.left+(e.clientX-r.left-px)/z,clientY:r.top+(e.clientY-r.top-m-py)/z+m});
+};
+function medida(){
+  const [a,b]=[...dedos.values()],r=area.getBoundingClientRect();
+  return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top};
+}
+area.addEventListener('pointerdown',e=>{
+  // primeiro dedo na tela: descarta toques antigos que ficaram presos
+  if(e.isPrimary){dedos.clear();travado=false;id=null}
+  dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(dedos.size<2)return;
+  e.stopImmediatePropagation();
+  if(id!==null){
+    if(tool==='lapis'||tool==='borracha'){voltar(des,ref);ref=[]}
+    id=null;limparPrevia();
+  }
+  travado=true;pinca=medida();
+},true);
+area.addEventListener('pointermove',e=>{
+  if(!dedos.has(e.pointerId))return;
+  dedos.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!travado)return;
+  e.stopImmediatePropagation();
+  if(dedos.size<2)return;
+  const n=medida();
+  px+=n.x-pinca.x;py+=n.y-pinca.y;
+  ampliar(z*n.d/pinca.d,n.x,n.y);pinca=n;
+},true);
+const soltar=e=>{
+  dedos.delete(e.pointerId);
+  if(travado){e.stopImmediatePropagation();if(!dedos.size)travado=false;else if(dedos.size>1)pinca=medida()}
+};
+area.addEventListener('pointerup',soltar,true);
+area.addEventListener('pointercancel',soltar,true);
+addEventListener('resize',ver);
+ver();
+})();
+</script>
+<script>
+// Tema: automático (segue o telefone), claro ou escuro
+(()=>{
+const css=document.createElement('style');
+css.textContent='body.escuro{background:#111}body.escuro .barra button:not(.on):not(.cor),body.escuro>div>button:not(.on):not(.cor){background:#2b2f36;color:#eee}body.escuro>div[style*="column"]{background:#111!important;border:1px solid #555}body.escuro>div:not(#area)>div[style]{background:#2b2f36!important;color:#eee!important}body.escuro #folha,body.escuro #area{filter:none}body.escuro #area{background-color:#999!important}body.escuro #area.grade #folha{background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)}body.escuro canvas{filter:brightness(.75)}';
+document.head.appendChild(css);
+const sistema=matchMedia('(prefers-color-scheme: dark)');
+let tema='auto';
+try{tema=localStorage.getItem('tema')||'auto'}catch(e){}
+const aplicar=()=>document.body.classList.toggle('escuro',tema==='escuro'||(tema==='auto'&&sistema.matches));
+sistema.addEventListener('change',aplicar);
+const col=document.createElement('div');
+col.style.cssText='position:fixed;display:none;flex-direction:column;gap:6px;padding:6px;background:#1f4e79;border-radius:14px;z-index:20';
+document.body.appendChild(col);
+const fechar=()=>col.style.display='none';
+const bt=botao('acoes','🌓','Tema',b=>{
+  if(col.style.display==='flex')return fechar();
+  col.innerHTML='';
+  [['auto','🌓','Automático'],['claro','☀️','Claro'],['escuro','🌙','Escuro']].forEach(([k,i,n])=>{
+    const s=document.createElement('button');s.innerHTML='<b>'+i+'</b>'+n;s.className=k===tema?'on':'';
+    s.onclick=()=>{tema=k;try{localStorage.setItem('tema',k)}catch(e){}aplicar();fechar()};
+    col.appendChild(s);
+  });
+  const r=b.getBoundingClientRect();
+  col.style.display='flex';
+  col.style.left=Math.max(4,Math.min(r.left-6,innerWidth-104))+'px';
+  col.style.bottom=(innerHeight-r.top+6)+'px';
+});
+$('acoes').prepend(bt);
+addEventListener('pointerdown',e=>{if(!col.contains(e.target)&&!bt.contains(e.target))fechar()},true);
+aplicar();
+})();
+</script>
+<script>
+// Mira: posicione, segure parado para começar, arraste e solte
+(()=>{
+let espera=null,relogio=0;
+const cruz=()=>{limparPrevia();if(arco){estilo(o);o.beginPath();o.moveTo(arco.a.x,arco.a.y);o.lineTo(arco.b.x,arco.b.y);o.stroke()}marca(ponto(espera))};
+const cancelar=()=>{clearTimeout(relogio);if(espera){espera=null;limparPrevia()}};
+function contar(){
+  clearTimeout(relogio);
+  relogio=setTimeout(()=>{
+    const e=espera;espera=null;limparPrevia();
+    area.onpointerdown(e);
+    if(navigator.vibrate)navigator.vibrate(40);
+    info.textContent='Pode arrastar';
+  },500);
+}
+const dados=e=>({pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY});
+addEventListener('pointerdown',e=>{if(!e.isPrimary)cancelar()},true);
+area.addEventListener('pointerdown',e=>{
+  if(!mira||!e.isPrimary||tool==='balde'||(tool==='arco'&&arco))return;
+  e.stopImmediatePropagation();
+  espera=dados(e);espera.ax=e.clientX;espera.ay=e.clientY;
+  cruz();contar();info.textContent='Mire e segure parado';
+},true);
+area.addEventListener('pointermove',e=>{
+  if(!espera||e.pointerId!==espera.pointerId)return;
+  const andou=Math.hypot(e.clientX-espera.ax,e.clientY-espera.ay)>8;
+  Object.assign(espera,dados(e));
+  if(andou){espera.ax=e.clientX;espera.ay=e.clientY;contar()}
+  cruz();
+},true);
+area.addEventListener('pointerup',cancelar,true);
+area.addEventListener('pointercancel',cancelar,true);
+})();
+</script>
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
