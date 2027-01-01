@@ -4,7 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Darkevers — Jogos</title>
-<meta name="description" content="Jogos gratuitos de Darkevers: Rumo a Titan, Herdeiros da Torre, Sobrevivência, Neon Siege, Blobi, Oráculo Lenormand, Sinuca Pocket, Jornada: A Estrada Sinuosa e Space Shooter. Sem propaganda, sem cadastro.">
+<meta name="description" content="Página indie em crescimento: jogos em HTML puro, ideias próprias criadas com ferramentas de IA, para todas as idades. Rumo a Titan, Herdeiros da Torre, Oráculo Lenormand e mais mundos para explorar.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Darkevers">
+<meta property="og:title" content="Darkevers — Mundos para explorar">
+<meta property="og:description" content="Página indie em crescimento: jogos em HTML puro, ideias próprias criadas com ferramentas de IA, para todas as idades. Rumo a Titan, Herdeiros da Torre, Oráculo Lenormand e mais mundos para explorar.">
+<meta property="og:url" content="https://eversonrrodrigues.github.io/darkevers/">
+<meta property="og:image" content="https://eversonrrodrigues.github.io/darkevers/darkevers-capa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Darkevers">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101018">
@@ -62,6 +71,11 @@
   .section-title { margin-top:34px; color:#e8c766; font-size:1.55rem; }
   .section-desc { color:#cfcabd; margin-top:4px; }
   .card{border-width:2px}.age-infantil{border-color:#2ecc71!important}.age-juvenil{border-color:#4a90d9!important}.age-adulto{border-color:#e74c3c!important}.tag { display:inline-block; align-self:flex-start; background:#2b3350; color:#e8dfc8; border-radius:999px; padding:3px 9px; font-size:.82rem; }
+  .destaque { background:linear-gradient(150deg,#2a2140,#171c2b); border:2px solid #e8c766; border-radius:20px; padding:20px; margin-top:16px; }
+  .destaque .selo { color:#101018; background:#e8c766; border-radius:999px; padding:3px 10px; font-weight:800; font-size:.85rem; }
+  .destaque h3 { font-size:1.8rem; margin:12px 0 8px; }
+  .rolagem { display:flex; gap:12px; overflow-x:auto; padding:16px 2px 10px; scrollbar-width:thin; scroll-snap-type:x mandatory; }
+  .rolagem .card { min-width:72%; max-width:72%; scroll-snap-align:start; }
   footer {
     margin-top: 36px; padding-top: 20px; border-top: 1px solid #2e2e47;
     color: #b9b4a4; font-size: .95rem; text-align: center;
@@ -92,8 +106,41 @@
   </section>
 
   <h2 class="section-title">Jogos</h2>
-  <p class="section-desc">Para jogar no celular, com progresso guardado no aparelho. A borda mostra a idade indicada: verde infantil e azul juvenil. Os jogos começam pelo infantil e depois vêm os juvenis.</p>
-  <main class="grid">
+  <p class="section-desc">Para jogar no celular, com progresso guardado no aparelho. A borda mostra a idade indicada: verde infantil e azul juvenil. Arraste para o lado em cada fileira para ver os outros jogos.</p>
+  <section class="destaque"><span class="selo">Último lançamento</span><h3>🪐 Rumo a Titan</h3><p>RPG espacial de suspense: explore a nave contaminada, reúna a tripulação, sobreviva às criaturas e proteja os embriões rumo a Titan.</p><a class="play" href="rumo-a-titan/" style="--accent:#ff7847;margin-top:14px">▶ Jogar agora</a></section>
+  <h3 style="margin-top:22px;color:#e8c766">Mundos para explorar</h3>
+  <div class="rolagem">
+      <article class="card age-juvenil" style="--accent:#ff7847">
+        <div class="emoji" aria-hidden="true">🪐</div>
+        <span class="tag">Juvenil · RPG espacial</span>
+        <h2>Rumo a Titan</h2>
+        <p>RPG espacial de suspense: explore a nave contaminada, reúna a tripulação, sobreviva às criaturas e proteja os embriões rumo a Titan.</p>
+        <a class="play" href="rumo-a-titan/">▶ Jogar</a>
+      </article>
+      <article class="card age-juvenil" style="--accent:#8bc34a">
+        <div class="emoji" aria-hidden="true">🏚️</div>
+        <span class="tag">Juvenil · Sobrevivência</span>
+        <h2>Sobrevivência</h2>
+        <p>Sobreviva dia após dia entre zumbis: busque água, comida e remédios, cuide da saúde e avance pelas regiões.</p>
+        <a class="play" href="sobrevivencia/">▶ Jogar</a>
+      </article>
+      <article class="card age-juvenil" style="--accent:#7c5cff">
+        <div class="emoji" aria-hidden="true">🗼</div>
+        <span class="tag">Juvenil · Estratégia e relações</span>
+        <h2>Herdeiros da Torre</h2>
+        <p>Gerencie heróis, monte conjuntos e suba os 100 andares da torre. Aqui a morte é permanente: cada decisão pesa.</p>
+        <a class="play" href="torre/">▶ Jogar</a>
+      </article>
+      <article class="card age-juvenil" style="--accent:#a8d08d">
+        <div class="emoji" aria-hidden="true">🛤️</div>
+        <span class="tag">Juvenil · Tática por turnos</span>
+        <h2>Jornada: A Estrada Sinuosa</h2>
+        <p>Tática por turnos: comande guerreiro, arqueiro, mago, clérigo e lanceiro por regiões, vilarejos e bifurcações até o topo das Montanhas.</p>
+        <a class="play" href="jornada/">▶ Jogar</a>
+      </article>
+  </div>
+  <h3 style="margin-top:10px;color:#e8c766">Para jogar agora</h3>
+  <div class="rolagem">
       <article class="card age-infantil" style="--accent:#ff8fab">
         <div class="emoji" aria-hidden="true">🐣</div>
         <span class="tag">Infantil · Bichinho virtual</span>
@@ -115,13 +162,6 @@
         <p>Sinuca de bolso com torneio por 8 cidades, loja de tacos e adversários cada vez mais fortes.</p>
         <a class="play" href="sinuca/">▶ Jogar</a>
       </article>
-      <article class="card age-juvenil" style="--accent:#a8d08d">
-        <div class="emoji" aria-hidden="true">🛤️</div>
-        <span class="tag">Juvenil · Tática por turnos</span>
-        <h2>Jornada: A Estrada Sinuosa</h2>
-        <p>Tática por turnos: comande guerreiro, arqueiro, mago, clérigo e lanceiro por regiões, vilarejos e bifurcações até o topo das Montanhas.</p>
-        <a class="play" href="jornada/">▶ Jogar</a>
-      </article>
       <article class="card age-juvenil" style="--accent:#7fd4ff">
         <div class="emoji" aria-hidden="true">🚀</div>
         <span class="tag">Juvenil · Nave</span>
@@ -129,28 +169,7 @@
         <p>Jogo de nave: atravesse ondas de inimigos e meteoros até encarar os chefões de Saturno, Júpiter e Urano.</p>
         <a class="play" href="space-shooter/">▶ Jogar</a>
       </article>
-      <article class="card age-juvenil" style="--accent:#ff7847">
-        <div class="emoji" aria-hidden="true">🪐</div>
-        <span class="tag">Juvenil · RPG de suspense</span>
-        <h2>Rumo a Titan</h2>
-        <p>RPG espacial de suspense: explore a nave contaminada, reúna a tripulação, sobreviva às criaturas e proteja os embriões rumo a Titan.</p>
-        <a class="play" href="rumo-a-titan/">▶ Jogar</a>
-      </article>
-      <article class="card age-juvenil" style="--accent:#7c5cff">
-        <div class="emoji" aria-hidden="true">🗼</div>
-        <span class="tag">Juvenil · Estratégia e relações</span>
-        <h2>Herdeiros da Torre</h2>
-        <p>Gerencie heróis, monte conjuntos e suba os 100 andares da torre. Aqui a morte é permanente: cada decisão pesa.</p>
-        <a class="play" href="torre/">▶ Jogar</a>
-      </article>
-      <article class="card age-juvenil" style="--accent:#8bc34a">
-        <div class="emoji" aria-hidden="true">🏚️</div>
-        <span class="tag">Juvenil · Sobrevivência</span>
-        <h2>Sobrevivência</h2>
-        <p>Sobreviva dia após dia entre zumbis: busque água, comida e remédios, cuide da saúde e avance pelas regiões.</p>
-        <a class="play" href="sobrevivencia/">▶ Jogar</a>
-      </article>
-  </main>
+  </div>
 
   <h2 class="section-title">Ferramentas</h2>
   <p class="section-desc">Para criar e desenhar.</p>
